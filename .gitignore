@@ -30,4 +30,5 @@ Releases
 /Build/Script/HorizonDialogueDemo.Automation/*.props
 /.kano/cache
 /Build/Script/utilities/__pycache__/*.pyc
-.kano/
+/.kano/*
+!/.kano/kano_cpp_test_config.toml
