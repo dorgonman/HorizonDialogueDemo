@@ -12,8 +12,9 @@ master branch may be unstable since it is in development, please switch to tags,
 
 ----------------------------------------------  
 How to Run Demo Project before purchase:(Only for Win64 editor build, no source code)
-1. Double click install_game_package_from_nuget_org.cmd, and check if UnrealEditor-*.dll are installed to Binaries\Win64 and Plugins\HorizonDialoguePlugin\Binaries\Win64\
-2. Double click HorizonDialogueDemo.uproject  
+1. Install the NuGet CLI through your approved workstation setup. In Git Bash, run `bash install_game_package_from_nuget_org.sh <exact-package-version>` to stage the package without changing project binaries.
+2. Inspect `Intermediate/NuGetCache/HorizonDialogueDemo.<exact-package-version>`. Run `bash install_game_package_from_nuget_org.sh <exact-package-version> --apply` to copy only the validated Win64 binary roots.
+3. Open HorizonDialogueDemo.uproject.
 ----------------------------------------------
 
 
