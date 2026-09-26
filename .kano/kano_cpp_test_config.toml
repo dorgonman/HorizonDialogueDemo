@@ -1,0 +1,20 @@
+coverage.provider = "microsoft"
+coverage.modules = ["*HorizonDialogue*.dll"]
+coverage.exclude.paths = ["Binaries","Build","DerivedDataCache",".vs","Source","Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test","Plugins/HorizonDialoguePlugin/Source/HorizonDialogueEditor","Plugins/HorizonDialoguePlugin/Source/HorizonFramework","Plugins/HorizonDialoguePlugin/Source/HorizonFrameworkEditor","Plugins/HorizonDialoguePlugin/Source/HorizonTween","Plugins/HorizonDialoguePlugin/Source/HorizonUI"]
+coverage.required.sources = ["Plugins/HorizonDialoguePlugin/Source/HorizonDialogue"]
+coverage.required.modules = ["*HorizonDialogueDemo*"]
+
+[test.suites]
+unit = "Plugin.UnitTests.HorizonDialogue"
+smoke = "Plugin.SmokeTest.HorizonDialogue"
+full = "StartsWith:Plugin.UnitTests.HorizonDialogue+StartsWith:Plugin.SmokeTest.HorizonDialogue"
+
+[test.required]
+unit = "Dialogue unit behavior must execute and pass."
+smoke = "Dialogue packaged startup and module smoke tests must execute and pass."
+full = "All Dialogue unit and smoke tests must execute for coverage acceptance."
+
+[test.timeout_seconds]
+unit = 300
+smoke = 300
+full = 300
