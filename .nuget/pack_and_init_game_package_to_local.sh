@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set +x
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -12,6 +13,12 @@ Usage: pack_and_init_game_package_to_local.sh [--publish]
 Packages the validated UGS staging directory through the maintained Build/Base
 Pixi task. Publication is disabled by default and requires --publish plus an
 externally supplied NuGet source and API key.
+
+Publish sources must be absolute HTTPS URLs without user credentials, queries,
+or fragments. Local paths and named feeds are unsupported. UGS_NUGET_SOURCE,
+NUGET_SOURCE, and FEED_NAME are environment aliases for that URL; the maintained
+publisher validates it. API keys are accepted only through UGS_NUGET_API_KEY or
+NUGET_API_KEY, never command arguments.
 EOF
 }
 

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+set +x
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -86,7 +87,7 @@ PATH="${fake_bin}:${PATH}" PIXI_CALL_LOG="${call_log}" \
     EXPECTED_UGS_NUGET_API_KEY="${publish_key}" \
     UGS_NUGET_SOURCE="${publish_source}" \
     UGS_NUGET_API_KEY="${publish_key}" \
-    bash "${fixture_root}/.nuget/pack_and_init_game_package_to_local.sh" --publish \
+    bash -x "${fixture_root}/.nuget/pack_and_init_game_package_to_local.sh" --publish \
     > "${temp_root}/publish.stdout" 2> "${temp_root}/publish.stderr" \
     || { status=$?; fail "explicit publish routing failed with status ${status}"; }
 assert_call_count 2 "${call_log}"
@@ -198,5 +199,13 @@ if PATH="${fake_bin}:${PATH}" PIXI_CALL_LOG="${call_log}" \
     fail "multiple arguments unexpectedly succeeded"
 fi
 assert_call_count 0 "${call_log}"
+
+if command -v python >/dev/null 2>&1; then
+    python "${script_dir}/verify_legacy_nuget_base_integration.py"
+elif command -v python3 >/dev/null 2>&1; then
+    python3 "${script_dir}/verify_legacy_nuget_base_integration.py"
+else
+    fail "Python is required for the maintained Base offline integration"
+fi
 
 echo "[legacy-nuget-security] PASS"
