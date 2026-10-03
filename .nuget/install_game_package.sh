@@ -8,6 +8,7 @@ Usage: install_game_package.sh [--apply]
 Required environment:
   PACKAGE_NAME       Must be HorizonDialogueDemo.
   PACKAGE_VERSION    Exact numeric package version.
+  PACKAGE_PRODUCER_REVISION  Full producer Demo SHA from its receipt when metadata is present.
 
 Required only while staging:
   PACKAGE_SOURCE     Explicit NuGet source.
@@ -187,7 +188,7 @@ if [[ "${apply_package}" != true ]]; then
         install "${package_name}"
         -Version "${package_version}"
         -OutputDirectory "${incoming_directory}"
-        -PackageSaveMode nuspec
+        -PackageSaveMode "nuspec;nupkg"
         -Source "${package_source}"
         -NoCache
         -DirectDownload
@@ -235,6 +236,7 @@ while IFS= read -r -d '' staged_path; do
         Plugins/HorizonDialoguePlugin/Binaries|\
         Plugins/HorizonDialoguePlugin/Binaries/Win64|\
         Plugins/HorizonDialoguePlugin/Binaries/Win64/*|\
+        Build|Build/Metadata|Build/Metadata/Win64_Editor.json|\
         HorizonDialogueDemo.nuspec|\
         HorizonDialogueDemo."${package_version}".nupkg|\
         "${stage_marker_name}")
@@ -244,6 +246,31 @@ while IFS= read -r -d '' staged_path; do
             ;;
     esac
 done < <(find "${package_root}" -mindepth 1 -print0)
+
+# Validate original archive entries before any binary copy; extraction can hide collisions.
+# Use the existing repository Python runtime convention without sourcing Build/Base.
+python_command=()
+if command -v python >/dev/null 2>&1; then
+    python_command=(python)
+elif command -v python3 >/dev/null 2>&1; then
+    python_command=(python3)
+elif command -v py >/dev/null 2>&1; then
+    python_command=(py -3)
+else
+    fail "Python is required for package validation; use the approved existing repository runtime."
+fi
+validator="${script_dir}/validate_game_package.py"
+[[ -f "${validator}" && ! -L "${validator}" ]] || fail "Package validator is missing or linked."
+validator_path="${validator}"
+validator_stage="${package_root}"
+if command -v cygpath >/dev/null 2>&1; then
+    validator_path="$(cygpath -w "${validator}")"
+    validator_stage="$(cygpath -w "${package_root}")"
+fi
+"${python_command[@]}" "${validator_path}" \
+    --stage-root "${validator_stage}" --package-version "${package_version}" \
+    --producer-revision "${PACKAGE_PRODUCER_REVISION:-}" \
+    || fail "Package archive or metadata validation failed."
 
 root_source="${package_root}/Binaries/Win64"
 plugin_source="${package_root}/Plugins/HorizonDialoguePlugin/Binaries/Win64"

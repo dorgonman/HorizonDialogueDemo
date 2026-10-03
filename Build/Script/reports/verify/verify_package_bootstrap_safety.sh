@@ -28,6 +28,7 @@ root_wrapper="${repo_root}/install_game_package_from_nuget_org.sh"
 public_wrapper="${repo_root}/.nuget/install_game_package_from_nuget_org.sh"
 local_wrapper="${repo_root}/.nuget/install_game_package_from_local.sh"
 installer="${repo_root}/.nuget/install_game_package.sh"
+validator="${repo_root}/.nuget/validate_game_package.py"
 checkout_helper="${repo_root}/git_checkout_main.sh"
 
 maintained_entrypoints=(
@@ -42,6 +43,7 @@ for required in "${maintained_entrypoints[@]}"; do
     require_file "${required}"
 done
 require_file "${checkout_helper}"
+require_file "${validator}"
 
 assert_absent_regex "${cmd_entrypoint}" \
     'RunAs|ExecutionPolicy[[:space:]]+Bypass|%PACKAGE_VERSION%|%~1|SET[[:space:]]+/P' \
@@ -242,6 +244,24 @@ case "${FAKE_NUGET_MODE:-complete}" in
         exit 44
         ;;
 esac
+# Retain a genuine ZIP/nuspec fixture so archive validation observes collisions.
+package_native="${package_root}"
+if command -v cygpath >/dev/null 2>&1; then
+    package_native="$(cygpath -w "${package_root}")"
+fi
+python - "${package_native}" "${package_version}" <<'PY_FAKE_ARCHIVE'
+import pathlib, sys, zipfile
+root = pathlib.Path(sys.argv[1])
+version = sys.argv[2]
+(root / 'HorizonDialogueDemo.nuspec').write_text(
+    '<package><metadata><id>HorizonDialogueDemo</id><version>' + version +
+    '</version></metadata></package>', encoding='utf-8')
+archive = root / ('HorizonDialogueDemo.' + version + '.nupkg')
+with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as packed:
+    for file in sorted(root.rglob('*')):
+        if file.is_file() and file != archive:
+            packed.write(file, file.relative_to(root).as_posix())
+PY_FAKE_ARCHIVE
 FAKE_NUGET
 chmod +x "${fake_bin}/nuget"
 
@@ -254,6 +274,7 @@ create_fixture() {
     local fixture_root="$1"
     mkdir -p "${fixture_root}/.nuget"
     cp "${installer}" "${fixture_root}/.nuget/install_game_package.sh"
+    cp "${validator}" "${fixture_root}/.nuget/validate_game_package.py"
     cp "${public_wrapper}" "${fixture_root}/.nuget/install_game_package_from_nuget_org.sh"
     cp "${local_wrapper}" "${fixture_root}/.nuget/install_game_package_from_local.sh"
     cp "${root_wrapper}" "${fixture_root}/install_game_package_from_nuget_org.sh"
