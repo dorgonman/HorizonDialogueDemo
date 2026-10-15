@@ -99,6 +99,8 @@ def projectConfig() {
 
         // === Test + Coverage ===
         bRunTestWin64Standalone: true,
+        gauntletTestSuite:   'full',
+        coverageProvider:   'opencppcoverage',
         coverageFormat:     ['xml', 'html'],
         buildConfiguration: 'Development',
         bDeploySentrySymbols: false,
