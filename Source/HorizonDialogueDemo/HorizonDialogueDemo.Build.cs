@@ -21,7 +21,7 @@ public class HorizonDialogueDemo : ModuleRules
             "HorizonFramework"
         });
 
-		PrivateDependencyModuleNames.AddRange(new string[] {  });
+		PrivateDependencyModuleNames.AddRange(new string[] { "MoviePlayer", "UMG" });
 
 
 		string ProjectPath = Path.GetFullPath(Path.Combine(ModuleDirectory, "../../"));
