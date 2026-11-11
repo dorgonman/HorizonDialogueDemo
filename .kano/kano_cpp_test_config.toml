@@ -8,13 +8,16 @@ coverage.required.modules = ["*HorizonDialogueDemo*"]
 unit = "Plugin.UnitTests.HorizonDialogue"
 smoke = "Plugin.SmokeTest.HorizonDialogue"
 full = "StartsWith:Plugin.UnitTests.HorizonDialogue+StartsWith:Plugin.SmokeTest.HorizonDialogue"
+editor = "StartsWith:Plugin.UnitTests.HorizonDialogue+StartsWith:Plugin.HorizonDialogue.Kdl+StartsWith:Plugin.UnitTests.HorizonFramework.Consumer"
 
 [test.required]
 unit = "Dialogue unit behavior must execute and pass."
 smoke = "Dialogue packaged startup and module smoke tests must execute and pass."
-full = "All Dialogue unit and smoke tests must execute for coverage acceptance."
+full = "Dialogue game-context unit and smoke tests must execute for coverage acceptance."
+editor = "Dialogue Editor unit and KDL behavior plus Framework consumer acceptance must execute in an Editor role."
 
 [test.timeout_seconds]
 unit = 300
 smoke = 300
 full = 300
+editor = 1800

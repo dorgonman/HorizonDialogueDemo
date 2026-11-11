@@ -232,6 +232,7 @@ bool FHFWConsumerTravelTest::RunTest(const FString&)
         || !TestNotNull(TEXT("Save exists before real travel"), Save)) { return false; }
     if (!Session.Travel(*this)) { return false; }
     UWorld* Before = Instance->GetWorld();
+    const TWeakObjectPtr<UWorld> BeforeIdentity = Before;
     UHorizonSceneSystem* BeforeSystem = Before->GetSubsystem<UHorizonSceneSystem>();
     if (!TestNotNull(TEXT("Source world subsystem exists"), BeforeSystem)) { return false; }
     AHorizonSceneManager* Manager = BeforeSystem->GetOrCreateDefaultSceneManager();
@@ -273,7 +274,10 @@ bool FHFWConsumerTravelTest::RunTest(const FString&)
     const int32 PostLoads = Instance->PostLoads;
     if (!Session.Travel(*this)) { return false; }
     UWorld* After = Instance->GetWorld();
-    TestNotEqual(TEXT("Real LoadMap replaces world identity"), After, Before);
+    // LoadMap collects the old world before allocation, so its raw address can be reused.
+    TestFalse(TEXT("Real LoadMap replaces world object identity"),
+        BeforeIdentity.HasSameIndexAndSerialNumber(TWeakObjectPtr<UWorld>(After)));
+    TestFalse(TEXT("Source world does not survive real LoadMap GC"), BeforeIdentity.IsValid());
     TestTrue(TEXT("GameInstance Dialogue subsystem persists across real LoadMap"),
         Instance->GetSubsystem<UHorizonDialogueSystem>() == Dialogue);
     TestTrue(TEXT("Save identity persists across real LoadMap"), Instance->GetSaveGame() == Save);

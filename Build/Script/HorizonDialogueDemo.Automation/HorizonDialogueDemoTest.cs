@@ -46,9 +46,14 @@ namespace UnrealGame
 
 		public override HorizonDialogueDemoTestConfig GetConfiguration()
 		{
-			// just need a single client
+			// Default to one game client; EditorContext selects actual Editor automation.
 			HorizonDialogueDemoTestConfig Config = base.GetConfiguration();
-			Config.MaxDuration = 300;
+			Config.MaxDuration = Context.TestParams.ParseValue("MaxDuration", 300);
+			if (Context.TestParams.ParseParam("EditorContext"))
+			{
+				Config.RequireRole(UnrealTargetRole.Editor);
+				return Config;
+			}
 			int ClientCount = Context.TestParams.ParseValue("numclients", 1);
 			bool WithServer = Context.TestParams.ParseParam("server");
 

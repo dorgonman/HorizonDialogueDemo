@@ -1,6 +1,6 @@
 # AGENTS.md — HorizonDialogueDemo
 
-Unreal Engine 5.7 plugin demo project. Build/test via `Build/Script/` local overrides and `Build/Base/Script/` shared scripts.
+Unreal Engine 5.9 plugin demo project. Build/test via `Build/Script/` local overrides and `Build/Base/Script/` shared scripts.
 
 ## Quick Start
 
@@ -21,7 +21,7 @@ Run from Git Bash on Windows unless noted otherwise.
 
 **Standalone (Development):**
 ```sh
-./Build/Base/Script/win64/standalone/development.sh
+./Build/Base/Script/platform/win64/standalone/build_development.sh
 ```
 
 ## Test Commands
@@ -39,6 +39,10 @@ export EXTRA_PARAMETERS='-ExecCmds="Automation RunTests StartsWith:Plugin+Starts
 
 Available test automation project:
 - `Build/Script/HorizonDialogueDemo.Automation/HorizonDialogueDemoTest.cs`
+
+The node defaults to EditorGame when using an editor build. Pass `-testparam:EditorContext`
+through `KANOBUILD_GAUNTLET_EXTRA_ARGS` to include Editor-only tests in an actual Editor role.
+Select the `editor` semantic suite for that role; startup smoke tests require a game world.
 
 ## Code Style & Conventions
 
