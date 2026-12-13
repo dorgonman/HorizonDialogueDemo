@@ -1,0 +1,973 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueMsgTextBlock.h</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+
+#pragma once
+#include "CoreMinimal.h"
+#include "Framework/Text/TextLayout.h"
+#include "Delegates/DelegateCombinations.h"
+#include "Tickable.h"
+
+#include "Components/CanvasPanel.h"
+
+#include "Widget/Components/HorizonButton.h"
+#include "Widget/HorizonDialogueStyleInfo.h"
+#include "HorizonDialogueMsgTextBlock.generated.h"
+
+class UTextBlock;
+class UHorizonDialogueMsgTextBlock;
+class USoundBase;
+class UHorizonImage;
+class UHorizonFlipbookWidget;
+class UHorizonTextBlock;
+class UHorizonDialogueMsgDecorator;
+
+
+#if 1 //============================Begin DialogueText Enum=============================
+UENUM(BlueprintType)
+enum class EHorizonDialogueSegmentType :uint8
+{
+	Invalidated = 0,
+	Text,
+	NewLine,
+	NewPage, //(Paragraph) this is beta feature that not fully tested
+	Image,
+	PaperFlipbook,
+	Material,
+	HyperText,
+	Custom
+};
+
+
+
+UENUM(BlueprintType)
+enum class EHorizonDialogueTextOverflowWarpMethod_DEPRECATED :uint8
+{
+	Normal,    // Try get a "word"(use space to determine, for both CJK and non-CJK) and check if can place at current line, if not, move to next line and use BreakAll rule in next line for the "word"
+	BreakAll, //  break all word at any place
+	Invalidated
+};
+
+
+UENUM(BlueprintType)
+enum class EHorizonDialogueTextOverflowWrapMethod :uint8
+{
+	Normal,    // Try get a "word"(use space to determine, for both CJK and non-CJK) and check if can place at current line, if not, move to next line and use BreakAll rule in next line for the "word"
+	BreakAll, //  break all word at any place
+};
+
+#endif //============================End DialogueText Enum=============================
+
+#if 1 //============================Begin DialogueText Struct=============================
+USTRUCT(BlueprintType)
+struct FHorizonDialogueBlockInfo 
+{
+	GENERATED_BODY()
+public:
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FString MsgText;
+
+	// Position of the hypertext block relative to this Dialogue widget's canvas (local)
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FVector2D LocalPosition = FVector2D::ZeroVector;
+
+	// Absolute Slate position (LocalToAbsolute) of the hypertext block's top-left
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FVector2D AbsolutePosition = FVector2D::ZeroVector;
+	TWeakObjectPtr&lt;UWidget&gt; WidgetWeakPtr;
+	TWeakObjectPtr&lt;UWidget&gt; WidgetBackgroundWeakPtr;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FString RubyText;
+	TWeakObjectPtr&lt;UTextBlock&gt; RubyTextWeakPtr;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	int32 CurrentCharIndex = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	int32 SegmentReferenceIndex = -1;//index ref to TArray&lt;FHorizonDialogueSegmentInfo&gt; DialogueSegmentInfoList
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FName Name;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FVector2D BlockSize = FVector2D::ZeroVector;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FVector2D RubyTextBlockSize = FVector2D::ZeroVector;
+
+
+
+};
+
+USTRUCT(BlueprintType)
+struct FHorizonDialogueLineInfo
+{
+	GENERATED_BODY()
+public:
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	int32 CurrentDialogueBlockIndex = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	int32 MaxLineHeight = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	int32 LineWidth = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	TArray&lt;FHorizonDialogueBlockInfo&gt; DialogueBlockInfoList;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FVector2D Position = FVector2D(0, 0);
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	bool bNewPage = false;// should we start new page in next line
+};
+
+USTRUCT(BlueprintType)
+struct FHorizonDialogueRubyTextInfo
+{
+	GENERATED_BODY()
+public:
+	TOptional&lt;FString&gt; Text;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FSlateColor ColorAndOpacity;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FSlateFontInfo Font;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FVector2D ShadowOffset = FVector2D::ZeroVector;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FSlateColor ShadowColorAndOpacity;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FMargin PaddingMargin;//padding position for Text
+};
+// Parse text segment and store it tag info, 
+// If no supported tag in input text, then there will have only one segment.
+USTRUCT(BlueprintType)
+struct FHorizonDialogueSegmentInfo 
+{
+	GENERATED_BODY()
+
+public:
+<span style = "background-color:#fdd">	FHorizonDialogueSegmentInfo() {};</span>
+	
+
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FString Text;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FSlateColor ColorAndOpacity;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FSlateFontInfo Font;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+<span style = "background-color:#fdd">	FVector2D ShadowOffset = FVector2D::ZeroVector;</span>
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FSlateColor ShadowColorAndOpacity;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+<span style = "background-color:#fdd">	float DialogueMsgSpeed = 0.01f;</span>
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	float DialogueMsgWait = 0.0f;
+<span style = "background-color:#fdd">	float CurrentMsgWaitTime = 0.0f;</span>
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FMargin PaddingMargin;//padding position for segment
+
+
+
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+<span style = "background-color:#fdd">	FSlateColor HypertextHoveredColor = FLinearColor(0.0f, 0.0f, 0.73f, 1.0f); //color after clicked 0915BBFF</span>
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+<span style = "background-color:#fdd">	FSlateColor HypertextVisitedColor = FLinearColor(0.5f, 0.0f, 0.5f, 1.0f); //color after clicked</span>
+
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	TSubclassOf&lt;UHorizonButton&gt; BackgroundButtonClass;
+
+
+
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+<span style = "background-color:#fdd">	float DialogueSoundVolumeMultiplier = 1.0f;</span>
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+<span style = "background-color:#fdd">	float DialogueSoundPitchMultiplier = 1.0f;</span>
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	float DialogueSoundStartTime = 0.0f;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+<span style = "background-color:#fdd">	TObjectPtr&lt;USoundBase&gt; DialogueSound = nullptr;</span>
+
+
+<span style = "background-color:#fdd">	EHorizonDialogueSegmentType TypeEnum = EHorizonDialogueSegmentType::Invalidated;</span>
+	bool bHypertextVisited = false;
+	bool bDialogueSoundPlayed = false;
+	bool bEventCallbackCalled = false;
+<span style = "background-color:#fdd">	int32 StyleInfoReferenceIndex = -1; //if not -1, will use style in SegmentStyleListFromStyleClass</span>
+	int32 SegmentStyleReferenceIndex = -1;
+	TOptional&lt;FString&gt; FilePath;
+	TOptional&lt;FString&gt; DialogueSoundPath;
+	TOptional&lt;FVector2D&gt; ImageSize;
+	TOptional&lt;FString&gt; HypertextReference;
+	TOptional&lt;FString&gt; EventName;
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FString EventPayload;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	TArray&lt;FString&gt; Tags;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FHorizonDialogueRubyTextInfo RubyTextInfo;
+
+};
+
+
+USTRUCT(BlueprintType)
+struct FHorizonDialoguePageInfo
+{
+	GENERATED_BODY()
+public:
+	FHorizonDialoguePageInfo() {};
+	FHorizonDialoguePageInfo(int32 InStartLineIndex, int32 InEndLineIndex, float InPageHeight)
+	: StartLineIndex(InStartLineIndex)
+	, EndLineIndex(InEndLineIndex)
+	, PageHeight(InPageHeight){}
+public:
+	int32 StartLineIndex = -1;
+	int32 EndLineIndex = -1;
+	float PageHeight = 0.0f;
+};
+
+USTRUCT(BlueprintType)
+struct FHorizonDialogueHypertextResult
+{
+	GENERATED_BODY()
+public:
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Content")
+	TObjectPtr&lt;UHorizonDialogueMsgTextBlock&gt; DialogueMsgTextBlock = nullptr;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	int32 SegmentIndex = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	int32 LineIndex = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	int32 BlockIndex = -1;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	FString HypertextReference;
+	//HypertextReference parsed map
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+	TMap&lt;FString, FString&gt; UrlEncodeMap;
+};
+
+
+USTRUCT(BlueprintType)
+struct FHorizonDialogueDialoguePageResult
+{
+	GENERATED_BODY()
+public:
+	UPROPERTY(BlueprintReadOnly, Category = "Content")
+		int32 PageIndex = -1;
+};
+
+
+
+USTRUCT(BlueprintType)
+struct FHorizonDialogueBlinkingCursorInfo
+{
+	GENERATED_BODY()
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Content", meta = (DisplayThumbnail = "true"))
+	TSoftObjectPtr&lt;UPaperFlipbook&gt; Flipbook = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Content")
+	FSlateColor ColorAndOpacity = FLinearColor::White;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Content")
+	bool bUseSize = false;
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Content", meta = (EditCondition = "bUseSize"))
+	FVector2D Size = FVector2D(32, 32);
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Content")
+	FVector2D PaddingPos = FVector2D::ZeroVector;
+
+	TWeakObjectPtr&lt;UHorizonFlipbookWidget&gt; WidgetWeakPtr;
+};
+#endif //============================End DialogueText Struct=============================
+
+
+
+
+UCLASS()
+class HORIZONUI_API UHorizonDialogueMsgTextBlock :
+	public UCanvasPanel,
+	public FTickableGameObject
+{
+<span style = "background-color:#dfd">	GENERATED_BODY()</span>
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHorizonHypertextEvent, const FHorizonDialogueHypertextResult&amp;, InResult);
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnHorizonHypertextEventNative, const FHorizonDialogueHypertextResult&amp;);
+
+
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnHorizonDialogueMsgEvent);
+	DECLARE_MULTICAST_DELEGATE(FOnHorizonDialogueMsgEventNative);
+
+
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHorizonDialoguePageEvent, const FHorizonDialogueDialoguePageResult&amp;, InResult);
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnHorizonDialoguePageEventNative, const FHorizonDialogueDialoguePageResult&amp;);
+
+
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHorizonDialogueCustomEvent, const FString&amp;, InEventName, const FHorizonDialogueSegmentInfo&amp;, InSegInfo);
+	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnHorizonDialogueCustomEventNative, const FString&amp;, FHorizonDialogueSegmentInfo&amp;);
+
+
+
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHorizonDialogueCharAdvancedEvent, const FHorizonDialogueBlockInfo&amp;, InCurrentBlockInfo);
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnHorizonDialogueCharAdvancedEventNative, const FHorizonDialogueBlockInfo&amp;);
+	
+public:
+	UHorizonDialogueMsgTextBlock();
+
+	// Begin UObject
+	virtual void PostLoad() override;
+
+	// End UObject
+
+#if 1  //============================Begin Widget override=============================
+public:
+	//~ Begin UWidget Interface
+	virtual void SynchronizeProperties() override;
+	//~ End UWidget Interface
+
+	//~ Begin UVisual Interface
+	virtual void ReleaseSlateResources(bool bReleaseChildren) override;
+	//~ End UVisual Interface
+
+protected:
+	//~ Begin UWidget Interface
+	virtual TSharedRef&lt;SWidget&gt; RebuildWidget() override;
+	virtual void OnWidgetRebuilt() override;
+	virtual void OnBindingChanged(const FName&amp; Property) override;
+	//~ End UWidget Interface
+#endif //============================End Widget override=============================
+
+#if WITH_EDITOR
+public:
+	//~ Begin UWidget Interface
+	//#if (ENGINE_MAJOR_VERSION &lt;= 4) &amp;&amp; (ENGINE_MINOR_VERSION &lt;= 12)
+	//virtual const FSlateBrush* GetEditorIcon() override;
+	//#endif //#if (ENGINE_MAJOR_VERSION &lt;= 4) &amp;&amp; (ENGINE_MINOR_VERSION &lt;= 12)
+	virtual const FText GetPaletteCategory() override;
+	virtual void OnCreationFromPalette() override;
+	//~ End UWidget Interface
+
+	virtual FString GetLabelMetadata() const override;
+
+	void HandleTextCommitted(const FText&amp; InText, ETextCommit::Type CommitteType);
+
+	//~ Begin UObject Interface
+	virtual void PostEditChangeProperty(struct FPropertyChangedEvent&amp; PropertyChangedEvent) override;
+	virtual void PostEditChangeChainProperty(struct FPropertyChangedChainEvent&amp; PropertyChangedEvent) override;
+	//~ End UObject Interface
+#endif
+
+#if 1  //============================Begin Tick=============================
+publi[redacted-path] override
+<span style = "background-color:#fdd">	virtual TStatId GetStatId() const override { RETURN_QUICK_DECLARE_CYCLE_STAT(UHorizonDialogueMsgTextBlock, STATGROUP_Tickables); }</span>
+	virtual bool IsTickable() const override;
+	virtual void Tick(float DeltaTime) override;
+<span style = "background-color:#fdd">	virtual bool IsTickableInEditor() const override { return true; }</span>
+    virtual UWorld* GetTickableGameObjectWorld() const override;
+protected:
+	virtual void TickRepeatDialogue(float DeltaTime);
+#endif //============================End Tick=============================
+
+
+#if 1 //============================Begin DialogueText Method=============================
+public: 
+	/**
+	* Sets the color and opacity of the text in this text block
+	*
+	* @param InColorAndOpacity		The new text color and opacity
+	*/
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetColorAndOpacity(FSlateColor InColorAndOpacity);
+
+	/**
+	* Sets the opacity of the text in this text block
+	*
+	* @param InOpacity		The new text opacity
+	*/
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetOpacity(float InOpacity);
+
+	/**
+	* Sets the color and opacity of the text drop shadow
+	* Note: if opacity is zero no shadow will be drawn
+	*
+	* @param InShadowColorAndOpacity		The new drop shadow color and opacity
+	*/
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetShadowColorAndOpacity(FLinearColor InShadowColorAndOpacity, bool bForce = false);
+
+	/**
+	* Sets the offset that the text drop shadow should be drawn at
+	*
+	* @param InShadowOffset		The new offset
+	*/
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetShadowOffset(FVector2D InShadowOffset, bool bForce = false);
+
+	/**
+	* Dynamically set the font info for this text block
+	*
+	* @param InFontInfo THe new font info
+	*/
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetFont(FSlateFontInfo InFontInfo, bool bForce = false);
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetFontSize(int32 fontSize);
+
+	/**
+	*  Set the text justification for this text block
+	*
+	*  @param Justification new justification
+	*/
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetJustification(ETextJustify::Type InJustification, bool bForce = false);
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	FORCEINLINE TEnumAsByte&lt;ETextJustify::Type&gt; GetJustification() const { return Justification; }
+
+
+	/**
+	* Gets the widget text
+	* @return The widget text
+	*/
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg", meta = (DisplayName = "GetText (Text)"))
+	FText GetText() const;
+
+	/**
+	* Directly sets the widget text.
+	* Warning: This will wipe any binding created for the Text property!
+	* @param InText The text to assign to the widget
+	*/
+	//UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Widget", meta = (DisplayName = "SetText (Text)"))
+	virtual void SetText(FText InText);
+
+
+	/**
+	 * Set Text and try Rebuild Dialogue in next widget tick if CachedGeometry().X &gt; 0, retry otherwise
+	 *
+	 * Move semantics version.
+	 *
+	 * @param InText: Text want to rebuild
+	*/
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetTextAndRebuildDialogue(const FText&amp; InText, bool bInForceRebuild = false);
+
+
+	/**
+	 * Set Text and try Rebuild Dialogue in next widget tick if CachedGeometry().X &gt; 0, retry otherwise
+	 *
+	 * Move semantics version.
+	 *
+	 * @param InText: Text want to rebuild 
+	 */
+	virtual void SetTextAndRebuildDialogue(FText&amp;&amp; InText, bool bInForceRebuild = false);
+
+
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetTextAndRebuildDialogueImmediately(const FText&amp; InText, bool bInForceRebuild = false);
+	virtual void SetTextAndRebuildDialogueImmediately(FText&amp;&amp; InText, bool bInForceRebuild = false);
+
+#endif //============================End DialogueText Method=============================
+
+
+#if 1 //============================Begin DialogueMsg: Setter/Getter=============================
+public:
+	virtual void SetIsRichText(bool b);
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetIsDialogueMsgText(bool b);
+	FORCEINLINE bool IsDialogueMsgText() const { return bIsDialogueMsgText; };
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetDialogueMsgSpeed(float speed, bool bForce = false);
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetIsStartTickDialogueMsg(bool bShouldStartTick, bool bShouldResetDialogue = true);
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetIsRepeatDialogueMsg(bool b);
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetRepeatDialogueMsgInterval(float interval);
+
+	FORCEINLINE TArray&lt;FHorizonDialogueLineInfo&gt;&amp; GetDialogueLineInfoList() { return DialogueLineInfoList; };
+	FORCEINLINE TArray&lt;FHorizonDialoguePageInfo&gt;&amp; GetDialoguePageInfoList() { return DialoguePageInfoList; };
+	FORCEINLINE TArray&lt;FHorizonDialogueSegmentInfo&gt;&amp; GetDialogueSegmentInfoList() { return DialogueSegmentInfoList; };
+
+	/** Get absolute (Slate) and local (canvas) position of a block by indices. Returns true if position was resolved. */
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual bool GetBlockAbsolutePosition(int32 LineIndex, int32 BlockIndex, FVector2D&amp; OutAbsolutePosition, FVector2D&amp; OutLocalPosition) const;
+
+	/** Get absolute (Slate) and local (canvas) position for a hypertext result. Returns true if position was resolved. */
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual bool GetHypertextBlockAbsolutePosition(const FHorizonDialogueHypertextResult&amp; InResult, FVector2D&amp; OutAbsolutePosition, FVector2D&amp; OutLocalPosition) const;
+public:
+    /** Resolve a single widget's position into absolute (Slate) and local (canvas) coordinates. */
+    virtual bool ResolveWidgetPosition(UWidget* InWidget, FVector2D&amp; OutAbsolutePosition, FVector2D&amp; OutLocalPosition) const;
+
+
+
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual int32 GetTextLength() const;
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void RequestRebuildDialogue();
+
+	virtual bool IsNeedRebuildDialogueMsgText() const;
+#endif //============================End DialogueMsg: Setter/Getter=============================
+
+#if 1 //============================Begin Tag Query API=============================
+public:
+	/**
+	 * Get all segment indices that have the specified tag.
+	 * Useful for finding and manipulating specific parts of the dialogue text at runtime.
+	 * 
+	 * @param InTag The tag to search for
+	 * @return Array of segment indices that have the tag (empty if none found)
+	 */
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual TArray&lt;int32&gt; GetSegmentIndicesByTag(const FString&amp; InTag) const;
+
+	/**
+	 * Get segment info by index.
+	 * 
+	 * @param InSegmentIndex Index into DialogueSegmentInfoList
+	 * @param OutSegmentInfo Output parameter for the segment info
+	 * @return True if index was valid and OutSegmentInfo was filled
+	 */
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual bool GetSegmentInfo(int32 InSegmentIndex, FHorizonDialogueSegmentInfo&amp; OutSegmentInfo) const;
+
+	/**
+	 * Check if a segment has a specific tag.
+	 * 
+	 * @param InSegmentIndex Index into DialogueSegmentInfoList
+	 * @param InTag The tag to check for
+	 * @return True if the segment has the tag
+	 */
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual bool DoesSegmentHaveTag(int32 InSegmentIndex, const FString&amp; InTag) const;
+#endif //============================End Tag Query API=============================
+
+#if 1 //============================Begin DialogueMsg=============================
+public:
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void StartDialogue();
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void StopDialogue();
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SkipDialogue();
+
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void PauseDialogue();
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void ResumeDialogue();
+
+	virtual void ResetDialogueMsgText();
+
+		UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void RebuildDialogueMsgTextBlock();
+private:
+	void TriggerCustomEventCallback(FHorizonDialogueSegmentInfo&amp; InSegInfo);
+	void TriggerPlaySound(FHorizonDialogueSegmentInfo&amp; InSegInfo);
+
+#endif //============================End DialogueMsg=============================
+
+#if 1 //============================Begin DialogueMsg Page=============================
+public:
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void NextDialogueMsgPage(bool bShouldStartTick = true);
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void PrevDialogueMsgPage(bool bShouldStartTick = true);
+
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|UI|DialogueMsg")
+	FORCEINLINE int32 GetCurrentPageIndex() { return CurrentPageIndex; };
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetDialogueMsgPage(int32 InPageIndex, bool bShouldStartTick = true);
+
+
+	// Note: if false, user should call NextDialogueMsgPage or SetDialogueMsgPage in order to proceed to next page.
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetIsAutoNextDialogueMsgPage(bool b);
+
+	FORCEINLINE bool IsAutoNextDialogueMsgPage() const { return bIsAutoNextDialogueMsgPage; }
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SetAutoNextDialogueMsgPageIntervalRate(float InAutoNextDialogueMsgPageIntervalRate);
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual int32 GetCurrentPageTextLength() const;
+
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual FText GetPageTextByIndex(int32 PageIndex) const;
+
+
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual int32 GetNumPage() const;
+
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual int32 GetNumLine() const;
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg", meta = (DeprecatedFunction, DeprecationMessage = "Use SkipCurrentDialoguePage instead"))
+	virtual void SkipCurrentDialogueMsgPageTick();
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual void SkipCurrentDialoguePage();
+
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual bool IsDialogueMsgPageEnd() const;
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|UI|DialogueMsg")
+	virtual bool IsDialogueMsgCompleted() const;
+
+
+	UFUNCTION()
+<span style = "background-color:#fdd">	virtual UHorizonFlipbookWidget* GetBlinkCursorWidget() const { return BlinkCursorInfo.WidgetWeakPtr.Get(); };</span>
+
+private:
+	void CalculateAutoNextDialogueMsgPageInterval();
+	void SetPageVisiblity(bool b, const FHorizonDialoguePageInfo&amp; InPageInfo);
+	TOptional&lt;float&gt; GetMinimalPaddingMarginTopOffset(const FHorizonDialogueLineInfo&amp; InLineInfo);
+#endif //============================End Dialogue Page=============================
+
+#if 1 //============================Begin Dialogue: Rebuild=============================
+protected:
+	virtual void RebuildSegmentInfoList();
+	virtual void RebuildLineInfoList();
+	virtual void RebuildPageInfoList();
+	virtual void RebuildBlockInfoJustification();
+	virtual void CalculateBlockSize(FHorizonDialogueBlockInfo&amp; InBlockInfo);
+	virtual void CalculateMaxLineHeight(FHorizonDialogueLineInfo&amp; InLineInfo, const FHorizonDialogueSegmentInfo&amp; InSegInfo, 
+										const FVector2D&amp; InOneWordSize);
+
+	virtual void SetupRubyTextPosition(const FVector2D&amp; InCurrentPosition, FHorizonDialogueBlockInfo&amp; InBlockInfo, const FHorizonDialogueSegmentInfo&amp; InSegInfo);
+protected:
+	virtual void BuildSegmentDecoration(int32 InCurrentSegmentInfoIndex);
+	virtual void PreBuildBlockDecoration(FHorizonDialogueBlockInfo&amp; InBlockInfo);
+	virtual void BuildBlockDecoration(FHorizonDialogueBlockInfo&amp; InBlockInfo);
+
+private:
+	void RebuildSegmentInfoListImplement(const FHorizonDialogueSegmentInfo&amp; parentSegParam, const FXmlNode* pCurrentNode);
+	void AddTextSegmentInfo(const FString&amp; text);
+
+	FHorizonDialogueSegmentInfo CreateDefaultSegmentInfo(EHorizonDialogueSegmentType segmentType);
+	FHorizonDialogueSegmentInfo CreateSegmentInfo(const FHorizonDialogueSegmentInfo&amp; parentSegParam, const FXmlNode* pXmlNode);
+	bool ParseRubyTextSegmentInfo(const FString&amp; InTag, FString InValue, FHorizonDialogueSegmentInfo&amp; InSegParam);
+
+	TOptional&lt;FVector2D&gt; ParseVector2D(FString&amp; InValue);
+
+	TOptional&lt;FLinearColor&gt; ParseLinearColor(FString&amp; InValue);
+	//void BuildSegmentInfoList(const FString&amp; segmentStr);
+
+	FHorizonDialogueBlockInfo CreateDialogueTextBlockInfo(int32 segmentIndex, int32 segTextStartIndex, int32 segTextEndIndex, const FVector2D&amp; pos);
+	FHorizonDialogueBlockInfo CreateDialogueImageBlockInfo(int32 segmentIndex, const FVector2D&amp; pos);
+	FHorizonDialogueBlockInfo CreateDialogueFlipbookBlockInfo(int32 segmentIndex, const FVector2D&amp; pos);
+
+	//add BG button to Block
+	void AddBackgroundButton(int32 segmentIndex,
+		FHorizonDialogueBlockInfo&amp; blockInfo,
+		UCanvasPanelSlot* pCanvasPanelSlot, const FVector2D&amp; paddingPos);
+	void AddDialogueBlock(FHorizonDialogueLineInfo&amp; lineInfo, FHorizonDialogueBlockInfo&amp;&amp; blockInfo);
+
+	void LoadSound(FHorizonDialogueSegmentInfo&amp; segInfo, FHorizonDialogueBlockInfo&amp; blockInfo);
+	void SetSegmentColor(int32 segmentIndex, int32 lineIndex, const FSlateColor&amp; InColor);
+
+	//float CalculateAutoSizeMaxPageHeight();
+#endif //============================End Dialogue: Rebuild=============================
+
+
+#if 1 //============================Begin Dialogue Method: Text Overflow=============================
+public:
+	UFUNCTION(BlueprintGetter)
+	EHorizonDialogueTextOverflowWrapMethod GetTextOverflowWrapMethod() const;
+	UFUNCTION(BlueprintSetter)
+	void SetTextOverflowWrapMethod(EHorizonDialogueTextOverflowWrapMethod InOverflowWrapMethod);
+privat[redacted-path] overflow Wrap method implement
+
+	bool TryAddNewLine(TCHAR currentChar, float&amp; currentLineWidth, FVector2D&amp; blockPos,
+		const int&amp; currentSegInfoIndex, int32&amp; segStartCharIndex, int32&amp; segCharIndex);
+
+
+	bool TryAddDialogueBlock(const float&amp; maxLineWidth,
+		const FVector2D&amp; oneWordSize, float&amp; currentLineWidth,
+		FVector2D&amp; blockPos,
+		const int&amp; currentSegInfoIndex, int32&amp; segStartCharIndex, int32&amp; segCharIndex,
+		bool bWordBreakMode = false);
+
+
+
+
+
+	void TextOverflowWarpNormal_Implement(float&amp; currentLineWidth, FVector2D&amp; blockPos, const int&amp; currentSegInfoIndex,
+		const float&amp; maxLineWidth, const FHorizonDialogueSegmentInfo&amp; segInfo);
+
+	void TextOverflowWarpNormal_WordBreakImplement(int32&amp; segCharIndex, int32&amp; segWordCharEndIndex, float&amp; currentLineWidth, FVector2D&amp; blockPos, const int&amp; currentSegInfoIndex,
+		const float&amp; maxLineWidth, const FHorizonDialogueSegmentInfo&amp; segInfo);
+
+	void TextOverflowWarpBreakAll_Implement(float&amp; currentLineWidth, FVector2D&amp; blockPos, const int&amp; currentSegInfoIndex,
+		const float&amp; maxLineWidth, const FHorizonDialogueSegmentInfo&amp; segInfo);
+
+
+
+#endif //============================End Dialogue Method: Text Overflow=============================
+
+
+#if 1 //============================Begin Dialogue Delegate=============================
+public: //delegate
+
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|UI|DialogueMsg")
+	FOnHorizonHypertextEvent OnHypertextClickedDelegate;
+	FOnHorizonHypertextEventNative OnHypertextClickedDelegateNative;
+
+
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|UI|DialogueMsg")
+	FOnHorizonHypertextEvent OnHypertextPressedDelegate;
+	FOnHorizonHypertextEventNative OnHypertextPressedDelegateNative;
+
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|UI|DialogueMsg")
+	FOnHorizonHypertextEvent OnHypertextReleasedDelegate;
+	FOnHorizonHypertextEventNative OnHypertextReleasedDelegateNative;
+
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|UI|DialogueMsg")
+	FOnHorizonHypertextEvent OnHypertextHoveredDelegate;
+	FOnHorizonHypertextEventNative OnHypertextHoveredDelegateNative;
+
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|UI|DialogueMsg")
+	FOnHorizonHypertextEvent OnHypertextUnhoveredDelegate;
+	FOnHorizonHypertextEventNative OnHypertextUnhoveredDelegateNative;
+
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|UI|DialogueMsg")
+	FOnHorizonDialogueMsgEvent OnDialogueMsgLoopFunction;
+	FOnHorizonDialogueMsgEventNative OnDialogueMsgLoopFunctionNative;
+
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|UI|DialogueMsg")
+	FOnHorizonDialogueMsgEvent OnDialogueMsgCompleteFunction;
+	FOnHorizonDialogueMsgEventNative OnDialogueMsgCompleteFunctionNative;
+
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|UI|DialogueMsg")
+	FOnHorizonDialoguePageEvent OnSetDialoguePageFunction;
+	FOnHorizonDialoguePageEventNative OnSetDialoguePageFunctionNative;
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|UI|DialogueMsg")
+	FOnHorizonDialoguePageEvent OnDialoguePageEndFunction;
+	FOnHorizonDialoguePageEventNative OnDialoguePageEndFunctionNative;
+
+
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|UI|DialogueMsg")
+	FOnHorizonDialogueMsgEvent OnRebuildDialogueDelegate;
+	FOnHorizonDialogueMsgEventNative OnRebuildDialogueDelegateNative;
+
+
+
+	
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|UI|DialogueMsg")
+	FOnHorizonDialogueCustomEvent OnCustomEventDelegate;
+	FOnHorizonDialogueCustomEventNative OnCustomEventDelegateNative;
+
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|UI|DialogueMsg")
+	FOnHorizonDialogueCharAdvancedEvent OnCharAdvancedDelegate;
+	FOnHorizonDialogueCharAdvancedEventNative OnCharAdvancedDelegateNative;
+
+#endif //============================End Dialogue Delegate=============================
+
+
+#if 1 //============================Begin CreateWidget=============================
+protected:
+	virtual UHorizonImage* CreateDialogueImage(FHorizonDialogueSegmentInfo&amp; InSegInfo);
+	virtual UHorizonFlipbookWidget* CreateDialogueFlipbook(FHorizonDialogueSegmentInfo&amp; InSegInfo);
+	virtual UHorizonTextBlock* CreateDialogueTextBlock(FHorizonDialogueSegmentInfo&amp; InSegInfo);
+	virtual UHorizonTextBlock* CreateDialogueRubyTextBlock(FHorizonDialogueSegmentInfo&amp; InSegInfo);
+#endif //============================End CreateWidget=============================
+
+#if 1 //============================Begin Attribute: Content=============================
+public:
+	/** The text to display */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Content", meta = (MultiLine = "true"))
+	FText Text;
+
+
+private:
+	UPROPERTY(EditAnywhere, BlueprintGetter=GetTextOverflowWrapMethod, BlueprintSetter=SetTextOverflowWrapMethod, Category = "Content")
+	EHorizonDialogueTextOverflowWrapMethod TextOverFlowWrapMethod = EHorizonDialogueTextOverflowWrapMethod::Normal;
+
+	UPROPERTY()
+	EHorizonDialogueTextOverflowWarpMethod_DEPRECATED TextOverFlowWarpMethod_DEPRECATED = EHorizonDialogueTextOverflowWarpMethod_DEPRECATED::Invalidated;
+
+#endif //============================End Attribute: Content=============================
+
+
+#if 1 //============================Begin Attribute: Behavior=============================
+public:
+	/** millisecond for a word */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Behavior", meta = (EditCondition = "bIsDialogueMsgText"))
+	float DialogueMsgSpeed = 0.01f;
+
+	/** should we start tick dialogue*/
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Behavior", meta = (EditCondition = "bIsDialogueMsgText"))
+	bool bIsStartTickDialogueMsg = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Behavior", meta = (EditCondition = "bIsDialogueMsgText"))
+	bool bIsRepeatDialogueMsg = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Behavior", meta = (EditCondition = "bIsRepeatDialogueMsg"))
+	float RepeatDialogueMsgInterval = 1.0f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Behavior")
+	bool bIsDialogueMsgText = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Behavior")
+	bool bIsAutoNextDialogueMsgPage = true;
+
+	// AutoNextDialogueMsgPageInterval = AutoNextDialogueMsgPageIntervalRate * GetTextLength();
+	// Then clamp to Min, Max
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, BlueprintSetter = "SetAutoNextDialogueMsgPageIntervalRate", Category = "Behavior", meta = (EditCondition = "bIsAutoNextDialogueMsgPage"))
+	float AutoNextDialogueMsgPageIntervalRate = 0.01f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Behavior", meta = (EditCondition = "bIsAutoNextDialogueMsgPage"))
+	float AutoNextDialogueMsgPageIntervalMin = 1.0f;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Behavior", meta = (EditCondition = "bIsAutoNextDialogueMsgPage"))
+	float AutoNextDialogueMsgPageIntervalMax = 10.0f;
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Behavior")
+	bool bIgnoreTimeDilation = false;
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (EditCondition = "!bIgnoreTimeDilation"), Category = "Behavior")
+	float CustomTimeDilation = 1.0f;
+
+	// Hotfix rebuild msg: should set to true if geometry.Size.X is 0 and message didn't appear in some case
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta = (EditCondition = "!bIgnoreTimeDilation"), Category = "Behavior")
+	bool bForceRebuildDialogueMsgText = false;
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Behavior")
+	bool bEnableBlinkingCursor = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Behavior", meta = (EditCondition = "bEnableBlinkingCursor"))
+	FHorizonDialogueBlinkingCursorInfo BlinkCursorInfo;
+	
+
+
+#endif //============================End Attribute: Behavior=============================
+#if 1 //============================Begin Attribute: Style=============================
+public:
+	//Load SegmentStyles from seperate UHorizonDialogueStyleInfo class
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Style")
+	TArray&lt;TSubclassOf&lt;UHorizonDialogueStyleInfo&gt;&gt; StyleInfoClassList;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Style", meta = (TitleProperty = "StyleName"))
+	TArray&lt;FHorizonDialogueSegmentInfoStyle&gt; SegmentStyleList;
+#endif //============================End Attribute: Style=============================
+#if 1 //============================Begin Attribute: Appearance=============================
+public:
+
+	/** if true, then try to parse Text xml tag*/
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance")
+<span style = "background-color:#dfd">	bool bIsRichText = true;</span>
+
+
+
+	/** The color of the text */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance")
+<span style = "background-color:#dfd">	FSlateColor ColorAndOpacity = FLinearColor::White;</span>
+
+	/** The font to render the text with */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance")
+	FSlateFontInfo Font;
+
+	/** The direction the shadow is cast */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance")
+<span style = "background-color:#dfd">	FVector2D ShadowOffset = FVector2D::UnitVector;</span>
+
+	/** The color of the shadow */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance", meta = (DisplayName = "Shadow Color"))
+<span style = "background-color:#dfd">	FLinearColor ShadowColorAndOpacity = FLinearColor::Transparent;</span>
+
+	///** Called when this text is double clicked */
+	//SLATE_EVENT(FOnClicked, OnDoubleClicked)
+
+	// UTextLayoutWidget 
+	/** How the text should be aligned with the margin. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance")
+	TEnumAsByte&lt;ETextJustify::Type&gt; Justification;
+
+	/** The amount of blank space left around the edges of this text line. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance", AdvancedDisplay)
+<span style = "background-color:#dfd">	FMargin LineMargin = FMargin(30, 10, 30, 5);</span>
+
+	/** ButtonStyle for href */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Appearance")
+	TSubclassOf&lt;UHorizonButton&gt; DefaultButtonStyleWidgetClass;
+
+	UPROPERTY(EditAnywhere, Category = "Appearance")
+	TArray&lt;TSubclassOf&lt;UHorizonDialogueMsgDecorator&gt;&gt; DecoratorClasses;
+
+
+#endif //============================End Attribute: Appearance=============================
+#if 1 //============================Begin Attribute: Performance=============================
+	/** If true, it will automatically wrap this text widget with an invalidation panel */
+	//UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Performance", AdvancedDisplay)
+	//bool bWrapWithInvalidationPanel = false;
+#endif //============================End Attribute: Performance=============================
+#if 1 //============================Begin Attribute: Non-Public=============================
+protected:
+
+	TArray&lt;FHorizonDialoguePageInfo&gt; DialoguePageInfoList;
+	TArray&lt;FHorizonDialogueLineInfo&gt; DialogueLineInfoList;
+	TArray&lt;FHorizonDialogueSegmentInfo&gt; DialogueSegmentInfoList;
+
+<span style = "background-color:#dfd">	int32 CurrentDialogueLineIndex = 0;</span>
+	int32 CurrentPageIndex = 0;
+
+
+<span style = "background-color:#dfd">	float MsgDeltaTime = 0.0f;</span>
+
+	float RepeatDialogueMsgDeltaTime = 0.0f;
+
+<span style = "background-color:#dfd">	bool bCreationFromPalette = false;</span>
+
+private:
+<span style = "background-color:#dfd">	float AutoNextDialogueMsgPageDeltaTime = 0.0f;</span>
+	//AutoNextDialogueMsgPageInterval = FMath::Clamp(AutoNextDialogueMsgPageInterval, AutoNextDialogueMsgPageIntervalMin, AutoNextDialogueMsgPageIntervalMax);
+<span style = "background-color:#dfd">	float AutoNextDialogueMsgPageInterval = 1.0f;</span>
+	UPROPERTY()
+	TArray&lt;UHorizonDialogueStyleInfo*&gt; StyleInfoList;
+
+<span style = "background-color:#dfd">	bool bNeedRebuildDialogueMsgText = false;</span>
+	// off set for recalcuate position.Y for line's in other page
+<span style = "background-color:#dfd">	float CurrentPageHeightOffset = 0.0f;</span>
+
+	int32 TexLength = 0;
+<span style = "background-color:#dfd">	float MaxLineWidth = 0.0f;</span>
+
+#endif //============================Begin Attribute: Non-Public=============================
+
+
+
+
+
+};</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

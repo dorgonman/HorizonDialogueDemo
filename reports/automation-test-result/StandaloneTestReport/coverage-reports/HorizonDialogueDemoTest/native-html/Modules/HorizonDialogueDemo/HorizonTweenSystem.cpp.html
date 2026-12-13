@@ -1,0 +1,2342 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenSystem.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+
+#include "Actor/HorizonTweenSystem.h"
+#include "HorizonTweenPrivate.h"
+#include "FunctionLibrary/HorizonTweenFunctionLibrary.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonTweenSystem)
+
+// Sets default values
+AHorizonTweenSystem::AHorizonTweenSystem()
+<span style = "background-color:#fdd">{</span>
+ 	// Set this actor to call Tick() every frame.  You can turn this off to improve performance if you don't need it.
+<span style = "background-color:#fdd">	PrimaryActorTick.bCanEverTick = true;</span>
+
+<span style = "background-color:#fdd">}</span>
+#if 1 // override
+// Called when the game starts or when spawned
+void AHorizonTweenSystem::BeginPlay()
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	Super::BeginPlay();</span>
+	
+<span style = "background-color:#fdd">}</span>
+void AHorizonTweenSystem::EndPlay(const EEndPlayReason::Type InEndPlayReason)
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	Super::EndPlay(InEndPlayReason);</span>
+
+<span style = "background-color:#fdd">	RemoveAllTweenEvent();</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+// Called every frame
+void AHorizonTweenSystem::Tick( float InDeltaTime )
+<span style = "background-color:#dfd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	DECLARE_HORIZONTWEEN_QUICK_SCOPE_CYCLE_COUNTER(AHorizonTweenSystem, Tick)
+	Super::Tick(InDeltaTime);</span>
+
+<span style = "background-color:#dfd">	AddAllPendingEvent();
+	for (auto&amp; it : TweenEventMap) </span>
+	{
+<span style = "background-color:#dfd">		it.Value-&gt;Processing(InDeltaTime);</span>
+	}
+<span style = "background-color:#dfd">	KillAllPendingEvent();</span>
+
+	if (TweenEventMap.Num() == 0 &amp;&amp; 
+<span style = "background-color:#dfd">		PendingAddTweenEvenList.Num() == 0 &amp;&amp; </span>
+		PendingKillTweenEvenList.Num() == 0)
+	{
+<span style = "background-color:#fdd">		SetActorTickEnabled(false);</span>
+	}
+<span style = "background-color:#dfd">}</span>
+
+
+
+#endif // override
+
+#if 1 // CreateTweenActor
+
+
+UHorizonTweenActorMoveFromToEvent* AHorizonTweenSystem::CreateTweenActorMoveFromToEventWithParam(
+	AActor* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventActorMoveFromToParameters&amp; InParamImpl)
+<span style = "background-color:#dfd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#dfd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	UHorizonTweenActorMoveFromToEvent* pTweenEvent = </span>
+		UHorizonTweenActorMoveFromToEvent::Create(this, InParam, InParamImpl);
+<span style = "background-color:#dfd">	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;
+}</span>
+
+
+
+UHorizonTweenActorRotatorFromToEvent* AHorizonTweenSystem::CreateTweenActorRotatorFromToEventWithParam(AActor* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventActorRotatorFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	auto pTweenEvent = UHorizonTweenActorRotatorFromToEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorScaleFromToEvent* AHorizonTweenSystem::CreateTweenActorScaleFromToEventWithParam(AActor* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventActorScaleFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	auto pTweenEvent = UHorizonTweenActorScaleFromToEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;
+}</span>
+
+UHorizonTweenActorColorFromToEvent* AHorizonTweenSystem::CreateTweenActorColorFromToEventWithParam(AActor* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventActorColorFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	auto pTweenEvent = UHorizonTweenActorColorFromToEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenActorMoveSplinePathEvent* AHorizonTweenSystem::CreateTweenActorMoveSplinePathEventWithParam(
+	AActor* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventActorMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	auto pTweenEvent = UHorizonTweenActorMoveSplinePathEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorMoveSplinePathEvent* AHorizonTweenSystem::CreateTweenActorMoveSplinePathEventWithSplineActorAndParam(
+	AActor* InTweenTarget,
+	AActor* pActorWithSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventActorMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	UHorizonTweenFunctionLibrary::SetTweenActorSplineComponentByActor(InParamImpl, pActorWithSplineComponent);
+	return CreateTweenActorMoveSplinePathEventWithParam(InTweenTarget, InParam, InParamImpl);
+}</span>
+
+
+UHorizonTweenActorMoveSplinePathEvent* AHorizonTweenSystem::CreateTweenActorMoveSplinePathEventWithSplineComponentAndParam(
+	AActor* InTweenTarget,
+	USplineComponent* pSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventActorMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	UHorizonTweenFunctionLibrary::SetTweenActorSplineComponentByComponent(InParamImpl, pSplineComponent);
+	return CreateTweenActorMoveSplinePathEventWithParam(InTweenTarget, InParam, InParamImpl);
+}</span>
+
+
+
+
+void AHorizonTweenSystem::CreateTweenActorEventWithParam(
+	AActor* InTweenTarget,
+	FHorizonTweenEventActorParameters&amp; InParams,
+	UHorizonTweenActorMoveFromToEvent*&amp; OutMoveEvent,
+	UHorizonTweenActorRotatorFromToEvent*&amp; OutRotateEvent,
+	UHorizonTweenActorScaleFromToEvent*&amp; OutScaleEvent,
+	UHorizonTweenActorColorFromToEvent*&amp; OutColorEvent)
+<span style = "background-color:#fdd">{
+	if (InParams.bMoveFromTo)</span>
+	{
+<span style = "background-color:#fdd">		OutMoveEvent = CreateTweenActorMoveFromToEventWithParam(InTweenTarget, </span>
+			InParams.MoveFromToParam, InParams.MoveFromToParamImpl);
+	}
+
+
+<span style = "background-color:#fdd">	if (InParams.bRotateFromTo)</span>
+	{
+<span style = "background-color:#fdd">		OutRotateEvent = CreateTweenActorRotatorFromToEventWithParam(InTweenTarget,</span>
+			InParams.RotatorFromToParam, InParams.RotatorFromToParamImpl);
+	}
+
+
+<span style = "background-color:#fdd">	if (InParams.bScaleFromTo)</span>
+	{
+<span style = "background-color:#fdd">		OutScaleEvent = CreateTweenActorScaleFromToEventWithParam(InTweenTarget, </span>
+			InParams.ScaleFromToParam, InParams.ScaleFromToParamImpl);
+	}
+
+
+<span style = "background-color:#fdd">	if (InParams.bColorFromTo)</span>
+	{
+<span style = "background-color:#fdd">		OutColorEvent = CreateTweenActorColorFromToEventWithParam(InTweenTarget,</span>
+			InParams.ColorFromToParam, InParams.ColorFromToParamImpl);
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenActorMoveFromToEvent* AHorizonTweenSystem::CreateTweenActorShake(
+				AActor* InTweenTarget, float Duration /*= 0.1f*/, 
+				int32 InNumOfLoop /*= 0*/, FVector InShakeDelta /*= FVector(10.0f, 10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;</span>
+	param.NumOfLoop = InNumOfLoop;
+	param.Duration = Duration;
+	param.PlayMode = EHorizonTweenPlayMode::PingPong;
+<span style = "background-color:#fdd">	return CreateTweenActorShakeWithParam(InTweenTarget, param, InShakeDelta);
+}</span>
+
+
+UHorizonTweenActorMoveFromToEvent* AHorizonTweenSystem::CreateTweenActorShakeWithParam(
+		AActor* InTweenTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; InParam,
+		FVector ShakeDelta /*= FVector(10.0f, 10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+		FVector tweenStart;
+<span style = "background-color:#fdd">		auto pRootComponent = InTweenTarget-&gt;GetRootComponent();
+		if (pRootComponent) {
+			tweenStart = pRootComponent-&gt;GetRelativeLocation();</span>
+		}
+		
+<span style = "background-color:#fdd">		FHorizonTweenEventActorMoveFromToParameters paramImpl;
+		paramImpl.bLoopTweenList = true;
+		paramImpl.TransformParam.CoordinateSpaceType = EHorizonTweenCoordinateSpace::Local;</span>
+		FVector TweenEnd = tweenStart + ShakeDelta;
+<span style = "background-color:#fdd">		paramImpl.TweenStartList.Add(tweenStart);
+		paramImpl.TweenEndList.Add(tweenStart + ShakeDelta);
+		paramImpl.TweenStartList.Add(tweenStart);
+		paramImpl.TweenEndList.Add(tweenStart - ShakeDelta);
+		pTweenEvent = CreateTweenActorMoveFromToEventWithParam(InTweenTarget, InParam, paramImpl);</span>
+
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is Nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorScaleFromToEvent* AHorizonTweenSystem::CreateTweenActorScaleIn(
+		AActor* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;
+	param.Duration = InDuration;</span>
+	param.NumOfLoop = InNumOfLoop;
+<span style = "background-color:#fdd">	param.PlayMode = EHorizonTweenPlayMode::Forward;
+	return CreateTweenActorScaleFromToWithParam(InTweenTarget,</span>
+		param, FVector::ZeroVector, FVector(1.0f, 1.0f, 1.0f));
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorScaleFromToEvent* AHorizonTweenSystem::CreateTweenActorScaleOut(
+		AActor* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;</span>
+	param.Duration = InDuration;
+	param.NumOfLoop = InNumOfLoop;
+<span style = "background-color:#fdd">	param.PlayMode = EHorizonTweenPlayMode::Forward;
+	return CreateTweenActorScaleFromToWithParam(InTweenTarget,</span>
+		param, FVector(1.0f, 1.0f, 1.0f), FVector::ZeroVector);
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorScaleFromToEvent* AHorizonTweenSystem::CreateTweenActorScaleInOut(
+	AActor* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;
+	param.Duration = InDuration;</span>
+	param.NumOfLoop = InNumOfLoop;
+	param.PlayMode = EHorizonTweenPlayMode::PingPong;
+<span style = "background-color:#fdd">	return CreateTweenActorScaleFromToWithParam(InTweenTarget, param);
+}</span>
+
+
+UHorizonTweenActorScaleFromToEvent* AHorizonTweenSystem::CreateTweenActorScaleFromToWithParam(
+	AActor* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam,
+	FVector InScaleFrom /*= FVector::ZeroVector*/, FVector InScaleTo /*= FVector(1.0f, 1.0f, 1.0f)*/)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+	UHorizonTweenActorScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+<span style = "background-color:#fdd">		FVector currentScale = FVector::OneVector;
+		switch (InParam.PlayMode)</span>
+		{
+		case EHorizonTweenPlayMode::Forward:
+		case EHorizonTweenPlayMode::PingPong:
+		{
+<span style = "background-color:#fdd">			currentScale = InScaleFrom;</span>
+		}
+		break;
+		case EHorizonTweenPlayMode::Reverse:
+		{
+<span style = "background-color:#fdd">			currentScale = InScaleTo;</span>
+		}
+		break;
+		}
+<span style = "background-color:#fdd">		InTweenTarget-&gt;SetActorRelativeScale3D(currentScale);
+		FHorizonTweenEventActorScaleFromToParameters paramImpl;
+		paramImpl.TransformParam.CoordinateSpaceType = EHorizonTweenCoordinateSpace::Local;
+		paramImpl.TweenStartList.Add(InScaleFrom);
+		paramImpl.TweenEndList.Add(InScaleTo);
+		pTweenEvent = CreateTweenActorScaleFromToEventWithParam(InTweenTarget, InParam, paramImpl);
+	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorRotatorFromToEvent* AHorizonTweenSystem::CreateTweenActorRotatorFromToWithParam(
+		AActor* InTweenTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; InParam,
+		FRotator InRotateFrom /*= FRotator::ZeroRotator*/, 
+		FRotator InRotateTo /*= FRotator(0.0f, 360.0f, 0.0f)*/)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+	UHorizonTweenActorRotatorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+<span style = "background-color:#fdd">		FRotator currentRotate = FRotator::ZeroRotator;</span>
+
+<span style = "background-color:#fdd">		switch (InParam.PlayMode)</span>
+		{
+		case EHorizonTweenPlayMode::Forward:
+		case EHorizonTweenPlayMode::PingPong:
+		{
+<span style = "background-color:#fdd">			currentRotate = InRotateFrom;</span>
+		}
+		break;
+		case EHorizonTweenPlayMode::Reverse:
+		{
+<span style = "background-color:#fdd">			currentRotate = InRotateTo;</span>
+		}
+		break;
+		}
+<span style = "background-color:#fdd">		InTweenTarget-&gt;SetActorRelativeRotation(currentRotate);</span>
+
+
+<span style = "background-color:#fdd">		FHorizonTweenEventActorRotatorFromToParameters paramImpl;
+		paramImpl.TweenStartList.Add(InRotateFrom);
+		paramImpl.TweenEndList.Add(InRotateTo);
+		pTweenEvent = CreateTweenActorRotatorFromToEventWithParam(InTweenTarget, InParam, paramImpl);
+	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is Nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorMoveFromToEvent* AHorizonTweenSystem::CreateTweenActorMoveFromTo(
+		AActor* InTweenTarget, 
+		FVector InMoveFrom, FVector InMoveTo, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;
+	param.Duration = InDuration;
+	param.NumOfLoop = InNumOfLoop;</span>
+	param.PlayMode = EHorizonTweenPlayMode::Forward;
+<span style = "background-color:#fdd">	return CreateTweenActorMoveFromToWithParam(InTweenTarget, param, InMoveFrom, InMoveTo);
+}</span>
+
+
+UHorizonTweenActorMoveFromToEvent* AHorizonTweenSystem::CreateTweenActorMoveFromToWithParam(
+		AActor* InTweenTarget,
+		UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, 
+		FVector InMoveFrom, FVector InMoveTo)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+	UHorizonTweenActorMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+<span style = "background-color:#fdd">		FVector currentLocation = FVector::ZeroVector;;
+		switch (InParam.PlayMode)</span>
+		{
+		case EHorizonTweenPlayMode::Forward:
+		case EHorizonTweenPlayMode::PingPong:
+		{
+<span style = "background-color:#fdd">			currentLocation = InMoveFrom;</span>
+		}
+		break;
+		case EHorizonTweenPlayMode::Reverse:
+		{
+<span style = "background-color:#fdd">			currentLocation = InMoveTo;</span>
+		}
+		break;
+		}
+<span style = "background-color:#fdd">		InTweenTarget-&gt;SetActorRelativeLocation(currentLocation);
+		FHorizonTweenEventActorMoveFromToParameters paramImpl;
+		paramImpl.TransformParam.CoordinateSpaceType = EHorizonTweenCoordinateSpace::Local;
+		paramImpl.TweenStartList.Add(InMoveFrom);
+		paramImpl.TweenEndList.Add(InMoveTo);
+		pTweenEvent = CreateTweenActorMoveFromToEventWithParam(InTweenTarget, InParam, paramImpl);</span>
+
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is Nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorColorFromToEvent* AHorizonTweenSystem::CreateTweenActorColorFromToWithParam(
+	AActor* InTweenTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; InParam,
+	FLinearColor InValueFrom, FLinearColor InValueTo)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+	UHorizonTweenActorColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+
+		FLinearColor currentValue;
+
+<span style = "background-color:#fdd">		switch (InParam.PlayMode)</span>
+		{
+		case EHorizonTweenPlayMode::Forward:
+		case EHorizonTweenPlayMode::PingPong:
+		{
+<span style = "background-color:#fdd">			currentValue = InValueFrom;</span>
+		}
+		break;
+		case EHorizonTweenPlayMode::Reverse:
+		{
+<span style = "background-color:#fdd">			currentValue = InValueTo;</span>
+		}
+		break;
+		}
+<span style = "background-color:#fdd">		UHorizonTweenFunctionLibrary::SetActorLinearColor(InTweenTarget, currentValue);</span>
+
+
+
+<span style = "background-color:#fdd">		FHorizonTweenEventActorColorFromToParameters paramImpl;
+		paramImpl.TweenStartList.Add(InValueFrom);
+		paramImpl.TweenEndList.Add(InValueTo);
+		pTweenEvent = CreateTweenActorColorFromToEventWithParam(InTweenTarget, InParam, paramImpl);</span>
+
+
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is Nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorColorFromToEvent* AHorizonTweenSystem::CreateTweenActorFadeFromToWithParam(
+		AActor* InTweenTarget,
+		UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, 
+		float InAlphaFrom /*= 0.0f*/, float InAlphaTo /*= 1.0f*/)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	UHorizonTweenActorColorFromToEvent* pTweenEvent = nullptr;</span>
+
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+<span style = "background-color:#fdd">		FLinearColor currentValue = UHorizonTweenFunctionLibrary::GetActorLinearColor(InTweenTarget);</span>
+
+<span style = "background-color:#fdd">		switch (InParam.PlayMode)</span>
+		{
+		case EHorizonTweenPlayMode::Forward:
+		case EHorizonTweenPlayMode::PingPong:
+		{
+<span style = "background-color:#fdd">			currentValue.A = InAlphaFrom;</span>
+		}
+		break;
+		case EHorizonTweenPlayMode::Reverse:
+		{
+<span style = "background-color:#fdd">			currentValue.A = InAlphaTo;</span>
+		}
+		break;
+		}
+
+<span style = "background-color:#fdd">		UHorizonTweenFunctionLibrary::SetActorLinearColor(InTweenTarget, currentValue);</span>
+
+<span style = "background-color:#fdd">		FHorizonTweenEventActorColorFromToParameters paramImplFadeInOut;
+		paramImplFadeInOut.TweenStartList.Add(</span>
+				FLinearColor(currentValue.R, currentValue.G, currentValue.B, InAlphaFrom));
+<span style = "background-color:#fdd">		paramImplFadeInOut.TweenEndList.Add(</span>
+				FLinearColor(currentValue.R, currentValue.G, currentValue.B, InAlphaTo));
+<span style = "background-color:#fdd">		pTweenEvent = CreateTweenActorColorFromToEventWithParam(InTweenTarget, InParam, paramImplFadeInOut);
+	}</span>
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorColorFromToEvent* AHorizonTweenSystem::CreateTweenActorFadeIn(
+		AActor* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters Param;</span>
+	Param.Duration = InDuration;
+	Param.NumOfLoop = InNumOfLoop;
+<span style = "background-color:#fdd">	Param.PlayMode = EHorizonTweenPlayMode::Forward;
+	return CreateTweenActorFadeFromToWithParam(InTweenTarget, Param, 0.0f, 1.0f);
+}</span>
+
+
+UHorizonTweenActorColorFromToEvent* AHorizonTweenSystem::CreateTweenActorFadeOut(
+		AActor* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters Param;
+	Param.Duration = InDuration;
+	Param.NumOfLoop = InNumOfLoop;
+	Param.PlayMode = EHorizonTweenPlayMode::PingPong;
+	return CreateTweenActorFadeFromToWithParam(InTweenTarget, Param, 1.0f, 0.0f);
+}</span>
+
+
+UHorizonTweenActorColorFromToEvent* AHorizonTweenSystem::CreateTweenActorFadeInOut(
+		AActor* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters Param;
+	Param.Duration = InDuration;
+	Param.NumOfLoop = InNumOfLoop;
+	Param.PlayMode = EHorizonTweenPlayMode::PingPong;
+	return CreateTweenActorFadeFromToWithParam(InTweenTarget, Param, 0.0f, 1.0f);
+}</span>
+
+
+#endif //CreateTweenActor
+
+
+#if 1 // CreateTweenComponent
+
+
+
+UHorizonTweenSceneComponentMoveFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentMoveFromToEventWithParam(
+	USceneComponent* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventSceneComponentMoveFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	UHorizonTweenSceneComponentMoveFromToEvent* pTweenEvent =</span>
+		UHorizonTweenSceneComponentMoveFromToEvent::Create(this, InParam, InParamImpl);
+<span style = "background-color:#fdd">	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;
+}</span>
+
+
+
+UHorizonTweenSceneComponentRotatorFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentRotatorFromToEventWithParam(
+	USceneComponent* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventSceneComponentRotatorFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	auto pTweenEvent = UHorizonTweenSceneComponentRotatorFromToEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentScaleFromToEventWithParam(
+	USceneComponent* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventSceneComponentScaleFromToParameters&amp; InParamImpl)
+<span style = "background-color:#dfd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#dfd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	auto pTweenEvent = UHorizonTweenSceneComponentScaleFromToEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;
+}</span>
+
+UHorizonTweenSceneComponentColorFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentColorFromToEventWithParam(
+	USceneComponent* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventSceneComponentColorFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	auto pTweenEvent = UHorizonTweenSceneComponentColorFromToEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenSceneComponentMoveSplinePathEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentMoveSplinePathEventWithParam(
+	USceneComponent* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventSceneComponentMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	auto pTweenEvent = UHorizonTweenSceneComponentMoveSplinePathEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentMoveSplinePathEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentMoveSplinePathEventWithSplineActorAndParam(
+	USceneComponent* InTweenTarget,
+	AActor* pActorWithSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventSceneComponentMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	UHorizonTweenFunctionLibrary::SetTweenSceneComponentSplineComponentByActor(</span>
+		InParamImpl, pActorWithSplineComponent);
+<span style = "background-color:#fdd">	return CreateTweenSceneComponentMoveSplinePathEventWithParam(InTweenTarget, InParam, InParamImpl);
+}</span>
+
+
+UHorizonTweenSceneComponentMoveSplinePathEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentMoveSplinePathEventWithSplineComponentAndParam(
+	USceneComponent* InTweenTarget,
+	USplineComponent* InSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventSceneComponentMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	UHorizonTweenFunctionLibrary::SetTweenSceneComponentSplineComponentByComponent(InParamImpl, InSplineComponent);
+	return CreateTweenSceneComponentMoveSplinePathEventWithParam(InTweenTarget, InParam, InParamImpl);
+}</span>
+
+
+void AHorizonTweenSystem::CreateTweenSceneComponentEventWithParam(
+	USceneComponent* InTweenTarget,
+	FHorizonTweenEventSceneComponentParameters&amp; InParams,
+	UHorizonTweenSceneComponentMoveFromToEvent*&amp; OutMoveEvent,
+	UHorizonTweenSceneComponentRotatorFromToEvent*&amp; OutRotateEvent,
+	UHorizonTweenSceneComponentScaleFromToEvent*&amp; OutScaleEvent,
+	UHorizonTweenSceneComponentColorFromToEvent*&amp; OutColorEvent)
+<span style = "background-color:#fdd">{
+	if (InParams.bMoveFromTo)</span>
+	{
+<span style = "background-color:#fdd">		OutMoveEvent = CreateTweenSceneComponentMoveFromToEventWithParam(</span>
+						InTweenTarget, InParams.MoveFromToParam, InParams.MoveFromToParamImpl);
+	}
+
+
+<span style = "background-color:#fdd">	if (InParams.bRotateFromTo)</span>
+	{
+<span style = "background-color:#fdd">		OutRotateEvent = CreateTweenSceneComponentRotatorFromToEventWithParam(</span>
+							InTweenTarget, InParams.RotatorFromToParam, InParams.RotatorFromToParamImpl);
+	}
+
+
+<span style = "background-color:#fdd">	if (InParams.bScaleFromTo)</span>
+	{
+<span style = "background-color:#fdd">		OutScaleEvent = CreateTweenSceneComponentScaleFromToEventWithParam(</span>
+							InTweenTarget, InParams.ScaleFromToParam, InParams.ScaleFromToParamImpl);
+	}
+
+
+<span style = "background-color:#fdd">	if (InParams.bColorFromTo)</span>
+	{
+<span style = "background-color:#fdd">		OutColorEvent = CreateTweenSceneComponentColorFromToEventWithParam(</span>
+							InTweenTarget, InParams.ColorFromToParam, InParams.ColorFromToParamImpl);
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentMoveFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentShake(
+	USceneComponent* InTweenTarget, 
+	float InDuration /*= 0.1f*/, int32 InNumOfLoop /*= 0*/,
+	FVector InShakeDelta /*= FVector(10.0f, 10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;</span>
+	param.NumOfLoop = InNumOfLoop;
+	param.Duration = InDuration;
+	param.PlayMode = EHorizonTweenPlayMode::PingPong;
+<span style = "background-color:#fdd">	return CreateTweenSceneComponentShakeWithParam(InTweenTarget, param, InShakeDelta);
+}</span>
+
+
+UHorizonTweenSceneComponentMoveFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentShakeWithParam(
+	USceneComponent* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, FVector InShakeDelta /*= FVector(10.0f, 10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+<span style = "background-color:#fdd">		FVector tweenStart = InTweenTarget-&gt;GetRelativeLocation();</span>
+	
+<span style = "background-color:#fdd">		FHorizonTweenEventSceneComponentMoveFromToParameters paramImpl;
+		paramImpl.bLoopTweenList = true;
+		paramImpl.TransformParam.CoordinateSpaceType = EHorizonTweenCoordinateSpace::Local;</span>
+		FVector TweenEnd = tweenStart + InShakeDelta;
+<span style = "background-color:#fdd">		paramImpl.TweenStartList.Add(tweenStart);
+		paramImpl.TweenEndList.Add(tweenStart + InShakeDelta);
+		paramImpl.TweenStartList.Add(tweenStart);
+		paramImpl.TweenEndList.Add(tweenStart - InShakeDelta);
+		pTweenEvent = CreateTweenSceneComponentMoveFromToEventWithParam(InTweenTarget, InParam, paramImpl);</span>
+
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is Nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentScaleIn(
+	USceneComponent* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;
+	param.Duration = InDuration;</span>
+	param.NumOfLoop = InNumOfLoop;
+<span style = "background-color:#fdd">	param.PlayMode = EHorizonTweenPlayMode::Forward;
+	return CreateTweenSceneComponentScaleFromToWithParam(InTweenTarget,</span>
+				param, FVector::ZeroVector, FVector(1.0f, 1.0f, 1.0f));
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentScaleOut(
+	USceneComponent* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters Param;</span>
+	Param.Duration = InDuration;
+	Param.NumOfLoop = InNumOfLoop;
+<span style = "background-color:#fdd">	Param.PlayMode = EHorizonTweenPlayMode::Forward;
+	return CreateTweenSceneComponentScaleFromToWithParam(InTweenTarget,</span>
+		Param, FVector(1.0f, 1.0f, 1.0f), FVector::ZeroVector);
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentScaleInOut(
+	USceneComponent* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;
+	param.Duration = InDuration;</span>
+	param.NumOfLoop = InNumOfLoop;
+	param.PlayMode = EHorizonTweenPlayMode::PingPong;
+<span style = "background-color:#fdd">	return CreateTweenSceneComponentScaleFromToWithParam(InTweenTarget, param);
+}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent*
+AHorizonTweenSystem::CreateTweenSceneComponentScaleFromToWithParam(
+	USceneComponent* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, 
+	FVector InScaleFrom /*= FVector::ZeroVector*/, FVector InScaleTo /*= FVector(1.0f, 1.0f, 1.0f)*/)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+	UHorizonTweenSceneComponentScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+<span style = "background-color:#fdd">		FVector currentScale = FVector::OneVector;;
+		switch (InParam.PlayMode)</span>
+		{
+		case EHorizonTweenPlayMode::Forward:
+		case EHorizonTweenPlayMode::PingPong:
+		{
+<span style = "background-color:#fdd">			currentScale = InScaleFrom;</span>
+		}
+		break;
+		case EHorizonTweenPlayMode::Reverse:
+		{
+<span style = "background-color:#fdd">			currentScale = InScaleTo;</span>
+		}
+		break;
+		}
+<span style = "background-color:#fdd">		InTweenTarget-&gt;SetRelativeScale3D(currentScale);
+		FHorizonTweenEventSceneComponentScaleFromToParameters paramImpl;
+		paramImpl.TransformParam.CoordinateSpaceType = EHorizonTweenCoordinateSpace::Local;
+		paramImpl.TweenStartList.Add(InScaleFrom);
+		paramImpl.TweenEndList.Add(InScaleTo);
+		pTweenEvent = CreateTweenSceneComponentScaleFromToEventWithParam(InTweenTarget, InParam, paramImpl);
+	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentRotatorFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentRotatorFromToWithParam(
+	USceneComponent* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, 
+	FRotator InRotateFrom /*= FRotator::ZeroRotator*/, FRotator InRotateTo /*= FRotator(0.0f, 360.0f, 0.0f)*/)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+	UHorizonTweenSceneComponentRotatorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+<span style = "background-color:#fdd">		FRotator currentRotate = FRotator::ZeroRotator;</span>
+
+<span style = "background-color:#fdd">		switch (InParam.PlayMode)</span>
+		{
+		case EHorizonTweenPlayMode::Forward:
+		case EHorizonTweenPlayMode::PingPong:
+		{
+<span style = "background-color:#fdd">			currentRotate = InRotateFrom;</span>
+		}
+		break;
+		case EHorizonTweenPlayMode::Reverse:
+		{
+<span style = "background-color:#fdd">			currentRotate = InRotateTo;</span>
+		}
+		break;
+		}
+<span style = "background-color:#fdd">		InTweenTarget-&gt;SetRelativeRotation(currentRotate);</span>
+
+
+<span style = "background-color:#fdd">		FHorizonTweenEventSceneComponentRotatorFromToParameters paramImpl;
+		paramImpl.TweenStartList.Add(InRotateFrom);
+		paramImpl.TweenEndList.Add(InRotateTo);
+		pTweenEvent = CreateTweenSceneComponentRotatorFromToEventWithParam(InTweenTarget, InParam, paramImpl);
+	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is Nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentMoveFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentMoveFromTo(
+	USceneComponent* InTweenTarget,
+	FVector InMoveFrom, FVector InMoveTo,
+	float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;
+	param.Duration = InDuration;
+	param.NumOfLoop = InNumOfLoop;</span>
+	param.PlayMode = EHorizonTweenPlayMode::Forward;
+<span style = "background-color:#fdd">	return CreateTweenSceneComponentMoveFromToWithParam(InTweenTarget, param, InMoveFrom, InMoveTo);
+}</span>
+
+
+UHorizonTweenSceneComponentMoveFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentMoveFromToWithParam(
+	USceneComponent* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, 
+	FVector InMoveFrom, FVector InMoveTo)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+	UHorizonTweenSceneComponentMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+<span style = "background-color:#fdd">		FVector currentLocation = FVector::ZeroVector;
+		switch (InParam.PlayMode)</span>
+		{
+		case EHorizonTweenPlayMode::Forward:
+		case EHorizonTweenPlayMode::PingPong:
+		{
+<span style = "background-color:#fdd">			currentLocation = InMoveFrom;</span>
+		}
+		break;
+		case EHorizonTweenPlayMode::Reverse:
+		{
+<span style = "background-color:#fdd">			currentLocation = InMoveTo;</span>
+		}
+		break;
+		}
+<span style = "background-color:#fdd">		InTweenTarget-&gt;SetRelativeLocation(currentLocation);
+		FHorizonTweenEventSceneComponentMoveFromToParameters paramImpl;
+		paramImpl.TransformParam.CoordinateSpaceType = EHorizonTweenCoordinateSpace::Local;
+		paramImpl.TweenStartList.Add(InMoveFrom);
+		paramImpl.TweenEndList.Add(InMoveTo);
+		pTweenEvent = CreateTweenSceneComponentMoveFromToEventWithParam(InTweenTarget, InParam, paramImpl);</span>
+
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is Nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentColorFromToWithParam(
+	USceneComponent* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, 
+	FLinearColor InColorFrom, FLinearColor InColorTo)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+	UHorizonTweenSceneComponentColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+
+		FLinearColor currentValue;
+
+<span style = "background-color:#fdd">		switch (InParam.PlayMode)</span>
+		{
+		case EHorizonTweenPlayMode::Forward:
+		case EHorizonTweenPlayMode::PingPong:
+		{
+<span style = "background-color:#fdd">			currentValue = InColorFrom;</span>
+		}
+		break;
+		case EHorizonTweenPlayMode::Reverse:
+		{
+<span style = "background-color:#fdd">			currentValue = InColorTo;</span>
+		}
+		break;
+		}
+<span style = "background-color:#fdd">		UHorizonTweenFunctionLibrary::SetSceneComponentLinearColor(InTweenTarget, currentValue);</span>
+
+
+
+<span style = "background-color:#fdd">		FHorizonTweenEventSceneComponentColorFromToParameters paramImpl;
+		paramImpl.TweenStartList.Add(InColorFrom);
+		paramImpl.TweenEndList.Add(InColorTo);
+		pTweenEvent = CreateTweenSceneComponentColorFromToEventWithParam(InTweenTarget, InParam, paramImpl);</span>
+
+
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is Nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentFadeFromToWithParam(
+	USceneComponent* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, 
+	float InAlphaFrom /*= 0.0f*/, float InAlphaTo /*= 1.0f*/)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	UHorizonTweenSceneComponentColorFromToEvent* pTweenEvent = nullptr;</span>
+
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+<span style = "background-color:#fdd">		FLinearColor currentValue = UHorizonTweenFunctionLibrary::GetSceneComponentLinearColor(InTweenTarget);</span>
+
+<span style = "background-color:#fdd">		switch (InParam.PlayMode)</span>
+		{
+		case EHorizonTweenPlayMode::Forward:
+		case EHorizonTweenPlayMode::PingPong:
+		{
+<span style = "background-color:#fdd">			currentValue.A = InAlphaFrom;</span>
+		}
+		break;
+		case EHorizonTweenPlayMode::Reverse:
+		{
+<span style = "background-color:#fdd">			currentValue.A = InAlphaTo;</span>
+		}
+		break;
+		}
+
+<span style = "background-color:#fdd">		UHorizonTweenFunctionLibrary::SetSceneComponentLinearColor(InTweenTarget, currentValue);</span>
+
+<span style = "background-color:#fdd">		FHorizonTweenEventSceneComponentColorFromToParameters paramImplFadeInOut;
+		paramImplFadeInOut.TweenStartList.Add(</span>
+			FLinearColor(currentValue.R, currentValue.G, currentValue.B, InAlphaFrom));
+<span style = "background-color:#fdd">		paramImplFadeInOut.TweenEndList.Add(</span>
+			FLinearColor(currentValue.R, currentValue.G, currentValue.B, InAlphaTo));
+<span style = "background-color:#fdd">		pTweenEvent = CreateTweenSceneComponentColorFromToEventWithParam(InTweenTarget, InParam, paramImplFadeInOut);
+	}</span>
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentFadeIn(
+	USceneComponent* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;</span>
+	param.Duration = InDuration;
+	param.NumOfLoop = InNumOfLoop;
+<span style = "background-color:#fdd">	param.PlayMode = EHorizonTweenPlayMode::Forward;
+	return CreateTweenSceneComponentFadeFromToWithParam(InTweenTarget, param, 0.0f, 1.0f);
+}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentFadeOut(
+	USceneComponent* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;
+	param.Duration = InDuration;
+	param.NumOfLoop = InNumOfLoop;
+	param.PlayMode = EHorizonTweenPlayMode::PingPong;
+	return CreateTweenSceneComponentFadeFromToWithParam(InTweenTarget, param, 1.0f, 0.0f);
+}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* 
+AHorizonTweenSystem::CreateTweenSceneComponentFadeInOut(
+	USceneComponent* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;
+	param.Duration = InDuration;
+	param.NumOfLoop = InNumOfLoop;
+	param.PlayMode = EHorizonTweenPlayMode::PingPong;
+	return CreateTweenSceneComponentFadeFromToWithParam(InTweenTarget, param, 0.0f, 1.0f);
+}</span>
+
+
+#endif // CreateTweenSceneComponent
+
+#if 1 // CreateTweenWidget
+
+UHorizonTweenWidgetMoveFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetMoveFromToEventWithParam(
+	UWidget* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventWidgetMoveFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+
+<span style = "background-color:#fdd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	UHorizonTweenWidgetMoveFromToEvent* pTweenEvent = </span>
+		UHorizonTweenWidgetMoveFromToEvent::Create(this, InParam, InParamImpl);
+<span style = "background-color:#fdd">	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;
+}</span>
+
+
+
+UHorizonTweenWidgetRotatorFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetRotatorFromToEventWithParam(
+	UWidget* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventWidgetRotatorFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	auto pTweenEvent = UHorizonTweenWidgetRotatorFromToEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetScaleFromToEventWithParam(
+	UWidget* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventWidgetScaleFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	auto pTweenEvent = UHorizonTweenWidgetScaleFromToEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetSheerFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetSheerFromToEventWithParam(
+	UWidget* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventWidgetSheerFromToParameters&amp; InParamImpl)
+
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	auto pTweenEvent = UHorizonTweenWidgetSheerFromToEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+UHorizonTweenWidgetColorFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetColorFromToEventWithParam(
+	UWidget* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventWidgetColorFromToParameters&amp; InParamImpl)
+<span style = "background-color:#dfd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#dfd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	auto pTweenEvent = UHorizonTweenWidgetColorFromToEvent::Create(this, InParam, InParamImpl);// NewObject&lt;UHorizonTweenWidgetMoveFromToEvent&gt;(this);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;</span>
+
+<span style = "background-color:#dfd">}</span>
+
+
+
+
+
+UHorizonTweenWidgetMoveSplinePathEvent* AHorizonTweenSystem::CreateTweenWidgetMoveSplinePathEventWithParam(
+	UWidget* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventWidgetMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	InParamImpl.TweenTargetWeakPtr = InTweenTarget;
+	auto pTweenEvent = UHorizonTweenWidgetMoveSplinePathEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetMoveSplinePathEvent* 
+AHorizonTweenSystem::CreateTweenWidgetMoveSplinePathEventWithSplineActorAndParam(
+	UWidget* InTweenTarget,
+	AActor* InWidgetWithSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventWidgetMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	UHorizonTweenFunctionLibrary::SetTweenWidgetSplineComponentByActor(InParamImpl, InWidgetWithSplineComponent);
+	return CreateTweenWidgetMoveSplinePathEventWithParam(InTweenTarget, InParam, InParamImpl);
+}</span>
+
+
+UHorizonTweenWidgetMoveSplinePathEvent* AHorizonTweenSystem::CreateTweenWidgetMoveSplinePathEventWithSplineComponentAndParam(
+	UWidget* InTweenTarget,
+	USplineComponent* InSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventWidgetMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	UHorizonTweenFunctionLibrary::SetTweenWidgetSplineComponentByComponent(InParamImpl, InSplineComponent);
+	return CreateTweenWidgetMoveSplinePathEventWithParam(InTweenTarget, InParam, InParamImpl);
+}</span>
+
+
+void AHorizonTweenSystem::CreateTweenWidgetEventWithParam(
+	UWidget* InTweenTarget,
+	FHorizonTweenEventWidgetParameters&amp; InParams,
+	UHorizonTweenWidgetMoveFromToEvent*&amp; OutMoveEvent,
+	UHorizonTweenWidgetRotatorFromToEvent*&amp; OutRotateEvent,
+	UHorizonTweenWidgetScaleFromToEvent*&amp; OutScaleEvent,
+	UHorizonTweenWidgetSheerFromToEvent*&amp; OutSheerEvent,
+	UHorizonTweenWidgetColorFromToEvent*&amp; OutColorEvent)
+<span style = "background-color:#fdd">{
+	if (InParams.bMoveFromTo)</span>
+	{
+<span style = "background-color:#fdd">		OutMoveEvent = CreateTweenWidgetMoveFromToEventWithParam(</span>
+							InTweenTarget, InParams.MoveFromToParam, InParams.MoveFromToParamImpl);
+	}
+
+
+<span style = "background-color:#fdd">	if (InParams.bRotateFromTo)</span>
+	{
+<span style = "background-color:#fdd">		OutRotateEvent = CreateTweenWidgetRotatorFromToEventWithParam(</span>
+							InTweenTarget, InParams.RotatorFromToParam, InParams.RotatorFromToParamImpl);
+	}
+
+
+<span style = "background-color:#fdd">	if (InParams.bScaleFromTo)</span>
+	{
+<span style = "background-color:#fdd">		OutScaleEvent = CreateTweenWidgetScaleFromToEventWithParam(</span>
+							InTweenTarget, InParams.ScaleFromToParam, InParams.ScaleFromToParamImpl);
+	}
+
+<span style = "background-color:#fdd">	if (InParams.bSheerFromTo)</span>
+	{
+<span style = "background-color:#fdd">		OutSheerEvent = CreateTweenWidgetSheerFromToEventWithParam(</span>
+							InTweenTarget, InParams.SheerFromToParam, InParams.SheerFromToParamImpl);
+	}
+
+
+<span style = "background-color:#fdd">	if (InParams.bColorFromTo)</span>
+	{
+<span style = "background-color:#fdd">		OutColorEvent = CreateTweenWidgetColorFromToEventWithParam(</span>
+							InTweenTarget, InParams.ColorFromToParam, InParams.ColorFromToParamImpl);
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenWidgetMoveFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetShake(
+		UWidget* InTweenTarget,
+		float InDuration /*= 0.1f*/, int32 InNumOfLoop /*= 0*/,
+		FVector2D InShakeDelta /*= FVector2D(10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;</span>
+	param.NumOfLoop = InNumOfLoop;
+	param.Duration = InDuration;
+	param.PlayMode = EHorizonTweenPlayMode::PingPong;
+<span style = "background-color:#fdd">	return CreateTweenWidgetShakeWithParam(InTweenTarget, param, InShakeDelta);
+}</span>
+
+
+UHorizonTweenWidgetMoveFromToEvent* AHorizonTweenSystem::CreateTweenWidgetShakeWithParam(
+	UWidget* InTweenTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, 
+		FVector2D InShakeDelta /*= FVector2D(10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{
+	UHorizonTweenWidgetMoveFromToEvent* pTweenEvent = nullptr;
+	if (InTweenTarget)</span>
+	{
+		
+#if UE_VERSION_OLDER_THAN(5,1,0)
+				FVector2D tweenStart = InTweenTarget-&gt;RenderTransform.Translation;
+#else
+<span style = "background-color:#fdd">				FVector2D tweenStart = InTweenTarget-&gt;GetRenderTransform().Translation;</span>
+#endif	
+<span style = "background-color:#fdd">		FHorizonTweenEventWidgetMoveFromToParameters paramImpl;
+		paramImpl.bLoopTweenList = true;
+		paramImpl.CoordinateSpaceType = EHorizonTweenCoordinateSpace::Local;</span>
+		FVector2D TweenEnd = tweenStart + InShakeDelta;
+<span style = "background-color:#fdd">		paramImpl.TweenStartList.Add(tweenStart);
+		paramImpl.TweenEndList.Add(tweenStart + InShakeDelta);
+		paramImpl.TweenStartList.Add(tweenStart);
+		paramImpl.TweenEndList.Add(tweenStart - InShakeDelta);
+		pTweenEvent = CreateTweenWidgetMoveFromToEventWithParam(InTweenTarget, InParam, paramImpl);</span>
+			
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is Nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* AHorizonTweenSystem::CreateTweenWidgetScaleIn(
+			UWidget* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters Param;
+	Param.Duration = InDuration;
+	Param.NumOfLoop = InNumOfLoop;</span>
+	Param.PlayMode = EHorizonTweenPlayMode::Forward;
+<span style = "background-color:#fdd">	return CreateTweenWidgetScaleFromToWithParam(InTweenTarget,</span>
+		Param, FVector2D::ZeroVector, FVector2D(1.0f, 1.0f));
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetScaleOut(
+	UWidget* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters Param;
+	Param.Duration = InDuration;
+	Param.NumOfLoop = InNumOfLoop;</span>
+	Param.PlayMode = EHorizonTweenPlayMode::Forward;
+<span style = "background-color:#fdd">	return CreateTweenWidgetScaleFromToWithParam(InTweenTarget,</span>
+		Param, FVector2D(1.0f, 1.0f), FVector2D::ZeroVector);
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetScaleInOut(
+	UWidget* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;</span>
+	param.Duration = InDuration;
+	param.NumOfLoop = InNumOfLoop;
+	param.PlayMode = EHorizonTweenPlayMode::PingPong;
+<span style = "background-color:#fdd">	return CreateTweenWidgetScaleFromToWithParam(InTweenTarget, param);
+}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetScaleFromToWithParam(
+	UWidget* InTweenTarget, 
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, 
+	FVector2D InScaleFrom /*= FVector2D::ZeroVector*/, FVector2D InScaleTo /*= FVector2D(1.0f, 1.0f)*/)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+	UHorizonTweenWidgetScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+<span style = "background-color:#fdd">		FVector2D currentScale = FVector2D::UnitVector;
+		switch (InParam.PlayMode)</span>
+		{
+		case EHorizonTweenPlayMode::Forward:
+		case EHorizonTweenPlayMode::PingPong:
+		{
+<span style = "background-color:#fdd">			currentScale = InScaleFrom;</span>
+		}
+		break;
+		case EHorizonTweenPlayMode::Reverse:
+		{
+<span style = "background-color:#fdd">			currentScale = InScaleTo;</span>
+		}
+		break;
+		}
+<span style = "background-color:#fdd">		InTweenTarget-&gt;SetRenderScale(currentScale);
+		FHorizonTweenEventWidgetScaleFromToParameters paramImpl;
+		paramImpl.CoordinateSpaceType = EHorizonTweenCoordinateSpace::Local;
+		paramImpl.TweenStartList.Add(InScaleFrom);
+		paramImpl.TweenEndList.Add(InScaleTo);
+		pTweenEvent = CreateTweenWidgetScaleFromToEventWithParam(InTweenTarget, InParam, paramImpl);
+	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetRotatorFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetRotatorFromToWithParam(
+	UWidget* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, 
+	float InRotateFrom /*= 0.0f*/, float InRotateTo /*= 360.0f*/)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+	UHorizonTweenWidgetRotatorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+<span style = "background-color:#fdd">		float currentRotate = 0.0f;</span>
+
+<span style = "background-color:#fdd">		switch (InParam.PlayMode)</span>
+		{
+		case EHorizonTweenPlayMode::Forward:
+		case EHorizonTweenPlayMode::PingPong:
+		{
+<span style = "background-color:#fdd">			currentRotate = InRotateFrom;</span>
+		}
+		break;
+		case EHorizonTweenPlayMode::Reverse:
+		{
+<span style = "background-color:#fdd">			currentRotate = InRotateTo;</span>
+		}
+		break;
+		}
+<span style = "background-color:#fdd">		InTweenTarget-&gt;SetRenderTransformAngle(currentRotate);</span>
+
+
+<span style = "background-color:#fdd">		FHorizonTweenEventWidgetRotatorFromToParameters paramImpl;
+		paramImpl.TweenStartList.Add(InRotateFrom);
+		paramImpl.TweenEndList.Add(InRotateTo);
+		pTweenEvent = CreateTweenWidgetRotatorFromToEventWithParam(InTweenTarget, InParam, paramImpl);
+	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is Nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetMoveFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetMoveFromTo(
+	UWidget* InTweenTarget,
+	FVector2D InMoveFrom, FVector2D InMoveTo,
+	float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;
+	param.Duration = InDuration;
+	param.NumOfLoop = InNumOfLoop;</span>
+	param.PlayMode = EHorizonTweenPlayMode::Forward;
+<span style = "background-color:#fdd">	return CreateTweenWidgetMoveFromToWithParam(InTweenTarget, param, InMoveFrom, InMoveTo);
+}</span>
+
+
+UHorizonTweenWidgetMoveFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetMoveFromToWithParam(
+	UWidget* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, 
+	FVector2D InMoveFrom, FVector2D InMoveTo)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+	UHorizonTweenWidgetMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+<span style = "background-color:#fdd">		FVector2D currentLocation = FVector2D::ZeroVector;
+		switch (InParam.PlayMode)</span>
+		{
+		case EHorizonTweenPlayMode::Forward:
+		case EHorizonTweenPlayMode::PingPong:
+		{
+<span style = "background-color:#fdd">			currentLocation = InMoveFrom;</span>
+		}
+		break;
+		case EHorizonTweenPlayMode::Reverse:
+		{
+<span style = "background-color:#fdd">			currentLocation = InMoveTo;</span>
+		}
+		break;
+		}
+<span style = "background-color:#fdd">		InTweenTarget-&gt;SetRenderTranslation(currentLocation);
+		FHorizonTweenEventWidgetMoveFromToParameters paramImpl;
+		paramImpl.CoordinateSpaceType = EHorizonTweenCoordinateSpace::Local;
+		paramImpl.TweenStartList.Add(InMoveFrom);
+		paramImpl.TweenEndList.Add(InMoveTo);
+		pTweenEvent = CreateTweenWidgetMoveFromToEventWithParam(InTweenTarget, InParam, paramImpl);</span>
+
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is Nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetSheerFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetSheerFromToWithParam(
+	UWidget* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, 
+	FVector2D InSheerFrom, FVector2D InSheerTo)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+	UHorizonTweenWidgetSheerFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+<span style = "background-color:#fdd">		FVector2D currentValue = FVector2D::ZeroVector;</span>
+
+<span style = "background-color:#fdd">		switch (InParam.PlayMode)</span>
+		{
+		case EHorizonTweenPlayMode::Forward:
+		case EHorizonTweenPlayMode::PingPong:
+		{
+<span style = "background-color:#fdd">			currentValue = InSheerFrom;</span>
+		}
+		break;
+		case EHorizonTweenPlayMode::Reverse:
+		{
+<span style = "background-color:#fdd">			currentValue = InSheerTo;</span>
+		}
+		break;
+		}
+
+<span style = "background-color:#fdd">		InTweenTarget-&gt;SetRenderShear(currentValue);
+		FHorizonTweenEventWidgetSheerFromToParameters paramImpl;
+		paramImpl.CoordinateSpaceType = EHorizonTweenCoordinateSpace::Local;
+		paramImpl.TweenStartList.Add(InSheerFrom);
+		paramImpl.TweenEndList.Add(InSheerTo);
+		pTweenEvent = CreateTweenWidgetSheerFromToEventWithParam(InTweenTarget, InParam, paramImpl);</span>
+
+		
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is Nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetColorFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetColorFromToWithParam(
+		UWidget* InTweenTarget,
+		UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, 
+		FLinearColor InColorFrom, FLinearColor InColorTo)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+	UHorizonTweenWidgetColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (InTweenTarget)</span>
+	{
+			FLinearColor currentValue;
+
+<span style = "background-color:#fdd">			switch (InParam.PlayMode)</span>
+			{
+			case EHorizonTweenPlayMode::Forward:
+			case EHorizonTweenPlayMode::PingPong:
+			{
+<span style = "background-color:#fdd">				currentValue = InColorFrom;</span>
+			}
+			break;
+			case EHorizonTweenPlayMode::Reverse:
+			{
+<span style = "background-color:#fdd">				currentValue = InColorTo;</span>
+			}
+			break;
+			}
+
+<span style = "background-color:#fdd">			horizon_tween_plugin::TrySetColorAndOpacity&lt;UUserWidget&gt;(InTweenTarget, currentValue);
+			horizon_tween_plugin::TrySetColorAndOpacity&lt;UTextBlock&gt;(InTweenTarget, currentValue);
+			horizon_tween_plugin::TrySetColorAndOpacity&lt;UImage&gt;(InTweenTarget, currentValue);
+			horizon_tween_plugin::TrySetColorAndOpacity&lt;UButton&gt;(InTweenTarget, currentValue);</span>
+
+
+<span style = "background-color:#fdd">			FHorizonTweenEventWidgetColorFromToParameters paramImpl;
+			paramImpl.TweenStartList.Add(InColorFrom);
+			paramImpl.TweenEndList.Add(InColorTo);
+			pTweenEvent = CreateTweenWidgetColorFromToEventWithParam(InTweenTarget, InParam, paramImpl);</span>
+
+		
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget is Nullptr"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+UHorizonTweenWidgetColorFromToEvent*
+AHorizonTweenSystem::CreateTweenWidgetFadeFromToWithParam(
+	UWidget* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, 
+	float InAlphaFrom /*= 0.0f*/, float InAlphaTo /*= 1.0f*/)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	FLinearColor currentColor = FLinearColor::White;
+	horizon_tween_plugin::TryGetColorAndOpacity&lt;UUserWidget&gt;(InTweenTarget, currentColor);
+	horizon_tween_plugin::TryGetColorAndOpacity&lt;UTextBlock&gt;(InTweenTarget, currentColor);
+	horizon_tween_plugin::TryGetColorAndOpacity&lt;UImage&gt;(InTweenTarget, currentColor);
+	horizon_tween_plugin::TryGetColorAndOpacity&lt;UButton&gt;(InTweenTarget, currentColor);</span>
+
+
+<span style = "background-color:#fdd">	switch (InParam.PlayMode)</span>
+	{
+	case EHorizonTweenPlayMode::Forward:
+	case EHorizonTweenPlayMode::PingPong:
+	{
+<span style = "background-color:#fdd">		currentColor.A = InAlphaFrom;</span>
+	}
+	break;
+	case EHorizonTweenPlayMode::Reverse:
+	{
+<span style = "background-color:#fdd">		currentColor.A = InAlphaTo;</span>
+	}
+	break;
+	}
+
+<span style = "background-color:#fdd">	horizon_tween_plugin::TrySetColorAndOpacity&lt;UUserWidget&gt;(InTweenTarget, currentColor);
+	horizon_tween_plugin::TrySetColorAndOpacity&lt;UTextBlock&gt;(InTweenTarget, currentColor);
+	horizon_tween_plugin::TrySetColorAndOpacity&lt;UImage&gt;(InTweenTarget, currentColor);
+	horizon_tween_plugin::TrySetColorAndOpacity&lt;UButton&gt;(InTweenTarget, currentColor);</span>
+
+<span style = "background-color:#fdd">	FHorizonTweenEventWidgetColorFromToParameters paramImplFadeInOut;
+	paramImplFadeInOut.TweenStartList.Add(FLinearColor(currentColor.R, currentColor.G, currentColor.B, InAlphaFrom));
+	paramImplFadeInOut.TweenEndList.Add(FLinearColor(currentColor.R, currentColor.G, currentColor.B, InAlphaTo));
+	return CreateTweenWidgetColorFromToEventWithParam(InTweenTarget, InParam, paramImplFadeInOut);
+}</span>
+
+UHorizonTweenWidgetColorFromToEvent* AHorizonTweenSystem::CreateTweenWidgetFadeIn(
+		UWidget* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters Param;</span>
+	Param.Duration = InDuration;
+	Param.NumOfLoop = InNumOfLoop;
+<span style = "background-color:#fdd">	Param.PlayMode = EHorizonTweenPlayMode::Forward;
+	return CreateTweenWidgetFadeFromToWithParam(InTweenTarget, Param, 0.0f, 1.0f);
+}</span>
+
+
+UHorizonTweenWidgetColorFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetFadeOut(
+	UWidget* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters Param;
+	Param.Duration = InDuration;</span>
+	Param.NumOfLoop = InNumOfLoop;
+<span style = "background-color:#fdd">	Param.PlayMode = EHorizonTweenPlayMode::Forward;
+	return CreateTweenWidgetFadeFromToWithParam(InTweenTarget, Param, 1.0f, 0.0f);
+}</span>
+
+
+UHorizonTweenWidgetColorFromToEvent* 
+AHorizonTweenSystem::CreateTweenWidgetFadeInOut(
+	UWidget* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters param;
+	param.Duration = InDuration;
+	param.NumOfLoop = InNumOfLoop;
+	param.PlayMode = EHorizonTweenPlayMode::PingPong;
+	return CreateTweenWidgetFadeFromToWithParam(InTweenTarget, param, 0.0f, 1.0f);
+}</span>
+
+#endif // CreateTweenWidget
+
+#if 1 // CreateTweenBaseType
+
+
+UHorizonTweenFloatEvent* AHorizonTweenSystem::CreateTweenFloatEventWithParam(
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventFloatParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	auto pTweenEvent = UHorizonTweenFloatEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;
+}</span>
+
+
+
+UHorizonTweenFloatEvent* 
+AHorizonTweenSystem::CreateTweenFloatFromToWithParam(
+	const FHorizonTweenEventParameters&amp; InParam, float TweenFrom, float TweenTo)
+<span style = "background-color:#dfd">{
+	FHorizonTweenEventFloatParameters paramImpl;
+	paramImpl.TweenStartList.Add(TweenFrom);
+	paramImpl.TweenEndList.Add(TweenTo);
+	return CreateTweenFloatEventWithParam(InParam, paramImpl);
+}</span>
+
+UHorizonTweenVectorEvent* AHorizonTweenSystem::CreateTweenVectorEventWithParam(
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventVectorParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	auto pTweenEvent = UHorizonTweenVectorEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenVectorEvent* 
+AHorizonTweenSystem::CreateTweenVectorFromToWithParam(
+	const FHorizonTweenEventParameters&amp; InParam, FVector InTweenFrom, FVector InTweenTo)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventVectorParameters paramImpl;
+	paramImpl.TweenStartList.Add(InTweenFrom);
+	paramImpl.TweenEndList.Add(InTweenTo);
+	return CreateTweenVectorEventWithParam(InParam, paramImpl);
+}</span>
+
+UHorizonTweenVector2DEvent* AHorizonTweenSystem::CreateTweenVector2DEventWithParam(
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventWidgetVector2DParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">	auto pTweenEvent = UHorizonTweenVector2DEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;
+}</span>
+
+
+
+UHorizonTweenVector2DEvent* 
+AHorizonTweenSystem::CreateTweenVector2DFromToWithParam(
+	const FHorizonTweenEventParameters&amp; InParam, FVector2D InTweenFrom, FVector2D InTweenTo)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventWidgetVector2DParameters paramImpl;
+	paramImpl.TweenStartList.Add(InTweenFrom);
+	paramImpl.TweenEndList.Add(InTweenTo);
+	return CreateTweenVector2DEventWithParam(InParam, paramImpl);
+}</span>
+
+UHorizonTweenLinearColorEvent*  AHorizonTweenSystem::CreateTweenLinearColorEventWithParam(
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventLinearColorParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	auto pTweenEvent = UHorizonTweenLinearColorEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;
+}</span>
+
+
+
+
+UHorizonTweenLinearColorEvent* 
+AHorizonTweenSystem::CreateTweenLinearColorFromToWithParam(
+	const FHorizonTweenEventParameters&amp; InParam, FLinearColor InTweenFrom, FLinearColor InTweenTo)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventLinearColorParameters paramImpl;
+	paramImpl.TweenStartList.Add(InTweenFrom);
+	paramImpl.TweenEndList.Add(InTweenTo);
+	return CreateTweenLinearColorEventWithParam(InParam, paramImpl);
+}</span>
+
+UHorizonTweenRotatorEvent* AHorizonTweenSystem::CreateTweenRotatorEventWithParam(
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventRotatorParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	auto pTweenEvent = UHorizonTweenRotatorEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;
+}</span>
+
+
+
+UHorizonTweenRotatorEvent* AHorizonTweenSystem::CreateTweenRotatorFromToWithParam(
+	const FHorizonTweenEventParameters&amp; InParam, FRotator InTweenFrom, FRotator InTweenTo)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventRotatorParameters paramImpl;
+	paramImpl.TweenStartList.Add(InTweenFrom);
+	paramImpl.TweenEndList.Add(InTweenTo);
+	return CreateTweenRotatorEventWithParam(InParam, paramImpl);
+}</span>
+
+UHorizonTweenSplinePathEvent* AHorizonTweenSystem::CreateTweenSplinePathEventWithParam(
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	auto pTweenEvent = UHorizonTweenSplinePathEvent::Create(this, InParam, InParamImpl);
+	AddTweenEvent(pTweenEvent);
+	return pTweenEvent;
+}</span>
+
+
+
+
+UHorizonTweenSplinePathEvent* AHorizonTweenSystem::CreateTweenSplinePathEventWithParamWithSplineActorAndParam(
+	AActor* InActorWithSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	UHorizonTweenFunctionLibrary::SetTweenSplineComponentByActor&lt;FHorizonTweenEventSplinePathParameters&gt;(</span>
+		InParamImpl, InActorWithSplineComponent);
+
+<span style = "background-color:#fdd">	return CreateTweenSplinePathEventWithParam(InParam, InParamImpl);
+}</span>
+
+
+
+UHorizonTweenSplinePathEvent* AHorizonTweenSystem::CreateTweenSplinePathEventWithParamWithSplineComponentAndParam(
+	USplineComponent* InSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	if (!horizon_tween_plugin::Private::IsEventNameAvailable(this, InParam.TweenEventName))</span>
+	{
+<span style = "background-color:#fdd">		return nullptr;</span>
+	}
+
+<span style = "background-color:#fdd">	UHorizonTweenFunctionLibrary::SetTweenSplineComponentByComponent&lt;FHorizonTweenEventSplinePathParameters&gt;(</span>
+		InParamImpl, InSplineComponent);
+
+<span style = "background-color:#fdd">	return CreateTweenSplinePathEventWithParam(InParam, InParamImpl);</span>
+
+<span style = "background-color:#fdd">}</span>
+
+#endif // CreateTweenBaseType
+
+#if 1 // Tween Behaviors
+
+
+
+UHorizonTweenEvent* AHorizonTweenSystem::FindTweenEventByName(FName InEventName)
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	auto pFound = Algo::FindBy(TweenEventMap, InEventName, [](const auto&amp; InTweenEventPair)</span>
+	{
+		return InTweenEventPair.Value-&gt;GetTweenEventParam().TweenEventName;
+	});
+
+<span style = "background-color:#fdd">	if (pFound)</span>
+	{
+		return pFound-&gt;Value;
+	}
+	else
+	{
+		return nullptr;
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+void AHorizonTweenSystem::StopTweenEventByName(FName InEventName)
+<span style = "background-color:#fdd">{
+	auto pEvent = FindTweenEventByName(InEventName);</span>
+
+<span style = "background-color:#fdd">	if (pEvent)</span>
+	{
+<span style = "background-color:#fdd">		pEvent-&gt;Stop();</span>
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+void AHorizonTweenSystem::PlayTweenEventByName(FName InEventName)
+<span style = "background-color:#fdd">{
+	auto pEvent = FindTweenEventByName(InEventName);</span>
+
+<span style = "background-color:#fdd">	if (pEvent)</span>
+	{
+<span style = "background-color:#fdd">		pEvent-&gt;Play();</span>
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+void AHorizonTweenSystem::PauseTweenEventByName(FName InEventName)
+<span style = "background-color:#fdd">{
+	auto pEvent = FindTweenEventByName(InEventName);
+	if (pEvent)</span>
+	{
+<span style = "background-color:#fdd">		pEvent-&gt;Pause();</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+
+void AHorizonTweenSystem::ResumeTweenEventByName(FName InEventName)
+<span style = "background-color:#fdd">{
+	auto pEvent = FindTweenEventByName(InEventName);
+	if (pEvent)</span>
+	{
+<span style = "background-color:#fdd">		pEvent-&gt;Resume();</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+void AHorizonTweenSystem::RemoveTweenEventByName(FName InEventName)
+<span style = "background-color:#fdd">{
+	auto pEvent = FindTweenEventByName(InEventName);
+	if (pEvent)</span>
+	{
+<span style = "background-color:#fdd">		MarkAsPendingKill(pEvent);
+		KillAllPendingEvent();</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+void AHorizonTweenSystem::FinishTweenEventByName(FName InEventName, bool bTweenToEnd)
+<span style = "background-color:#fdd">{
+	auto pEvent = FindTweenEventByName(InEventName);
+	if (pEvent)</span>
+	{
+<span style = "background-color:#fdd">		pEvent-&gt;Finish(bTweenToEnd);</span>
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+
+void AHorizonTweenSystem::StopTweenEventByObject(UObject* InTweenTarget)
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	for (auto&amp; it : TweenEventMap) </span>
+	{
+
+<span style = "background-color:#fdd">		TryStopTweenEventByObject&lt;UHorizonTweenActorMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryStopTweenEventByObject&lt;UHorizonTweenActorRotatorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryStopTweenEventByObject&lt;UHorizonTweenActorScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryStopTweenEventByObject&lt;UHorizonTweenActorColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryStopTweenEventByObject&lt;UHorizonTweenActorMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+
+<span style = "background-color:#fdd">		TryStopTweenEventByObject&lt;UHorizonTweenSceneComponentMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryStopTweenEventByObject&lt;UHorizonTweenSceneComponentRotatorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryStopTweenEventByObject&lt;UHorizonTweenSceneComponentScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryStopTweenEventByObject&lt;UHorizonTweenSceneComponentColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryStopTweenEventByObject&lt;UHorizonTweenSceneComponentMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+
+
+<span style = "background-color:#fdd">		TryStopTweenEventByObject&lt;UHorizonTweenWidgetMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryStopTweenEventByObject&lt;UHorizonTweenWidgetScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryStopTweenEventByObject&lt;UHorizonTweenWidgetSheerFromToEvent&gt;(InTweenTarget, it.Value);
+		TryStopTweenEventByObject&lt;UHorizonTweenWidgetColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryStopTweenEventByObject&lt;UHorizonTweenWidgetMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+void AHorizonTweenSystem::PlayTweenEventByObject(UObject* InTweenTarget)
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	for (auto&amp; it : TweenEventMap)</span>
+	{
+
+<span style = "background-color:#fdd">		TryPlayTweenEventByObject&lt;UHorizonTweenActorMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPlayTweenEventByObject&lt;UHorizonTweenActorRotatorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPlayTweenEventByObject&lt;UHorizonTweenActorScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPlayTweenEventByObject&lt;UHorizonTweenActorColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPlayTweenEventByObject&lt;UHorizonTweenActorMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+
+<span style = "background-color:#fdd">		TryPlayTweenEventByObject&lt;UHorizonTweenSceneComponentMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPlayTweenEventByObject&lt;UHorizonTweenSceneComponentRotatorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPlayTweenEventByObject&lt;UHorizonTweenSceneComponentScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPlayTweenEventByObject&lt;UHorizonTweenSceneComponentColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPlayTweenEventByObject&lt;UHorizonTweenSceneComponentMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+
+
+<span style = "background-color:#fdd">		TryPlayTweenEventByObject&lt;UHorizonTweenWidgetMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPlayTweenEventByObject&lt;UHorizonTweenWidgetScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPlayTweenEventByObject&lt;UHorizonTweenWidgetSheerFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPlayTweenEventByObject&lt;UHorizonTweenWidgetColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPlayTweenEventByObject&lt;UHorizonTweenWidgetMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+void AHorizonTweenSystem::PauseTweenEventByObject(UObject* InTweenTarget)
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	for (auto&amp; it : TweenEventMap) </span>
+	{
+
+<span style = "background-color:#fdd">		TryPauseTweenEventByObject&lt;UHorizonTweenActorMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPauseTweenEventByObject&lt;UHorizonTweenActorRotatorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPauseTweenEventByObject&lt;UHorizonTweenActorScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPauseTweenEventByObject&lt;UHorizonTweenActorColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPauseTweenEventByObject&lt;UHorizonTweenActorMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+
+<span style = "background-color:#fdd">		TryPauseTweenEventByObject&lt;UHorizonTweenSceneComponentMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPauseTweenEventByObject&lt;UHorizonTweenSceneComponentRotatorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPauseTweenEventByObject&lt;UHorizonTweenSceneComponentScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPauseTweenEventByObject&lt;UHorizonTweenSceneComponentColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPauseTweenEventByObject&lt;UHorizonTweenSceneComponentMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+
+
+<span style = "background-color:#fdd">		TryPauseTweenEventByObject&lt;UHorizonTweenWidgetMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPauseTweenEventByObject&lt;UHorizonTweenWidgetScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPauseTweenEventByObject&lt;UHorizonTweenWidgetSheerFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPauseTweenEventByObject&lt;UHorizonTweenWidgetColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryPauseTweenEventByObject&lt;UHorizonTweenWidgetMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+void AHorizonTweenSystem::ResumeTweenEventByObject(UObject* InTweenTarget)
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	for (auto&amp; it : TweenEventMap) </span>
+	{
+
+<span style = "background-color:#fdd">		TryResumeTweenEventByObject&lt;UHorizonTweenActorMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryResumeTweenEventByObject&lt;UHorizonTweenActorRotatorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryResumeTweenEventByObject&lt;UHorizonTweenActorScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryResumeTweenEventByObject&lt;UHorizonTweenActorColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryResumeTweenEventByObject&lt;UHorizonTweenActorMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+
+<span style = "background-color:#fdd">		TryResumeTweenEventByObject&lt;UHorizonTweenSceneComponentMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryResumeTweenEventByObject&lt;UHorizonTweenSceneComponentRotatorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryResumeTweenEventByObject&lt;UHorizonTweenSceneComponentScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryResumeTweenEventByObject&lt;UHorizonTweenSceneComponentColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryResumeTweenEventByObject&lt;UHorizonTweenSceneComponentMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+
+
+<span style = "background-color:#fdd">		TryResumeTweenEventByObject&lt;UHorizonTweenWidgetMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryResumeTweenEventByObject&lt;UHorizonTweenWidgetScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryResumeTweenEventByObject&lt;UHorizonTweenWidgetSheerFromToEvent&gt;(InTweenTarget, it.Value);
+		TryResumeTweenEventByObject&lt;UHorizonTweenWidgetColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryResumeTweenEventByObject&lt;UHorizonTweenWidgetMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+void AHorizonTweenSystem::RemoveTweenEventByObject(UObject* InTweenTarget)
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	for (auto&amp; it : TweenEventMap) {</span>
+
+<span style = "background-color:#fdd">		TryRemoveTweenEventByObject&lt;UHorizonTweenActorMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryRemoveTweenEventByObject&lt;UHorizonTweenActorRotatorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryRemoveTweenEventByObject&lt;UHorizonTweenActorScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryRemoveTweenEventByObject&lt;UHorizonTweenActorColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryRemoveTweenEventByObject&lt;UHorizonTweenActorMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+
+<span style = "background-color:#fdd">		TryRemoveTweenEventByObject&lt;UHorizonTweenSceneComponentMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryRemoveTweenEventByObject&lt;UHorizonTweenSceneComponentRotatorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryRemoveTweenEventByObject&lt;UHorizonTweenSceneComponentScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryRemoveTweenEventByObject&lt;UHorizonTweenSceneComponentColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryRemoveTweenEventByObject&lt;UHorizonTweenSceneComponentMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+
+
+<span style = "background-color:#fdd">		TryRemoveTweenEventByObject&lt;UHorizonTweenWidgetMoveFromToEvent&gt;(InTweenTarget, it.Value);
+		TryRemoveTweenEventByObject&lt;UHorizonTweenWidgetScaleFromToEvent&gt;(InTweenTarget, it.Value);
+		TryRemoveTweenEventByObject&lt;UHorizonTweenWidgetSheerFromToEvent&gt;(InTweenTarget, it.Value);
+		TryRemoveTweenEventByObject&lt;UHorizonTweenWidgetColorFromToEvent&gt;(InTweenTarget, it.Value);
+		TryRemoveTweenEventByObject&lt;UHorizonTweenWidgetMoveSplinePathEvent&gt;(InTweenTarget, it.Value);</span>
+	}
+
+<span style = "background-color:#fdd">	KillAllPendingEvent();</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+void AHorizonTweenSystem::FinishTweenEventByObject(UObject* InTweenTarget, bool bTweenToEnd)
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	for (auto&amp; it : TweenEventMap) {</span>
+
+<span style = "background-color:#fdd">		TryFinishTweenEventByObject&lt;UHorizonTweenActorMoveFromToEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);
+		TryFinishTweenEventByObject&lt;UHorizonTweenActorRotatorFromToEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);
+		TryFinishTweenEventByObject&lt;UHorizonTweenActorScaleFromToEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);
+		TryFinishTweenEventByObject&lt;UHorizonTweenActorColorFromToEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);
+		TryFinishTweenEventByObject&lt;UHorizonTweenActorMoveSplinePathEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);</span>
+
+<span style = "background-color:#fdd">		TryFinishTweenEventByObject&lt;UHorizonTweenSceneComponentMoveFromToEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);
+		TryFinishTweenEventByObject&lt;UHorizonTweenSceneComponentRotatorFromToEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);
+		TryFinishTweenEventByObject&lt;UHorizonTweenSceneComponentScaleFromToEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);
+		TryFinishTweenEventByObject&lt;UHorizonTweenSceneComponentColorFromToEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);
+		TryFinishTweenEventByObject&lt;UHorizonTweenSceneComponentMoveSplinePathEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);</span>
+
+
+<span style = "background-color:#fdd">		TryFinishTweenEventByObject&lt;UHorizonTweenWidgetMoveFromToEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);
+		TryFinishTweenEventByObject&lt;UHorizonTweenWidgetScaleFromToEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);
+		TryFinishTweenEventByObject&lt;UHorizonTweenWidgetSheerFromToEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);
+		TryFinishTweenEventByObject&lt;UHorizonTweenWidgetColorFromToEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);
+		TryFinishTweenEventByObject&lt;UHorizonTweenWidgetMoveSplinePathEvent&gt;(InTweenTarget, it.Value, bTweenToEnd);</span>
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+void AHorizonTweenSystem::StopAllTweenEvent()
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	for (auto&amp; it : TweenEventMap) {
+		it.Value-&gt;Stop();</span>
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+void AHorizonTweenSystem::PlayAllTweenEvent()
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	for (auto&amp; it : TweenEventMap) {
+		it.Value-&gt;Play();</span>
+	}
+
+
+<span style = "background-color:#fdd">}</span>
+
+
+void AHorizonTweenSystem::PauseAllTweenEvent()
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	for (auto&amp; it : TweenEventMap) {
+		it.Value-&gt;Pause();</span>
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+void AHorizonTweenSystem::ResumeAllTweenEvent()
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	for (auto&amp; it : TweenEventMap) {
+		it.Value-&gt;Resume();</span>
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+void AHorizonTweenSystem::RemoveAllTweenEvent( ) 
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	for (auto&amp; it : TweenEventMap) {
+		this-&gt;MarkAsPendingKill(it.Value);</span>
+		
+	}
+<span style = "background-color:#fdd">	KillAllPendingEvent();
+}</span>
+void AHorizonTweenSystem::FinishAllTweenEvent(bool bTweenToEnd)
+<span style = "background-color:#dfd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	for (auto&amp; it : TweenEventMap) {
+		it.Value-&gt;Finish(bTweenToEnd);</span>
+	}
+
+<span style = "background-color:#dfd">}</span>
+
+
+//#pragma endregion 
+
+
+bool AHorizonTweenSystem::TryPrepareFinishedReplay(UHorizonTweenEvent* InTweenEvent)
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	const bool bIsRetained = PendingAddTweenEvenList.Contains(InTweenEvent) ||</span>
+		TweenEventMap.FindKey(InTweenEvent) != nullptr;
+	if (!bIsRetained)
+	{
+<span style = "background-color:#fdd">		return false;</span>
+	}
+
+<span style = "background-color:#fdd">	PendingKillTweenEvenList.Remove(InTweenEvent);
+	return true;
+}</span>
+
+void AHorizonTweenSystem::AddAllPendingEvent()
+<span style = "background-color:#dfd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	for (auto&amp; it : PendingAddTweenEvenList) {
+		TweenEventMap.Add(it-&gt;GetFName(), it);
+		OnAddTweenEventNative.Broadcast(it);
+		OnAddTweenEvent.Broadcast(it);</span>
+	}
+<span style = "background-color:#dfd">	PendingAddTweenEvenList.Empty();
+}</span>
+
+//#pragma region Utility function
+
+<span style = "background-color:#dfd">void AHorizonTweenSystem::KillAllPendingEvent() {
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	for (auto&amp; it : PendingKillTweenEvenList) {</span>
+<span style = "background-color:#fdd">		TweenEventMap.Remove(it-&gt;GetFName());</span>
+	}
+<span style = "background-color:#dfd">	PendingKillTweenEvenList.Empty();</span>
+
+<span style = "background-color:#dfd">}</span>
+
+
+<span style = "background-color:#dfd">void AHorizonTweenSystem::AddTweenEvent(UHorizonTweenEvent* InTweenEvent) {
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	if (InTweenEvent) </span>
+	{
+<span style = "background-color:#dfd">		ensureMsgf(TweenEventMap.Find(InTweenEvent-&gt;GetFName()) == nullptr, TEXT("oops! already has same name in TweenEventMap"));
+		ensureMsgf(PendingAddTweenEvenList.Find(InTweenEvent) == INDEX_NONE, TEXT("oops! already has same event in PendingAddTweenEvenList"));
+		InTweenEvent-&gt;Init(this);
+		PendingAddTweenEvenList.Add(InTweenEvent);
+		SetActorTickEnabled(true);</span>
+	}
+<span style = "background-color:#dfd">}</span>
+
+void AHorizonTweenSystem::MarkAsPendingKill(UHorizonTweenEvent* InTweenEvent) 
+<span style = "background-color:#dfd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	if (!PendingKillTweenEvenList.Contains(InTweenEvent))</span>
+	{
+<span style = "background-color:#dfd">		PendingKillTweenEvenList.Add(InTweenEvent);</span>
+	}
+<span style = "background-color:#dfd">}</span>
+
+//#pragma endregion 
+
+
+
+//#pragma region CreateTween
+
+UHorizonTweenEvent* AHorizonTweenSystem::CreateTweenEventWithParameter(
+	const FHorizonTweenEventParameters&amp; InParam)
+<span style = "background-color:#dfd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	UHorizonTweenEvent* pTweenEvent = NewObject&lt;UHorizonTweenEvent&gt;(this);
+	pTweenEvent-&gt;SetTweenEventParam(InParam);
+	AddTweenEvent(pTweenEvent);</span>
+	return pTweenEvent;
+
+<span style = "background-color:#dfd">}</span>
+
+int32 AHorizonTweenSystem::GetNumTweenEvent()
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	return FMath::Max(0, TweenEventMap.Num() + PendingAddTweenEvenList.Num() - PendingKillTweenEvenList.Num());
+}</span>
+
+const TMap&lt;FName, UHorizonTweenEvent*&gt;&amp; AHorizonTweenSystem::GetTweenEventMap()
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();</span>
+	return TweenEventMap;
+<span style = "background-color:#fdd">}</span>
+
+#endif // Tween Behaviors</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

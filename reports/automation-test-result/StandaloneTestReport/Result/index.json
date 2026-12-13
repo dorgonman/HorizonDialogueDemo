@@ -15,206 +15,656 @@
 			"appInstanceLog": ""
 		}
 	],
-	"reportCreatedOn": "2026.06.18-09.36.53",
-	"succeeded": 13,
+	"reportCreatedOn": "2026.12.12-05.30.06",
+	"succeeded": 43,
 	"succeededWithWarnings": 0,
 	"failed": 0,
 	"notRun": 0,
 	"inProcess": 0,
-	"totalDuration": 2.2033746242523193,
+	"totalDuration": 3.452711820602417,
 	"comparisonExported": false,
 	"comparisonExportDirectory": "[redacted-path]",
 	"tests": [
 		{
-			"testDisplayName": "HelloWorld",
-			"fullTestPath": "Plugin.HorizonFramework.HorizonFrameworkTest.HelloWorld",
+			"testDisplayName": "Accessor",
+			"fullTestPath": "Plugin.SmokeTest.HorizonDialogue.Module.Accessor",
 			"tags": [],
 			"state": "Success",
 			"deviceInstance": [
-				"AC2DF99C4AB1D52A3AE39C870E62841B"
+				"5AD91CCB46ADEF35918217832E7D748B"
 			],
-			"duration": 0.00509980320930481,
-			"dateTime": "2026.06.18-09.36.48",
+			"duration": 0.013040497899055481,
+			"dateTime": "2026.12.12-05.30.02",
 			"entries": [],
 			"warnings": 0,
 			"errors": 0,
 			"artifacts": []
 		},
 		{
-			"testDisplayName": "EnumValidation",
-			"fullTestPath": "Plugin.SmokeTest.HorizonUI.EnumValidation",
+			"testDisplayName": "FrameworkGameInstance",
+			"fullTestPath": "Plugin.SmokeTest.HorizonDialogue.Startup.FrameworkGameInstance",
 			"tags": [],
 			"state": "Success",
 			"deviceInstance": [
-				"AC2DF99C4AB1D52A3AE39C870E62841B"
+				"5AD91CCB46ADEF35918217832E7D748B"
 			],
-			"duration": 0.006551798433065414,
-			"dateTime": "2026.06.18-09.36.49",
+			"duration": 0.016032200306653976,
+			"dateTime": "2026.12.12-05.30.02",
 			"entries": [],
 			"warnings": 0,
 			"errors": 0,
 			"artifacts": []
 		},
 		{
-			"testDisplayName": "ModuleLoad",
-			"fullTestPath": "Plugin.SmokeTest.HorizonUI.ModuleLoad",
+			"testDisplayName": "RuntimeReady",
+			"fullTestPath": "Plugin.SmokeTest.HorizonDialogue.RuntimeReady",
 			"tags": [],
 			"state": "Success",
 			"deviceInstance": [
-				"AC2DF99C4AB1D52A3AE39C870E62841B"
+				"5AD91CCB46ADEF35918217832E7D748B"
 			],
-			"duration": 0.004537597298622131,
-			"dateTime": "2026.06.18-09.36.49",
+			"duration": 0.10540640354156494,
+			"dateTime": "2026.12.12-05.30.02",
 			"entries": [],
 			"warnings": 0,
 			"errors": 0,
 			"artifacts": []
 		},
 		{
-			"testDisplayName": "StructInstantiation",
-			"fullTestPath": "Plugin.SmokeTest.HorizonUI.StructInstantiation",
+			"testDisplayName": "AdapterParameterForwarding",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Core.ActionLibrary.AdapterParameterForwarding",
 			"tags": [],
 			"state": "Success",
 			"deviceInstance": [
-				"AC2DF99C4AB1D52A3AE39C870E62841B"
+				"5AD91CCB46ADEF35918217832E7D748B"
 			],
-			"duration": 0.012326199561357498,
-			"dateTime": "2026.06.18-09.36.49",
+			"duration": 0.2624664008617401,
+			"dateTime": "2026.12.12-05.30.02",
 			"entries": [],
 			"warnings": 0,
 			"errors": 0,
 			"artifacts": []
 		},
 		{
-			"testDisplayName": "Success",
-			"fullTestPath": "Plugin.SmokeTest.HorizonUI.Success",
+			"testDisplayName": "FactoryParameterForwarding",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Core.EngineProxy.FactoryParameterForwarding",
 			"tags": [],
 			"state": "Success",
 			"deviceInstance": [
-				"AC2DF99C4AB1D52A3AE39C870E62841B"
+				"5AD91CCB46ADEF35918217832E7D748B"
 			],
-			"duration": 0.004614599049091339,
-			"dateTime": "2026.06.18-09.36.49",
+			"duration": 0.04301759973168373,
+			"dateTime": "2026.12.12-05.30.02",
 			"entries": [],
 			"warnings": 0,
 			"errors": 0,
 			"artifacts": []
 		},
 		{
-			"testDisplayName": "CheckAlphaResult",
-			"fullTestPath": "Plugin.UnitTests.HorizonTween.TweenActorEvent.MoveFromTo.CheckAlphaResult",
+			"testDisplayName": "TagsAndExternalActions",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Core.EventBase.TagsAndExternalActions",
 			"tags": [],
 			"state": "Success",
 			"deviceInstance": [
-				"AC2DF99C4AB1D52A3AE39C870E62841B"
+				"5AD91CCB46ADEF35918217832E7D748B"
 			],
-			"duration": 1.0886962413787842,
-			"dateTime": "2026.06.18-09.36.49",
+			"duration": 0.032502301037311554,
+			"dateTime": "2026.12.12-05.30.02",
 			"entries": [],
 			"warnings": 0,
 			"errors": 0,
 			"artifacts": []
 		},
 		{
-			"testDisplayName": "CheckAlphaResult",
-			"fullTestPath": "Plugin.UnitTests.HorizonTween.TweenFloatEvent.CheckAlphaResult",
+			"testDisplayName": "RuntimeModesAndWidgetParameters",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Core.FunctionLibrary.RuntimeModesAndWidgetParameters",
 			"tags": [],
 			"state": "Success",
 			"deviceInstance": [
-				"AC2DF99C4AB1D52A3AE39C870E62841B"
+				"5AD91CCB46ADEF35918217832E7D748B"
 			],
-			"duration": 1.0323952436447144,
-			"dateTime": "2026.06.18-09.36.51",
+			"duration": 0.07574649900197983,
+			"dateTime": "2026.12.12-05.30.02",
 			"entries": [],
 			"warnings": 0,
 			"errors": 0,
 			"artifacts": []
 		},
 		{
-			"testDisplayName": "BlinkingCursor",
-			"fullTestPath": "Plugin.UnitTests.HorizonUI.BlinkingCursor",
+			"testDisplayName": "ImageParameterDefaults",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Core.ImageParameterDefaults",
 			"tags": [],
 			"state": "Success",
 			"deviceInstance": [
-				"AC2DF99C4AB1D52A3AE39C870E62841B"
+				"5AD91CCB46ADEF35918217832E7D748B"
 			],
-			"duration": 0.012365199625492096,
-			"dateTime": "2026.06.18-09.36.52",
+			"duration": 0.008489802479743958,
+			"dateTime": "2026.12.12-05.30.02",
 			"entries": [],
 			"warnings": 0,
 			"errors": 0,
 			"artifacts": []
 		},
 		{
-			"testDisplayName": "DialogueBlock",
-			"fullTestPath": "Plugin.UnitTests.HorizonUI.DialogueBlock",
+			"testDisplayName": "AutoTimingLifecycle",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Engine.AutoTimingLifecycle",
 			"tags": [],
 			"state": "Success",
 			"deviceInstance": [
-				"AC2DF99C4AB1D52A3AE39C870E62841B"
+				"5AD91CCB46ADEF35918217832E7D748B"
 			],
-			"duration": 0.008677400648593903,
-			"dateTime": "2026.06.18-09.36.52",
+			"duration": 0.24829010665416718,
+			"dateTime": "2026.12.12-05.30.02",
 			"entries": [],
 			"warnings": 0,
 			"errors": 0,
 			"artifacts": []
 		},
 		{
-			"testDisplayName": "DialogueLine",
-			"fullTestPath": "Plugin.UnitTests.HorizonUI.DialogueLine",
+			"testDisplayName": "WidgetNullSafety",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Engine.WidgetNullSafety",
 			"tags": [],
 			"state": "Success",
 			"deviceInstance": [
-				"AC2DF99C4AB1D52A3AE39C870E62841B"
+				"5AD91CCB46ADEF35918217832E7D748B"
 			],
-			"duration": 0.007394697517156601,
-			"dateTime": "2026.06.18-09.36.52",
+			"duration": 0.039559800177812576,
+			"dateTime": "2026.12.12-05.30.03",
 			"entries": [],
 			"warnings": 0,
 			"errors": 0,
 			"artifacts": []
 		},
 		{
-			"testDisplayName": "DialoguePage",
-			"fullTestPath": "Plugin.UnitTests.HorizonUI.DialoguePage",
+			"testDisplayName": "DataTableSourceRows",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.EngineProxy.DataTableSourceRows",
 			"tags": [],
 			"state": "Success",
 			"deviceInstance": [
-				"AC2DF99C4AB1D52A3AE39C870E62841B"
+				"5AD91CCB46ADEF35918217832E7D748B"
 			],
-			"duration": 0.006122000515460968,
-			"dateTime": "2026.06.18-09.36.53",
+			"duration": 0.0798460990190506,
+			"dateTime": "2026.12.12-05.30.03",
 			"entries": [],
 			"warnings": 0,
 			"errors": 0,
 			"artifacts": []
 		},
 		{
-			"testDisplayName": "DialogueSegment",
-			"fullTestPath": "Plugin.UnitTests.HorizonUI.DialogueSegment",
+			"testDisplayName": "SoundSequenceForwardsFlags",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.EngineProxy.SoundSequenceForwardsFlags",
 			"tags": [],
 			"state": "Success",
 			"deviceInstance": [
-				"AC2DF99C4AB1D52A3AE39C870E62841B"
+				"5AD91CCB46ADEF35918217832E7D748B"
 			],
-			"duration": 0.007760200649499893,
-			"dateTime": "2026.06.18-09.36.53",
+			"duration": 0.050080399960279465,
+			"dateTime": "2026.12.12-05.30.03",
 			"entries": [],
 			"warnings": 0,
 			"errors": 0,
 			"artifacts": []
 		},
 		{
-			"testDisplayName": "TextOverflow",
-			"fullTestPath": "Plugin.UnitTests.HorizonUI.TextOverflow",
+			"testDisplayName": "WidgetOverridePropagation",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.EngineProxy.WidgetOverridePropagation",
 			"tags": [],
 			"state": "Success",
 			"deviceInstance": [
-				"AC2DF99C4AB1D52A3AE39C870E62841B"
+				"5AD91CCB46ADEF35918217832E7D748B"
 			],
-			"duration": 0.006833396852016449,
-			"dateTime": "2026.06.18-09.36.53",
+			"duration": 0.04489310085773468,
+			"dateTime": "2026.12.12-05.30.03",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "SharedAnimationPlayback",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Event.SharedAnimationPlayback",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.12708520889282227,
+			"dateTime": "2026.12.12-05.30.03",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "WidgetInstanceIsolation",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Framework.Requests.WidgetInstanceIsolation",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.09795619547367096,
+			"dateTime": "2026.12.12-05.30.03",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "CancellationNoSuccess",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Framework.SceneLifecycle.CancellationNoSuccess",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.042663298547267914,
+			"dateTime": "2026.12.12-05.30.03",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "ClearChangeCommittedTop",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Framework.SceneLifecycle.ClearChangeCommittedTop",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.12502449750900269,
+			"dateTime": "2026.12.12-05.30.03",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "PushPopFifoIdle",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Framework.SceneLifecycle.PushPopFifoIdle",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.08972449600696564,
+			"dateTime": "2026.12.12-05.30.03",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "CacheReuse",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Framework.SceneOwnership.CacheReuse",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.046700600534677505,
+			"dateTime": "2026.12.12-05.30.03",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "IdentityAndTeardown",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Framework.WorldSubsystem.IdentityAndTeardown",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.04129619896411896,
+			"dateTime": "2026.12.12-05.30.03",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "GameInstanceSubsystemCoexistence",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Framework.GameInstanceSubsystemCoexistence",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.047532401978969574,
+			"dateTime": "2026.12.12-05.30.03",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "EventInert",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Observation.EventInert",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.03694000095129013,
+			"dateTime": "2026.12.12-05.30.04",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "QueueIdentity",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Observation.QueueIdentity",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.2070629894733429,
+			"dateTime": "2026.12.12-05.30.04",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "WeakContext",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Observation.WeakContext",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.1485815942287445,
+			"dateTime": "2026.12.12-05.30.04",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "CachedSceneCompletionAdvancesOnce",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Queue.CachedSceneCompletionAdvancesOnce",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.10820610076189041,
+			"dateTime": "2026.12.12-05.30.04",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "CancelledRemovalDoesNotAdvance",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Queue.CancelledRemovalDoesNotAdvance",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.03905760124325752,
+			"dateTime": "2026.12.12-05.30.04",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "EnqueueBySceneClassReturnContract",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Queue.EnqueueBySceneClassReturnContract",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.0077835991978645325,
+			"dateTime": "2026.12.12-05.30.04",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "OwnerTeardownDetachesCachedScene",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Queue.OwnerTeardownDetachesCachedScene",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.02584100142121315,
+			"dateTime": "2026.12.12-05.30.04",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "UncachedSceneCompletionAdvancesOnce",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Queue.UncachedSceneCompletionAdvancesOnce",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.036201100796461105,
+			"dateTime": "2026.12.12-05.30.04",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "CachedCompletionClearsAssociation",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.QueueContext.CachedCompletionClearsAssociation",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.05313039943575859,
+			"dateTime": "2026.12.12-05.30.04",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "CancellationAndLoneInvalidation",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.QueueContext.CancellationAndLoneInvalidation",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.055425699800252914,
+			"dateTime": "2026.12.12-05.30.04",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "EndPlayDrainsWithoutDestruction",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.QueueContext.EndPlayDrainsWithoutDestruction",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.034992702305316925,
+			"dateTime": "2026.12.12-05.30.04",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "FailurePathsReleaseAndAdvance",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.QueueContext.FailurePathsReleaseAndAdvance",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.08520050346851349,
+			"dateTime": "2026.12.12-05.30.04",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "InvalidActorComponentRejected",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.QueueContext.InvalidActorComponentRejected",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.022766802459955215,
+			"dateTime": "2026.12.12-05.30.05",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "ManagerReplacementPreservesPending",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.QueueContext.ManagerReplacementPreservesPending",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.05164789780974388,
+			"dateTime": "2026.12.12-05.30.05",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "PendingActiveGcRelease",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.QueueContext.PendingActiveGcRelease",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.050092801451683044,
+			"dateTime": "2026.12.12-05.30.05",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "PublicFlagsAndZOrderInert",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.QueueContext.PublicFlagsAndZOrderInert",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.03510290011763573,
+			"dateTime": "2026.12.12-05.30.05",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "StaleCleanupPreservesNewAssociation",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.QueueContext.StaleCleanupPreservesNewAssociation",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.075273796916008,
+			"dateTime": "2026.12.12-05.30.05",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "ClickSkipTweenSafety",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.Scene.ClickSkipTweenSafety",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.07825519889593124,
+			"dateTime": "2026.12.12-05.30.05",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "BusyRetry",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.SceneEvents.BusyRetry",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.4242329001426697,
+			"dateTime": "2026.12.12-05.30.05",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "Cancellation",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.SceneEvents.Cancellation",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.1053617000579834,
+			"dateTime": "2026.12.12-05.30.06",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "NormalCompletion",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.SceneEvents.NormalCompletion",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.10555019974708557,
+			"dateTime": "2026.12.12-05.30.06",
+			"entries": [],
+			"warnings": 0,
+			"errors": 0,
+			"artifacts": []
+		},
+		{
+			"testDisplayName": "HistoryDelegateShutdownRecreation",
+			"fullTestPath": "Plugin.UnitTests.HorizonDialogue.System.HistoryDelegateShutdownRecreation",
+			"tags": [],
+			"state": "Success",
+			"deviceInstance": [
+				"5AD91CCB46ADEF35918217832E7D748B"
+			],
+			"duration": 0.028650600463151932,
+			"dateTime": "2026.12.12-05.30.06",
 			"entries": [],
 			"warnings": 0,
 			"errors": 0,

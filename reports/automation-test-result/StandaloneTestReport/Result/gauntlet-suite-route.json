@@ -1,0 +1,8 @@
+{
+  "automationFilter": "StartsWith:Plugin.UnitTests.HorizonDialogue+StartsWith:Plugin.SmokeTest.HorizonDialogue",
+  "contractId": "kano-gauntlet-suite-route-v1",
+  "reason": "Dialogue game-context unit and smoke tests must execute for coverage acceptance.",
+  "state": "required",
+  "suiteKey": "full",
+  "timeoutSeconds": 300
+}

@@ -1,0 +1,650 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueQueueContextRetentionTests.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+#if WITH_DEV_AUTOMATION_TESTS
+
+// HorizonDialogue
+#include "Test/HorizonDialogueFrameworkTestTypes.h"
+#include "Component/HorizonDialogueEngine.h"
+#include "Component/HorizonDialogueQueueComponent.h"
+
+// HorizonFramework
+#include "Actor/HorizonSceneManager.h"
+#include "Actor/Scene/HorizonScene.h"
+#include "Event/HorizonPushSceneEvent.h"
+#include "Event/HorizonRemoveSceneEvent.h"
+
+// Core
+#include "CoreGlobals.h"
+#include "Misc/AssertionMacros.h"
+#include "Misc/AutomationTest.h"
+#include "Misc/EngineVersionComparison.h"
+#include "Templates/UniquePtr.h"
+#include "Tests/EnsureScope.h"
+#include "UObject/GarbageCollection.h"
+#include "UObject/SoftObjectPath.h"
+#include "UObject/StrongObjectPtr.h"
+#include "UObject/UObjectGlobals.h"
+
+// Engine
+#include "Components/ActorComponent.h"
+#include "Components/SceneComponent.h"
+#include "Engine/World.h"
+#include "GameFramework/Actor.h"
+#include "Tests/AutomationCommon.h"
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+#define HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS \
+    EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter
+#else
+#define HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS \
+    EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter
+#endif
+
+namespace HorizonDialogueQueueContextTest
+{
+    class FScopedQueueContextTestWorld
+    {
+    public:
+        ~FScopedQueueContextTestWorld()
+        {
+            if (TestWorld)
+            {
+                TestWorld-&gt;DestroyTestWorld(false);
+            }
+        }
+
+        bool Initialize(FAutomationTestBase&amp; Test)
+<span style = "background-color:#dfd">        {
+            TestWorld = MakeUnique&lt;FTestWorldWrapper&gt;();</span>
+<span style = "background-color:#fdd">            return Test.TestTrue(TEXT("Create Queue context test world"),</span>
+                       TestWorld-&gt;CreateTestWorld(EWorldType::Game))
+                &amp;&amp; Test.TestTrue(TEXT("Begin Queue context test world"), TestWorld-&gt;BeginPlayInTestWorld());
+<span style = "background-color:#dfd">        }</span>
+
+        UWorld* GetWorld() const { return TestWorld-&gt;GetTestWorld(); }
+
+        AHorizonSceneManager* CreateManager() const
+<span style = "background-color:#dfd">        {
+            return GetWorld()-&gt;SpawnActor&lt;AHorizonSceneManager&gt;();
+        }</span>
+
+        UHorizonDialogueQueueContextTestComponent* CreateQueue(AHorizonSceneManager* Manager) const
+<span style = "background-color:#dfd">        {
+            AActor* Owner = GetWorld()-&gt;SpawnActor&lt;AActor&gt;();
+            if (!Owner)</span>
+            {
+<span style = "background-color:#fdd">                return nullptr;</span>
+            }
+<span style = "background-color:#dfd">            UHorizonDialogueQueueContextTestComponent* Queue =</span>
+                NewObject&lt;UHorizonDialogueQueueContextTestComponent&gt;(Owner);
+<span style = "background-color:#dfd">            Owner-&gt;AddInstanceComponent(Queue);
+            Queue-&gt;RegisterComponent();
+            Queue-&gt;SetSceneManager(Manager);
+            return Queue;
+        }</span>
+
+    private:
+        TUniquePtr&lt;FTestWorldWrapper&gt; TestWorld;
+    };
+
+    void PumpQueue(UHorizonDialogueQueueComponent* Queue)
+<span style = "background-color:#fdd">    {
+        Queue-&gt;TickComponent(0.0f, LEVELTICK_All, nullptr);</span>
+    }
+
+    UHorizonPushSceneEvent* LastPush(AHorizonSceneManager* Manager)
+<span style = "background-color:#dfd">    {
+        return Manager-&gt;GetSceneEventList().IsEmpty()</span>
+            ? nullptr : Cast&lt;UHorizonPushSceneEvent&gt;(Manager-&gt;GetSceneEventList().Last());
+<span style = "background-color:#dfd">    }</span>
+
+    AHorizonDialogueFrameworkTestScene* CompletePush(
+        FAutomationTestBase&amp; Test, AHorizonSceneManager* Manager)
+<span style = "background-color:#dfd">    {
+        UHorizonPushSceneEvent* Event = LastPush(Manager);
+        AHorizonDialogueFrameworkTestScene* Scene = Event</span>
+            ? Cast&lt;AHorizonDialogueFrameworkTestScene&gt;(Event-&gt;GetTransInScene()) : nullptr;
+        if (!Test.TestNotNull(TEXT("Queue produces a Dialogue push"), Event)
+<span style = "background-color:#dfd">            || !Test.TestNotNull(TEXT("Push owns a test Dialogue scene"), Scene))</span>
+        {
+<span style = "background-color:#fdd">            return nullptr;</span>
+        }
+<span style = "background-color:#dfd">        Manager-&gt;Tick(0.0f);
+        Manager-&gt;Tick(0.0f);
+        Scene-&gt;Tick(0.0f);
+        Test.TestTrue(TEXT("Dialogue push completes normally"), Event-&gt;IsFinished() &amp;&amp; !Event-&gt;WasCancelled());
+        Manager-&gt;Tick(0.0f);
+        return Scene;
+    }</span>
+
+    UHorizonRemoveSceneEvent* BeginRemoval(FAutomationTestBase&amp; Test,
+        AHorizonSceneManager* Manager, AHorizonDialogueFrameworkTestScene* Scene)
+<span style = "background-color:#dfd">    {
+        Scene-&gt;DialogueEngineComponent-&gt;OnDialogueEventListFinishedNative.Broadcast();
+        UHorizonRemoveSceneEvent* Event = Manager-&gt;GetSceneEventList().IsEmpty()</span>
+            ? nullptr : Cast&lt;UHorizonRemoveSceneEvent&gt;(Manager-&gt;GetSceneEventList().Last());
+<span style = "background-color:#fdd">        Test.TestNotNull(TEXT("Dialogue completion requests removal"), Event);</span>
+<span style = "background-color:#dfd">        return Event;
+    }</span>
+
+    bool CompleteRemoval(FAutomationTestBase&amp; Test,
+        AHorizonSceneManager* Manager, AHorizonDialogueFrameworkTestScene* Scene)
+<span style = "background-color:#dfd">    {
+        UHorizonRemoveSceneEvent* Event = BeginRemoval(Test, Manager, Scene);
+        if (!Event)</span>
+        {
+            return false;
+        }
+<span style = "background-color:#dfd">        Manager-&gt;Tick(0.0f);
+        Manager-&gt;Tick(0.0f);
+        Scene-&gt;Tick(0.0f);
+        Test.TestTrue(TEXT("Removal completes normally"), Event-&gt;IsFinished() &amp;&amp; !Event-&gt;WasCancelled());
+        Manager-&gt;Tick(0.0f);
+        return !Test.HasAnyErrors();
+    }</span>
+
+    TWeakObjectPtr&lt;UObject&gt; NewProbe()
+<span style = "background-color:#fdd">    {</span>
+        // Only the production request may retain these objects. No test root or UPROPERTY owns them.
+<span style = "background-color:#fdd">        return NewObject&lt;UHorizonDialogueQueueContextTestObject&gt;(GetTransientPackage());
+    }</span>
+
+    void CollectProbeGarbage()
+<span style = "background-color:#fdd">    {
+        CollectGarbage(RF_NoFlags, true);</span>
+    }
+}
+
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueuePendingActiveGcReleaseTest,</span>
+    "Plugin.UnitTests.HorizonDialogue.QueueContext.PendingActiveGcRelease",
+<span style = "background-color:#dfd">    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</span>
+
+bool FHorizonDialogueQueuePendingActiveGcReleaseTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;
+<span style = "background-color:#dfd">    if (!World.Initialize(*this)) { return false; }
+    AHorizonSceneManager* Manager = World.CreateManager();
+    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(Manager);
+    if (!TestNotNull(TEXT("Queue exists"), Queue) || !TestNotNull(TEXT("Manager exists"), Manager))</span>
+    { return false; }
+
+<span style = "background-color:#dfd">    TWeakObjectPtr&lt;UObject&gt; Pending = HorizonDialogueQueueContextTest::NewProbe();
+    TestTrue(TEXT("Pending request is accepted"), Queue-&gt;EnqueueDialogueBySceneClass(</span>
+        Pending.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false));
+<span style = "background-color:#dfd">    HorizonDialogueQueueContextTest::CollectProbeGarbage();
+    if (!TestTrue(TEXT("Pending plain UObject remains GC reachable"), Pending.IsValid()))</span>
+    {
+        // Never dequeue the unchanged runtime's dangling raw request pointer after RED.
+        // Start an independent fresh request to characterize active GC reachability in the same bounded test.
+<span style = "background-color:#fdd">        Queue-&gt;EndPlay(EEndPlayReason::Destroyed);
+        Queue = World.CreateQueue(Manager);
+        Pending = HorizonDialogueQueueContextTest::NewProbe();
+        Queue-&gt;EnqueueDialogueBySceneClass(</span>
+            Pending.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);
+    }
+<span style = "background-color:#dfd">    HorizonDialogueQueueContextTest::PumpQueue(Queue);
+    AHorizonDialogueFrameworkTestScene* Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);
+    if (!Scene) { return false; }
+    TestTrue(TEXT("Scene observes the pending context"), Scene-&gt;GetDialogueContext() == Pending.Get());
+    HorizonDialogueQueueContextTest::CollectProbeGarbage();
+    TestTrue(TEXT("Active plain UObject remains GC reachable"), Pending.IsValid());
+    TestTrue(TEXT("Active scene context remains visible"), Scene-&gt;GetDialogueContext() == Pending.Get());
+    HorizonDialogueQueueContextTest::CompleteRemoval(*this, Manager, Scene);
+    TestNull(TEXT("Terminal release clears cached scene association"), Scene-&gt;GetDialogueContext());
+    HorizonDialogueQueueContextTest::CollectProbeGarbage();
+    TestFalse(TEXT("Terminal request no longer retains plain UObject"), Pending.IsValid());
+    return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueueManagerReplacementPreservesPendingTest,</span>
+    "Plugin.UnitTests.HorizonDialogue.QueueContext.ManagerReplacementPreservesPending",
+<span style = "background-color:#dfd">    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</span>
+
+bool FHorizonDialogueQueueManagerReplacementPreservesPendingTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;
+<span style = "background-color:#dfd">    if (!World.Initialize(*this)) { return false; }
+    AHorizonSceneManager* FirstManager = World.CreateManager();
+    AHorizonSceneManager* Replacement = World.CreateManager();
+    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(FirstManager);
+    if (!FirstManager || !Replacement || !Queue) { return false; }
+    TWeakObjectPtr&lt;UObject&gt; Active = HorizonDialogueQueueContextTest::NewProbe();
+    TWeakObjectPtr&lt;UObject&gt; Pending = HorizonDialogueQueueContextTest::NewProbe();
+    Queue-&gt;EnqueueDialogueBySceneClass(Active.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);
+    Queue-&gt;EnqueueDialogueBySceneClass(Pending.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);
+    HorizonDialogueQueueContextTest::PumpQueue(Queue);
+    AHorizonDialogueFrameworkTestScene* OldScene = HorizonDialogueQueueContextTest::CompletePush(*this, FirstManager);
+    if (!OldScene) { return false; }
+    Queue-&gt;SetSceneManager(Replacement);
+    TestNull(TEXT("Replacement clears abandoned old scene association"), OldScene-&gt;GetDialogueContext());
+    TestFalse(TEXT("Replacement never destroys manager-owned cached scene"), OldScene-&gt;IsActorBeingDestroyed());
+    HorizonDialogueQueueContextTest::CollectProbeGarbage();
+    TestFalse(TEXT("Replacement releases only the old active context"), Active.IsValid());
+    if (!TestTrue(TEXT("Replacement retains the pending context"), Pending.IsValid())) { return false; }
+    HorizonDialogueQueueContextTest::PumpQueue(Queue);
+    AHorizonDialogueFrameworkTestScene* NewScene = HorizonDialogueQueueContextTest::CompletePush(*this, Replacement);
+    if (!NewScene) { return false; }
+    TestTrue(TEXT("Pending context reaches replacement manager"), NewScene-&gt;GetDialogueContext() == Pending.Get());
+    HorizonDialogueQueueContextTest::CompleteRemoval(*this, Replacement, NewScene);
+    HorizonDialogueQueueContextTest::CollectProbeGarbage();
+    TestFalse(TEXT("Recovered pending request releases at completion"), Pending.IsValid());
+    return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueueEndPlayDrainsWithoutDestructionTest,</span>
+    "Plugin.UnitTests.HorizonDialogue.QueueContext.EndPlayDrainsWithoutDestruction",
+<span style = "background-color:#dfd">    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</span>
+
+bool FHorizonDialogueQueueEndPlayDrainsWithoutDestructionTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;
+<span style = "background-color:#dfd">    if (!World.Initialize(*this)) { return false; }
+    AHorizonSceneManager* Manager = World.CreateManager();
+    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(Manager);
+    if (!Manager || !Queue) { return false; }
+    AActor* ActorContext = World.GetWorld()-&gt;SpawnActor&lt;AActor&gt;();
+    UActorComponent* ComponentContext = NewObject&lt;USceneComponent&gt;(ActorContext);
+    ActorContext-&gt;AddInstanceComponent(ComponentContext);
+    ComponentContext-&gt;RegisterComponent();
+    TWeakObjectPtr&lt;UObject&gt; Pending = HorizonDialogueQueueContextTest::NewProbe();
+    Queue-&gt;EnqueueDialogueBySceneClass(ActorContext, AHorizonDialogueFrameworkCachedTestScene::StaticClass(), true);
+    Queue-&gt;EnqueueDialogueBySceneClass(ComponentContext, AHorizonDialogueFrameworkTestScene::StaticClass(), true);
+    Queue-&gt;EnqueueDialogueBySceneClass(Pending.Get(), AHorizonDialogueFrameworkTestScene::StaticClass(), false);
+    HorizonDialogueQueueContextTest::PumpQueue(Queue);
+    AHorizonDialogueFrameworkTestScene* Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);
+    if (!Scene) { return false; }</span>
+    // Public EndPlay permits probing the drain while the component itself is still safe to inspect.
+<span style = "background-color:#dfd">    Queue-&gt;EndPlay(EEndPlayReason::Destroyed);
+    TestNull(TEXT("EndPlay releases the active scene association"), Scene-&gt;GetDialogueContext());
+    TestFalse(TEXT("EndPlay does not destroy Actor context"), ActorContext-&gt;IsActorBeingDestroyed());
+    TestFalse(TEXT("EndPlay does not destroy Component context"), ComponentContext-&gt;IsBeingDestroyed());
+    TestFalse(TEXT("EndPlay does not destroy manager-owned cached scene"), Scene-&gt;IsActorBeingDestroyed());
+    HorizonDialogueQueueContextTest::CollectProbeGarbage();
+    TestFalse(TEXT("EndPlay no longer retains pending plain UObject"), Pending.IsValid());
+    TestTrue(TEXT("EndPlay drained pending requests rather than merely releasing their refs"),</span>
+        CastChecked&lt;UHorizonDialogueQueueContextTestComponent&gt;(Queue)-&gt;IsPendingQueueEmpty());
+<span style = "background-color:#dfd">    return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueueInvalidActorComponentRejectedTest,</span>
+    "Plugin.UnitTests.HorizonDialogue.QueueContext.InvalidActorComponentRejected",
+<span style = "background-color:#dfd">    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</span>
+
+bool FHorizonDialogueQueueInvalidActorComponentRejectedTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;
+<span style = "background-color:#dfd">    if (!World.Initialize(*this)) { return false; }
+    AHorizonSceneManager* Manager = World.CreateManager();
+    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(Manager);
+    if (!Manager || !Queue) { return false; }</span>
+    int32 Starts = 0;
+<span style = "background-color:#dfd">    const FDelegateHandle StartHandle = Queue-&gt;OnStartTransInDialogueSceneEventNative.AddLambda(</span>
+        [&amp;](AHorizonDialogueScene*) { ++Starts; });
+<span style = "background-color:#dfd">    AActor* ActorContext = World.GetWorld()-&gt;SpawnActor&lt;AActor&gt;();
+    AActor* ComponentOwner = World.GetWorld()-&gt;SpawnActor&lt;AActor&gt;();
+    UActorComponent* ComponentContext = NewObject&lt;USceneComponent&gt;(ComponentOwner);
+    ComponentOwner-&gt;AddInstanceComponent(ComponentContext);
+    ComponentContext-&gt;RegisterComponent();
+    Queue-&gt;EnqueueDialogueBySceneClass(ActorContext, AHorizonDialogueFrameworkTestScene::StaticClass(), false);
+    Queue-&gt;EnqueueDialogueBySceneClass(ComponentContext, AHorizonDialogueFrameworkTestScene::StaticClass(), false);
+    ActorContext-&gt;Destroy();
+    ComponentContext-&gt;DestroyComponent();</span>
+    // External destruction is distinct from Queue release. Do not GC or dereference these invalid contexts.
+<span style = "background-color:#dfd">    HorizonDialogueQueueContextTest::PumpQueue(Queue);
+    HorizonDialogueQueueContextTest::PumpQueue(Queue);
+    TestEqual(TEXT("Invalid Actor/Component requests never create successful Dialogue pushes"),</span>
+        Manager-&gt;GetSceneEventList().Num(), 0);
+<span style = "background-color:#dfd">    TestEqual(TEXT("Invalid Actor/Component requests never emit Dialogue start"), Starts, 0);
+    TestFalse(TEXT("Queue does not destroy the Component owner"), ComponentOwner-&gt;IsActorBeingDestroyed());
+    Queue-&gt;OnStartTransInDialogueSceneEventNative.Remove(StartHandle);
+    return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueueFailurePathsReleaseAndAdvanceTest,</span>
+    "Plugin.UnitTests.HorizonDialogue.QueueContext.FailurePathsReleaseAndAdvance",
+<span style = "background-color:#dfd">    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</span>
+
+bool FHorizonDialogueQueueFailurePathsReleaseAndAdvanceTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;
+<span style = "background-color:#dfd">    if (!World.Initialize(*this)) { return false; }
+    AHorizonSceneManager* Manager = World.CreateManager();
+    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(Manager);
+    if (!Manager || !Queue) { return false; }
+    const TArray&lt;FSoftClassPath&gt; BadPaths = {</span>
+        FSoftClassPath(),
+        FSoftClassPath(TEXT("/Game/HDQueueContextMissingScene.HDQueueContextMissingScene_C")),
+        FSoftClassPath(AHorizonScene::StaticClass()),
+        FSoftClassPath(UHorizonDialogueQueueContextTestObject::StaticClass())
+    };
+<span style = "background-color:#dfd">    for (const FSoftClassPath&amp; Path : BadPaths)</span>
+    {
+<span style = "background-color:#dfd">        if (Path.ToString() == TEXT("/Game/HDQueueContextMissingScene.HDQueueContextMissingScene_C"))</span>
+        {
+            // StaticLoadClass -&gt; LoadObject -&gt; SafeLoadError emits this one exact missing-object warning.
+<span style = "background-color:#dfd">            AddExpectedErrorPlain(</span>
+                TEXT("Failed to find object 'Class /Game/HDQueueContextMissingScene.HDQueueContextMissingScene_C'"),
+                EAutomationExpectedErrorFlags::Exact, 1);
+#if !WITH_EDITOR
+            // AsyncLoading2 honors LOAD_NoWarn in editor binaries, including EditorGame.
+            // Cooked game binaries still emit this exact missing-package warning.
+<span style = "background-color:#dfd">            AddExpectedError(</span>
+                TEXT("^LoadPackage: SkipPackage: /Game/HDQueueContextMissingScene "
+                    "\\(0x[0-9A-Fa-f]{16}\\) - The package to load does not exist on disk or in the loader$"),
+                EAutomationExpectedErrorFlags::Exact, 1);
+#endif
+        }
+<span style = "background-color:#dfd">        if (Path == FSoftClassPath(UHorizonDialogueQueueContextTestObject::StaticClass()))</span>
+        {
+            // Exactly one deliberate mismatch; the requested base differs between RED and GREEN runtime.
+<span style = "background-color:#dfd">            AddExpectedError(</span>
+                TEXT("^Class /Script/HorizonDialogue\\.HorizonDialogueQueueContextTestObject "
+                    "is not a child class of Class /Script/"
+                    "(HorizonFramework\\.HorizonSceneBase|HorizonDialogue\\.HorizonDialogueScene)$"),
+                EAutomationExpectedErrorFlags::Exact, 1);
+        }
+<span style = "background-color:#dfd">        TWeakObjectPtr&lt;UObject&gt; Rejected = HorizonDialogueQueueContextTest::NewProbe();
+        FHorizonDialogueQueueInfo Info;
+        Info.DialogueContext = Rejected.Get();
+        Info.DialogueSceneClassPathList.Add(Path);
+        TestTrue(TEXT("Nonempty path list enters pending request"), Queue-&gt;EnqueueDialogue(Info));
+        HorizonDialogueQueueContextTest::PumpQueue(Queue);
+        TestEqual(TEXT("Invalid/load-failed/non-Dialogue path creates no manager event"),</span>
+            Manager-&gt;GetSceneEventList().Num(), 0);
+<span style = "background-color:#dfd">        HorizonDialogueQueueContextTest::CollectProbeGarbage();
+        TestFalse(TEXT("Failed path releases its plain context"), Rejected.IsValid());
+        if (!Manager-&gt;GetSceneEventList().IsEmpty()) { return false; }
+    }</span>
+
+    // A cached class already active in this manager makes Framework reject a second push.
+<span style = "background-color:#dfd">    UHorizonDialogueQueueComponent* OtherQueue = World.CreateQueue(Manager);
+    OtherQueue-&gt;EnqueueDialogueBySceneClass(nullptr, AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);
+    HorizonDialogueQueueContextTest::PumpQueue(OtherQueue);
+    AHorizonDialogueFrameworkTestScene* BusyScene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);
+    if (!BusyScene) { return false; }
+    TWeakObjectPtr&lt;UObject&gt; PushRejected = HorizonDialogueQueueContextTest::NewProbe();
+    Queue-&gt;EnqueueDialogueBySceneClass(</span>
+        PushRejected.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);
+    int32 BusyPushEnsureCount = 0;
+    {
+        // Only this deliberate Framework rejection is captured before its structured stack logging.
+        // The native API exposes expression/message, not file/line; scope is limited to this single pump.
+<span style = "background-color:#dfd">        FEnsureScope BusyPushEnsure([](const FEnsureHandlerArgs&amp; Args)</span>
+        {
+            return Args.Expression &amp;&amp; Args.Message
+                &amp;&amp; FCStringAnsi::Strcmp(Args.Expression, "false") == 0
+                &amp;&amp; FCString::Strcmp(Args.Message,
+                    TEXT("oops! can't PushScene, please use PushSceneByClass_SingleInstance instead")) == 0;
+<span style = "background-color:#dfd">        });
+        HorizonDialogueQueueContextTest::PumpQueue(Queue);
+        BusyPushEnsureCount = BusyPushEnsure.GetCount();
+    }</span>
+    // Assert after RAII restored the preceding thread-local handler. Unmatched ensures remain normal errors.
+<span style = "background-color:#dfd">    TestEqual(TEXT("Exactly one deliberate busy cached-push ensure was captured"), BusyPushEnsureCount, 1);
+    TestEqual(TEXT("Rejected cached push creates no extra event"), Manager-&gt;GetSceneEventList().Num(), 0);
+    HorizonDialogueQueueContextTest::CollectProbeGarbage();
+    TestFalse(TEXT("Rejected push releases its context"), PushRejected.IsValid());
+    TWeakObjectPtr&lt;UObject&gt; Next = HorizonDialogueQueueContextTest::NewProbe();
+    Queue-&gt;EnqueueDialogueBySceneClass(Next.Get(), AHorizonDialogueFrameworkTestScene::StaticClass(), false);
+    HorizonDialogueQueueContextTest::PumpQueue(Queue);
+    UHorizonPushSceneEvent* NextEvent = HorizonDialogueQueueContextTest::LastPush(Manager);
+    TestNotNull(TEXT("Next request progresses after all rejection paths"), NextEvent);
+    AHorizonDialogueScene* NextScene = NextEvent ? Cast&lt;AHorizonDialogueScene&gt;(NextEvent-&gt;GetTransInScene()) : nullptr;
+    TestTrue(TEXT("Next scene receives only the next context"), NextScene</span>
+        &amp;&amp; NextScene-&gt;GetDialogueContext() == Next.Get());
+<span style = "background-color:#dfd">    Queue-&gt;SetSceneManager(nullptr);
+    HorizonDialogueQueueContextTest::CollectProbeGarbage();
+    TestFalse(TEXT("Abandoning next request releases its context"), Next.IsValid());
+    return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueueCachedCompletionClearsAssociationTest,</span>
+    "Plugin.UnitTests.HorizonDialogue.QueueContext.CachedCompletionClearsAssociation",
+<span style = "background-color:#dfd">    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</span>
+
+bool FHorizonDialogueQueueCachedCompletionClearsAssociationTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;
+<span style = "background-color:#dfd">    if (!World.Initialize(*this)) { return false; }
+    AHorizonSceneManager* Manager = World.CreateManager();
+    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(Manager);
+    if (!Manager || !Queue) { return false; }
+    AActor* Context = World.GetWorld()-&gt;SpawnActor&lt;AActor&gt;();
+    Queue-&gt;EnqueueDialogueBySceneClass(Context, AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);
+    HorizonDialogueQueueContextTest::PumpQueue(Queue);
+    AHorizonDialogueFrameworkTestScene* Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);
+    if (!Scene) { return false; }
+    TestTrue(TEXT("Current pre-Init limitation remains: context was not visible during fresh Init"),</span>
+        Scene-&gt;bContextWasNullDuringInit);
+<span style = "background-color:#dfd">    UHorizonRemoveSceneEvent* Event = HorizonDialogueQueueContextTest::BeginRemoval(*this, Manager, Scene);
+    if (!Event) { return false; }
+    bool bRemovalCallbackBeforeExit = false;
+    const FDelegateHandle FinishedHandle = Event-&gt;OnTransOutFinishedNative.AddLambda(</span>
+        [&amp;](UHorizonSceneEvent*) { bRemovalCallbackBeforeExit = Scene-&gt;ExitCount == 0; });
+    // This callback is not a reentrant Queue-pump safe point: Framework still has to finalize Scene OnExit.
+    // Retention must not strengthen that accepted ordering limitation into an after-Exit callback promise.
+<span style = "background-color:#dfd">    Manager-&gt;Tick(0.0f);
+    Manager-&gt;Tick(0.0f);
+    TestTrue(TEXT("Context remains associated until normal terminal removal"), Scene-&gt;GetDialogueContext() == Context);
+    Scene-&gt;Tick(0.0f);
+    TestTrue(TEXT("Framework native removal callback still precedes final Scene OnExit"), bRemovalCallbackBeforeExit);
+    TestNull(TEXT("Normal completion clears cached scene association"), Scene-&gt;GetDialogueContext());
+    TestFalse(TEXT("Normal completion releases but never destroys external Actor context"),</span>
+        Context-&gt;IsActorBeingDestroyed());
+<span style = "background-color:#dfd">    Manager-&gt;Tick(0.0f);
+    Queue-&gt;EnqueueDialogueBySceneClass(nullptr, AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);
+    HorizonDialogueQueueContextTest::PumpQueue(Queue);
+    TestTrue(TEXT("Next request reuses cached scene"), HorizonDialogueQueueContextTest::LastPush(Manager)</span>
+        &amp;&amp; HorizonDialogueQueueContextTest::LastPush(Manager)-&gt;GetTransInScene() == Scene);
+<span style = "background-color:#dfd">    TestNull(TEXT("Null-context cached reuse cannot inherit old association"), Scene-&gt;GetDialogueContext());
+    Event-&gt;OnTransOutFinishedNative.Remove(FinishedHandle);
+    return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueueStaleCleanupPreservesNewAssociationTest,</span>
+    "Plugin.UnitTests.HorizonDialogue.QueueContext.StaleCleanupPreservesNewAssociation",
+<span style = "background-color:#dfd">    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</span>
+
+bool FHorizonDialogueQueueStaleCleanupPreservesNewAssociationTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;
+<span style = "background-color:#dfd">    if (!World.Initialize(*this)) { return false; }
+    AHorizonSceneManager* Manager = World.CreateManager();
+    UHorizonDialogueQueueContextTestComponent* OldQueue = World.CreateQueue(Manager);
+    UHorizonDialogueQueueContextTestComponent* NewQueue = World.CreateQueue(Manager);
+    if (!Manager || !OldQueue || !NewQueue) { return false; }
+    TWeakObjectPtr&lt;UObject&gt; Context = HorizonDialogueQueueContextTest::NewProbe();
+    OldQueue-&gt;EnqueueDialogueBySceneClass(</span>
+        Context.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);
+<span style = "background-color:#dfd">    HorizonDialogueQueueContextTest::PumpQueue(OldQueue);
+    AHorizonDialogueFrameworkTestScene* Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);
+    if (!Scene) { return false; }</span>
+
+<span style = "background-color:#dfd">    UHorizonRemoveSceneEvent* OldRemoval = HorizonDialogueQueueContextTest::BeginRemoval(*this, Manager, Scene);
+    if (!OldRemoval) { return false; }
+    bool bDynamicCallbackRan = false;
+    bool bOldRequestWasTrackedBeforeNative = false;
+    bool bNewRequestAccepted = false;
+    bool bSameObjectAssociationVisibleInCallback = false;
+    OldQueue-&gt;RemovalBlueprintCallback = [&amp;](UHorizonSceneEvent* CompletedEvent)
+    {
+        bDynamicCallbackRan = true;
+        bOldRequestWasTrackedBeforeNative = CompletedEvent == OldRemoval</span>
+            &amp;&amp; OldQueue-&gt;GetTrackedScene() == Scene &amp;&amp; OldQueue-&gt;GetTrackedRemoval() == OldRemoval;
+        // The dynamic event completion precedes old Queue's already-bound native cleanup.
+        // Public reassignment is weak, while the actual new pending Queue request supplies retention.
+<span style = "background-color:#dfd">        Scene-&gt;SetDialogueContext(Context.Get());
+        bNewRequestAccepted = NewQueue-&gt;EnqueueDialogueBySceneClass(</span>
+            Context.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);
+<span style = "background-color:#dfd">        bSameObjectAssociationVisibleInCallback = Scene-&gt;GetDialogueContext() == Context.Get();</span>
+        // Do not pump here: Scene is still TransOut and final OnExit has not run.
+<span style = "background-color:#dfd">    };
+    OldRemoval-&gt;OnTransOutFinished.AddDynamic(</span>
+        OldQueue, &amp;UHorizonDialogueQueueContextTestComponent::ObserveRemovalBlueprintCompletion);
+<span style = "background-color:#dfd">    Manager-&gt;Tick(0.0f);
+    Manager-&gt;Tick(0.0f);
+    TestTrue(TEXT("Old removal is bound before terminal dynamic/native dispatch"),</span>
+        OldQueue-&gt;GetTrackedScene() == Scene &amp;&amp; OldQueue-&gt;GetTrackedRemoval() == OldRemoval);
+<span style = "background-color:#dfd">    Scene-&gt;Tick(0.0f);
+    TestTrue(TEXT("Actual old dynamic completion callback ran"), bDynamicCallbackRan);
+    TestTrue(TEXT("Old Queue still tracked old request when newer association was installed"),</span>
+        bOldRequestWasTrackedBeforeNative);
+<span style = "background-color:#dfd">    TestTrue(TEXT("Actual new pending Queue request was accepted in dynamic completion"), bNewRequestAccepted);
+    TestTrue(TEXT("Identical public setter association was visible immediately"),</span>
+        bSameObjectAssociationVisibleInCallback);
+<span style = "background-color:#dfd">    TestNull(TEXT("Old native terminal cleanup clears old scene bookkeeping"), OldQueue-&gt;GetTrackedScene());
+    TestNull(TEXT("Old native terminal cleanup clears old removal bookkeeping"), OldQueue-&gt;GetTrackedRemoval());
+    TestTrue(TEXT("Old native cleanup preserves newer identical context association"),</span>
+        Scene-&gt;GetDialogueContext() == Context.Get());
+<span style = "background-color:#dfd">    OldRemoval-&gt;OnTransOutFinished.RemoveDynamic(</span>
+        OldQueue, &amp;UHorizonDialogueQueueContextTestComponent::ObserveRemovalBlueprintCompletion);
+<span style = "background-color:#dfd">    OldQueue-&gt;RemovalBlueprintCallback = nullptr;
+    HorizonDialogueQueueContextTest::CollectProbeGarbage();
+    TestTrue(TEXT("New pending request, not public setter, retains context through old cleanup"), Context.IsValid());
+    if (!Context.IsValid()) { return false; }
+    Manager-&gt;Tick(0.0f);
+    HorizonDialogueQueueContextTest::PumpQueue(NewQueue);
+    AHorizonDialogueFrameworkTestScene* NewScene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);
+    if (!NewScene) { return false; }
+    TestTrue(TEXT("New Queue owns the same cached scene"), NewScene == Scene);
+    OldQueue-&gt;SetSceneManager(nullptr);
+    TestTrue(TEXT("Stale cleanup cannot clear newer same-scene same-context association"),</span>
+        NewScene-&gt;GetDialogueContext() == Context.Get());
+<span style = "background-color:#dfd">    HorizonDialogueQueueContextTest::CollectProbeGarbage();
+    TestTrue(TEXT("New Queue request remains the strong retention owner"), Context.IsValid());
+    TestTrue(TEXT("New association remains visible after old cleanup and GC"),</span>
+        Context.IsValid() &amp;&amp; NewScene-&gt;GetDialogueContext() == Context.Get());
+<span style = "background-color:#dfd">    NewQueue-&gt;SetSceneManager(nullptr);
+    TestNull(TEXT("New request can release its own scene association"), NewScene-&gt;GetDialogueContext());
+    HorizonDialogueQueueContextTest::CollectProbeGarbage();
+    TestFalse(TEXT("All request releases leave no retained context"), Context.IsValid());
+    return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueueCancellationAndLoneInvalidationTest,</span>
+    "Plugin.UnitTests.HorizonDialogue.QueueContext.CancellationAndLoneInvalidation",
+<span style = "background-color:#dfd">    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</span>
+
+bool FHorizonDialogueQueueCancellationAndLoneInvalidationTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;
+<span style = "background-color:#dfd">    if (!World.Initialize(*this)) { return false; }
+    AHorizonSceneManager* Manager = World.CreateManager();
+    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(Manager);
+    if (!Manager || !Queue) { return false; }
+    TWeakObjectPtr&lt;UObject&gt; Active = HorizonDialogueQueueContextTest::NewProbe();
+    TWeakObjectPtr&lt;UObject&gt; Pending = HorizonDialogueQueueContextTest::NewProbe();
+    Queue-&gt;EnqueueDialogueBySceneClass(Active.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);
+    Queue-&gt;EnqueueDialogueBySceneClass(Pending.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);
+    HorizonDialogueQueueContextTest::PumpQueue(Queue);
+    AHorizonDialogueFrameworkTestScene* Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);
+    if (!Scene) { return false; }
+    UHorizonRemoveSceneEvent* Removal = HorizonDialogueQueueContextTest::BeginRemoval(*this, Manager, Scene);
+    if (!Removal) { return false; }
+    TStrongObjectPtr&lt;UHorizonRemoveSceneEvent&gt; RetainedRemoval(Removal);
+    int32 Successes = 0;
+    const FDelegateHandle SuccessHandle = Removal-&gt;OnTransOutFinishedNative.AddLambda(</span>
+        [&amp;](UHorizonSceneEvent*) { ++Successes; });
+<span style = "background-color:#dfd">    Manager-&gt;Tick(0.0f);
+    Manager-&gt;Tick(0.0f);
+    Manager-&gt;Destroy();
+    TestTrue(TEXT("Manager teardown cancels removal"), RetainedRemoval-&gt;WasCancelled());
+    HorizonDialogueQueueContextTest::PumpQueue(Queue);
+    TestEqual(TEXT("Cancellation does not report normal completion"), Successes, 0);
+    HorizonDialogueQueueContextTest::CollectProbeGarbage();
+    TestFalse(TEXT("Cancelled manager abandonment releases old active context"), Active.IsValid());
+    if (!TestTrue(TEXT("Cancellation preserves pending context for explicit recovery"), Pending.IsValid()))</span>
+    {
+        // Continue the independent lone-invalidation characterization without dequeuing the RED stale pointer.
+<span style = "background-color:#fdd">        Queue-&gt;EndPlay(EEndPlayReason::Destroyed);
+        Queue = World.CreateQueue(nullptr);
+        Pending = HorizonDialogueQueueContextTest::NewProbe();
+        Queue-&gt;EnqueueDialogueBySceneClass(</span>
+            Pending.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);
+    }
+<span style = "background-color:#dfd">    AHorizonSceneManager* Replacement = World.CreateManager();
+    Queue-&gt;SetSceneManager(Replacement);
+    HorizonDialogueQueueContextTest::PumpQueue(Queue);
+    Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Replacement);
+    if (!Scene) { return false; }
+    HorizonDialogueQueueContextTest::PumpQueue(Queue);
+    TestTrue(TEXT("Recovered lone active request keeps Queue health tick enabled"), Queue-&gt;IsComponentTickEnabled());
+    Scene-&gt;Destroy();
+    HorizonDialogueQueueContextTest::PumpQueue(Queue);
+    HorizonDialogueQueueContextTest::CollectProbeGarbage();
+    TestFalse(TEXT("Lone destroyed active scene releases context without a pending request"), Pending.IsValid());
+    RetainedRemoval-&gt;OnTransOutFinishedNative.Remove(SuccessHandle);
+    return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueuePublicFlagsAndZOrderInertTest,</span>
+    "Plugin.UnitTests.HorizonDialogue.QueueContext.PublicFlagsAndZOrderInert",
+<span style = "background-color:#dfd">    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</span>
+
+bool FHorizonDialogueQueuePublicFlagsAndZOrderInertTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{
+    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;
+    if (!World.Initialize(*this)) { return false; }
+    AHorizonSceneManager* Manager = World.CreateManager();
+    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(Manager);
+    if (!Manager || !Queue) { return false; }
+    AActor* Context = World.GetWorld()-&gt;SpawnActor&lt;AActor&gt;();
+    for (bool bDestroyFlag : { false, true })</span>
+    {
+<span style = "background-color:#dfd">        TestTrue(TEXT("Both existing Boolean values accept the request"), Queue-&gt;EnqueueDialogueBySceneClass(</span>
+            Context, AHorizonDialogueFrameworkCachedTestScene::StaticClass(), bDestroyFlag));
+<span style = "background-color:#dfd">        HorizonDialogueQueueContextTest::PumpQueue(Queue);
+        AHorizonDialogueFrameworkTestScene* Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);
+        if (!Scene) { return false; }
+        TestTrue(TEXT("Both Boolean values preserve context association while active"),</span>
+            Scene-&gt;GetDialogueContext() == Context);
+<span style = "background-color:#dfd">        HorizonDialogueQueueContextTest::CompleteRemoval(*this, Manager, Scene);
+        TestNull(TEXT("Both inert flags release association on normal completion"), Scene-&gt;GetDialogueContext());
+        TestFalse(TEXT("Neither Boolean value destroys Actor context"), Context-&gt;IsActorBeingDestroyed());</span>
+    }
+<span style = "background-color:#dfd">    FHorizonDialogueQueueInfo Info;
+    TestNull(TEXT("Public request default context remains null"), Info.DialogueContext);
+    TestEqual(TEXT("Public request default zOrder remains minus one"), Info.zOrder, -1);
+    TestFalse(TEXT("Empty class path list remains rejected"), Queue-&gt;EnqueueDialogue(Info));
+    Info.DialogueSceneClassPathList.Add(FSoftClassPath(AHorizonDialogueFrameworkCachedTestScene::StaticClass()));
+    for (int32 RequestedZOrder : { -1, 314 })</span>
+    {
+<span style = "background-color:#dfd">        Info.zOrder = RequestedZOrder;
+        Queue-&gt;EnqueueDialogue(Info);
+        HorizonDialogueQueueContextTest::PumpQueue(Queue);
+        AHorizonDialogueFrameworkTestScene* Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);
+        if (!Scene) { return false; }
+        TestNull(TEXT("Explicit null context remains supported"), Scene-&gt;GetDialogueContext());
+        TestEqual(TEXT("Queue zOrder remains inert rather than changing Scene zOrder"), Scene-&gt;zOrder,</span>
+            GetDefault&lt;AHorizonDialogueFrameworkCachedTestScene&gt;()-&gt;zOrder);
+<span style = "background-color:#dfd">        HorizonDialogueQueueContextTest::CompleteRemoval(*this, Manager, Scene);</span>
+    }
+<span style = "background-color:#dfd">    return !HasAnyErrors();
+}</span>
+
+#endif</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

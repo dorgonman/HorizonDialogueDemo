@@ -1,0 +1,315 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenFunctionLibrary_EaseImpl.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+
+//NOTE: implementation in this file are ported from cocos2d-x
+
+/****************************************************************************
+Copyright (c) 2013-2016 Chukong Technologies Inc.
+htt[redacted-path]
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+****************************************************************************/
+
+
+#include "FunctionLibrary/HorizonTweenFunctionLibrary.h"
+
+
+
+
+#ifndef M_PI
+  #define M_PI      3.14159265358
+#endif
+#ifndef M_PI_X_2
+#define M_PI_X_2 (float)M_PI * 2.0f
+#endif
+//================Bounce=========================
+
+
+// Bounce Ease
+float UHorizonTweenFunctionLibrary::BounceTime(float time)
+<span style = "background-color:#fdd">{
+	if (time &lt; 1 / 2.75f)</span>
+	{
+<span style = "background-color:#fdd">		return 7.5625f * time * time;</span>
+	}
+<span style = "background-color:#fdd">	else if (time &lt; 2 / 2.75f)</span>
+	{
+<span style = "background-color:#fdd">		time -= 1.5f / 2.75f;
+		return 7.5625f * time * time + 0.75f;</span>
+	}
+<span style = "background-color:#fdd">	else if (time &lt; 2.5f / 2.75f)</span>
+	{
+<span style = "background-color:#fdd">		time -= 2.25f / 2.75f;
+		return 7.5625f * time * time + 0.9375f;</span>
+	}
+
+<span style = "background-color:#fdd">	time -= 2.625f / 2.75f;
+	return 7.5625f * time * time + 0.984375f;
+}</span>
+float UHorizonTweenFunctionLibrary::BounceEaseIn(float time)
+<span style = "background-color:#fdd">{
+	return 1 - BounceTime(1 - time);
+}</span>
+
+float UHorizonTweenFunctionLibrary::BounceEaseOut(float time)
+<span style = "background-color:#fdd">{
+	return BounceTime(time);</span>
+}
+
+float UHorizonTweenFunctionLibrary::BounceEaseInOut(float time)
+<span style = "background-color:#fdd">{</span>
+	float newT = 0;
+<span style = "background-color:#fdd">	if (time &lt; 0.5f)</span>
+	{
+		time = time * 2;
+<span style = "background-color:#fdd">		newT = (1 - BounceTime(1 - time)) * 0.5f;</span>
+	}
+	else
+	{
+<span style = "background-color:#fdd">		newT = BounceTime(time * 2 - 1) * 0.5f + 0.5f;</span>
+	}
+
+<span style = "background-color:#fdd">	return newT;
+}</span>
+
+
+
+//============Elastic=========================
+
+
+// Elastic Ease
+float UHorizonTweenFunctionLibrary::ElasticEaseIn(float time, float period)
+<span style = "background-color:#fdd">{
+	if (FMath::IsNearlyZero(period)) {
+		period = 0.01f;</span>
+	}
+
+	float newT = 0;
+<span style = "background-color:#fdd">	if (time == 0 || time == 1)</span>
+	{
+		newT = time;
+	}
+	else
+	{
+		float s = period / 4;
+<span style = "background-color:#fdd">		time = time - 1;
+		newT = -powf(2, 10 * time) * sinf((time - s) * M_PI_X_2 / period);</span>
+	}
+
+<span style = "background-color:#fdd">	return newT;
+}</span>
+float UHorizonTweenFunctionLibrary::ElasticEaseOut(float time, float period)
+<span style = "background-color:#fdd">{
+	if (FMath::IsNearlyZero(period)) {
+		period = 0.01f;</span>
+	}
+	float newT = 0;
+<span style = "background-color:#fdd">	if (time == 0 || time == 1)</span>
+	{
+		newT = time;
+	}
+	else
+	{
+<span style = "background-color:#fdd">		float s = period / 4;
+		newT = powf(2, -10 * time) * sinf((time - s) * M_PI_X_2 / period) + 1;</span>
+	}
+
+<span style = "background-color:#fdd">	return newT;
+}</span>
+float UHorizonTweenFunctionLibrary::ElasticEaseInOut(float time, float period)
+<span style = "background-color:#fdd">{
+	if (FMath::IsNearlyZero(period)) {
+		period = 0.01f;</span>
+	}
+
+	float newT = 0;
+<span style = "background-color:#fdd">	if (time == 0 || time == 1)</span>
+	{
+		newT = time;
+	}
+	else
+	{
+		time = time * 2;
+<span style = "background-color:#fdd">		if (!period)</span>
+		{
+<span style = "background-color:#fdd">			period = 0.3f * 1.5f;</span>
+		}
+
+		float s = period / 4;
+
+<span style = "background-color:#fdd">		time = time - 1;
+		if (time &lt; 0)</span>
+		{
+<span style = "background-color:#fdd">			newT = -0.5f * powf(2, 10 * time) * sinf((time - s) * M_PI_X_2 / period);
+		}</span>
+		else
+		{
+<span style = "background-color:#fdd">			newT = powf(2, -10 * time) * sinf((time - s) * M_PI_X_2 / period) * 0.5f + 1;</span>
+		}
+	}
+	return newT;
+<span style = "background-color:#fdd">}</span>
+
+
+//============Back Ease=========================
+
+float UHorizonTweenFunctionLibrary::BackEaseIn(float time)
+<span style = "background-color:#fdd">{</span>
+	float overshoot = 1.70158f;
+<span style = "background-color:#fdd">	return time * time * ((overshoot + 1) * time - overshoot);
+}</span>
+float UHorizonTweenFunctionLibrary::BackEaseOut(float time)
+<span style = "background-color:#fdd">{</span>
+	float overshoot = 1.70158f;
+
+<span style = "background-color:#fdd">	time = time - 1;
+	return time * time * ((overshoot + 1) * time + overshoot) + 1;
+}</span>
+float UHorizonTweenFunctionLibrary::BackEaseInOut(float time)
+<span style = "background-color:#fdd">{</span>
+	float overshoot = 1.70158f * 1.525f;
+
+	time = time * 2;
+<span style = "background-color:#fdd">	if (time &lt; 1)</span>
+	{
+<span style = "background-color:#fdd">		return (time * time * ((overshoot + 1) * time - overshoot)) / 2;</span>
+	}
+	else
+	{
+<span style = "background-color:#fdd">		time = time - 2;
+		return (time * time * ((overshoot + 1) * time + overshoot)) / 2 + 1;</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+//=====================Quad=====================================
+
+
+// Quad Ease
+float UHorizonTweenFunctionLibrary::QuadEaseIn(float time)
+<span style = "background-color:#fdd">{
+	return time * time;
+}</span>
+
+float UHorizonTweenFunctionLibrary::QuadEaseOut(float time)
+<span style = "background-color:#fdd">{
+	return -1 * time * (time - 2);
+}</span>
+
+float UHorizonTweenFunctionLibrary::QuadEaseInOut(float time)
+<span style = "background-color:#fdd">{</span>
+	time = time * 2;
+<span style = "background-color:#fdd">	if (time &lt; 1)
+		return 0.5f * time * time;</span>
+	--time;
+<span style = "background-color:#fdd">	return -0.5f * (time * (time - 2) - 1);
+}</span>
+
+
+//=================================
+
+
+// =============================Cubic Ease==========================
+float UHorizonTweenFunctionLibrary::CubicEaseIn(float time)
+<span style = "background-color:#fdd">{
+	return time * time * time;
+}</span>
+float UHorizonTweenFunctionLibrary::CubicEaseOut(float time)
+<span style = "background-color:#fdd">{
+	time -= 1;
+	return (time * time * time + 1);
+}</span>
+float UHorizonTweenFunctionLibrary::CubicEaseInOut(float time)
+<span style = "background-color:#fdd">{</span>
+	time = time * 2;
+<span style = "background-color:#fdd">	if (time &lt; 1)
+		return 0.5f * time * time * time;
+	time -= 2;
+	return 0.5f * (time * time * time + 2);
+}</span>
+
+
+//=================== Quart Ease==================================
+float UHorizonTweenFunctionLibrary::QuartEaseIn(float time)
+<span style = "background-color:#fdd">{
+	return time * time * time * time;
+}</span>
+
+float UHorizonTweenFunctionLibrary::QuartEaseOut(float time)
+<span style = "background-color:#fdd">{
+	time -= 1;
+	return -(time * time * time * time - 1);
+}</span>
+
+float UHorizonTweenFunctionLibrary::QuartEaseInOut(float time)
+<span style = "background-color:#fdd">{
+	time = time * 2;
+	if (time &lt; 1)
+		return 0.5f * time * time * time * time;
+	time -= 2;
+	return -0.5f * (time * time * time * time - 2);
+}</span>
+
+
+//======================== Quint Ease=============================
+float UHorizonTweenFunctionLibrary::QuintEaseIn(float time)
+<span style = "background-color:#fdd">{
+	return time * time * time * time * time;
+}</span>
+
+float UHorizonTweenFunctionLibrary::QuintEaseOut(float time)
+<span style = "background-color:#fdd">{
+	time -= 1;
+	return (time * time * time * time * time + 1);
+}</span>
+
+float UHorizonTweenFunctionLibrary::QuintEaseInOut(float time)
+<span style = "background-color:#fdd">{</span>
+	time = time * 2;
+<span style = "background-color:#fdd">	if (time &lt; 1)
+		return 0.5f * time * time * time * time * time;
+	time -= 2;
+	return 0.5f * (time * time * time * time * time + 2);
+}</span></pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

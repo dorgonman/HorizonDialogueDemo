@@ -1,0 +1,53 @@
+{
+    "contractId":  "kano-coverage-provider-startup-v2",
+    "requestedProvider":  "opencppcoverage",
+    "resolvedProvider":  "opencppcoverage",
+    "providerExecutable":  "C:\\Program Files\\OpenCppCoverage\\opencppcoverage.exe",
+    "providerFileVersion":  null,
+    "providerVersionUnavailableReason":  "file-version-empty",
+    "engineKind":  "installed",
+    "invocationKind":  "unknown",
+    "overallTimeoutSeconds":  3600,
+    "startupTimeoutSeconds":  null,
+    "startupBoundary":  "automationReady",
+    "timeoutScope":  null,
+    "status":  "completed",
+    "exitCode":  0,
+    "lastObservedPhase":  "reportCreated",
+    "totalSeconds":  29.408,
+    "observationErrorCount":  0,
+    "processTreeAfterReport":  null,
+    "processTreeAtTimeout":  null,
+    "uatLogPath":  "C:\\_agent\\jenkins_ws\\HorizonPlugin\\HorizonDialogueDemo\\Package\\Intermediate\\JenkinsReports\\cov\\s-9985ea4fc5b0456d\\uat-live\\Log.txt",
+    "observedEditorLogPath":  "E:\\EpicGames\\Installed\\UE_5.9\\HorizonDialogueDemo\\Intermediate\\BuildGauntletTemp\\HorizonDialogueDemoTest_Win64_Development_standalone-client0\\DeviceCache\\Win64\\LocalDevice0\\UserDir\\Saved\\Logs\\HorizonDialogueDemo_Client.log",
+    "milestones":  {
+                       "launch":  {
+                                      "timestampUtc":  "2026-12-12T05:29:44.666Z",
+                                      "elapsedSeconds":  0.005
+                                  },
+                       "editorProcessLaunched":  {
+                                                     "timestampUtc":  "2026-12-12T05:29:49.712Z",
+                                                     "elapsedSeconds":  5.044
+                                                 },
+                       "firstEditorLog":  {
+                                              "timestampUtc":  "2026-12-12T05:29:53.471Z",
+                                              "elapsedSeconds":  8.803
+                                          },
+                       "automationReady":  {
+                                               "timestampUtc":  "2026-12-12T05:29:59.443Z",
+                                               "elapsedSeconds":  14.775
+                                           },
+                       "automationStart":  {
+                                               "timestampUtc":  "2026-12-12T05:30:02.224Z",
+                                               "elapsedSeconds":  17.555
+                                           },
+                       "reportCreated":  {
+                                             "timestampUtc":  "2026-12-12T05:30:06.767Z",
+                                             "elapsedSeconds":  22.099
+                                         },
+                       "complete":  {
+                                        "timestampUtc":  "2026-12-12T05:30:14.077Z",
+                                        "elapsedSeconds":  29.408
+                                    }
+                   }
+}

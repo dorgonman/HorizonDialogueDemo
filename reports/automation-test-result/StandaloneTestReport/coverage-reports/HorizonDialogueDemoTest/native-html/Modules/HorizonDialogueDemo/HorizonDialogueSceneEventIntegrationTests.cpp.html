@@ -1,0 +1,631 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueSceneEventIntegrationTests.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+#if WITH_DEV_AUTOMATION_TESTS
+
+// HorizonDialogue
+#include "Test/HorizonDialogueSceneEventTestTypes.h"
+#include "Component/HorizonDialogueEngine.h"
+#include "Event/HorizonDialogueEvent.h"
+#include "Event/Scene/HorizonDialogueEventChangeScene.h"
+#include "Event/Scene/HorizonDialogueEventPopScene.h"
+#include "Event/Scene/HorizonDialogueEventPushScene.h"
+#include "HorizonDialogueDelegates.h"
+
+// HorizonFramework
+#include "Actor/HorizonSceneManager.h"
+#include "Event/HorizonChangeSceneEvent.h"
+#include "Event/HorizonPopSceneEvent.h"
+#include "Event/HorizonPushSceneEvent.h"
+#include "Event/HorizonSceneEvent.h"
+
+// Core
+#include "Misc/AutomationTest.h"
+#include "Misc/EngineVersionComparison.h"
+#include "Templates/UniquePtr.h"
+
+// Engine
+#include "Engine/World.h"
+#include "Tests/AutomationCommon.h"
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+#define HORIZON_DIALOGUE_SCENE_EVENT_TEST_FLAGS \
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter
+#else
+#define HORIZON_DIALOGUE_SCENE_EVENT_TEST_FLAGS \
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter
+#endif
+
+namespace HorizonDialogueSceneEventTest
+{
+	enum class EEventKind : uint8
+	{
+		Push,
+		Pop,
+		Change,
+	};
+
+	const EEventKind EventKinds[] =
+	{
+		EEventKind::Push,
+		EEventKind::Pop,
+		EEventKind::Change,
+	};
+
+	const TCHAR* GetEventKindName(EEventKind Kind)
+<span style = "background-color:#fdd">	{
+		switch (Kind)</span>
+		{
+		case EEventKind::Push:
+<span style = "background-color:#fdd">			return TEXT("Push");</span>
+		case EEventKind::Pop:
+<span style = "background-color:#fdd">			return TEXT("Pop");</span>
+		case EEventKind::Change:
+<span style = "background-color:#fdd">			return TEXT("Change");</span>
+		default:
+<span style = "background-color:#fdd">			return TEXT("Unknown");</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+
+	FString Label(EEventKind Kind, const TCHAR* Detail)
+<span style = "background-color:#fdd">	{
+		return FString::Printf(TEXT("%s: %s"), GetEventKindName(Kind), Detail);
+	}</span>
+
+	class FScopedTestWorld
+	{
+	public:
+		~FScopedTestWorld()
+		{
+			if (TestWorld)
+			{
+				TestWorld-&gt;DestroyTestWorld(false);
+				TestWorld.Reset();
+			}
+		}
+
+		bool Initialize(FAutomationTestBase&amp; Test)
+		{
+			TestWorld = MakeUnique&lt;FTestWorldWrapper&gt;();
+			if (!Test.TestTrue(
+				TEXT("Create transient Dialogue scene-event world"),
+				TestWorld-&gt;CreateTestWorld(EWorldType::Game)))
+			{
+				return false;
+			}
+
+			if (!Test.TestTrue(
+				TEXT("Begin play in transient Dialogue scene-event world"),
+				TestWorld-&gt;BeginPlayInTestWorld()))
+			{
+				return false;
+			}
+
+			return Test.TestNotNull(
+				TEXT("Transient Dialogue scene-event world is valid"), GetWorld());
+		}
+
+		UWorld* GetWorld() const
+		{
+			return TestWorld ? TestWorld-&gt;GetTestWorld() : nullptr;
+		}
+
+		AHorizonSceneManager* SpawnSceneManager() const
+		{
+			UWorld* World = GetWorld();
+			return World ? World-&gt;SpawnActor&lt;AHorizonSceneManager&gt;() : nullptr;
+		}
+
+	private:
+		TUniquePtr&lt;FTestWorldWrapper&gt; TestWorld;
+	};
+
+	class FScopedGlobalFinishedCounter
+	{
+	public:
+		explicit FScopedGlobalFinishedCounter(UHorizonDialogueEvent* InTarget)
+			: Target(InTarget)
+		{
+			Handle = FHorizonDialogueDelegates::OnDialogueEventFinished.AddLambda(
+				[this](UHorizonDialogueEvent* Event)
+				{
+					if (Event == Target)
+					{
+						++Count;
+					}
+				});
+		}
+
+		~FScopedGlobalFinishedCounter()
+		{
+			FHorizonDialogueDelegates::OnDialogueEventFinished.Remove(Handle);
+		}
+
+		int32 GetCount() const
+		{
+			return Count;
+		}
+
+	private:
+		UHorizonDialogueEvent* Target = nullptr;
+		FDelegateHandle Handle;
+		int32 Count = 0;
+	};
+
+	AHorizonDialogueSceneEventTestScene* PushTestScene(
+		FAutomationTestBase&amp; Test,
+		AHorizonSceneManager* SceneManager,
+		const TCHAR* Context)
+<span style = "background-color:#dfd">	{
+		if (!Test.TestNotNull(</span>
+			FString::Printf(TEXT("%s: scene manager is valid"), Context), SceneManager))
+		{
+			return nullptr;
+		}
+
+<span style = "background-color:#dfd">		UHorizonPushSceneEvent* PushEvent = SceneManager-&gt;PushSceneByClass(</span>
+			AHorizonDialogueSceneEventTestScene::StaticClass());
+<span style = "background-color:#dfd">		AHorizonDialogueSceneEventTestScene* Scene = PushEvent</span>
+			? Cast&lt;AHorizonDialogueSceneEventTestScene&gt;(PushEvent-&gt;GetTransInScene())
+			: nullptr;
+<span style = "background-color:#fdd">		Test.TestNotNull(FString::Printf(TEXT("%s: push event is created"), Context), PushEvent);</span>
+<span style = "background-color:#dfd">		Test.TestNotNull(FString::Printf(TEXT("%s: test scene is created"), Context), Scene);
+		if (!PushEvent || !Scene)</span>
+		{
+<span style = "background-color:#fdd">			return nullptr;</span>
+		}
+
+<span style = "background-color:#dfd">		SceneManager-&gt;Tick(0.0f);
+		SceneManager-&gt;Tick(0.0f);
+		Scene-&gt;Tick(0.0f);
+		Test.TestTrue(</span>
+			FString::Printf(TEXT("%s: push completes normally"), Context),
+			PushEvent-&gt;IsFinished() &amp;&amp; !PushEvent-&gt;WasCancelled());
+<span style = "background-color:#dfd">		SceneManager-&gt;Tick(0.0f);
+		Test.TestEqual(</span>
+			FString::Printf(TEXT("%s: terminal push drains"), Context),
+			SceneManager-&gt;GetSceneEventList().Num(), 0);
+<span style = "background-color:#dfd">		return Scene;
+	}</span>
+
+	UHorizonDialogueEvent* CreateDialogueEvent(
+		EEventKind Kind,
+		UHorizonDialogueEngine* DialogueEngine,
+		bool bHideCurrentScene = true)
+<span style = "background-color:#dfd">	{
+		if (!DialogueEngine)</span>
+		{
+			return nullptr;
+		}
+
+<span style = "background-color:#dfd">		switch (Kind)</span>
+		{
+		case EEventKind::Push:
+		{
+<span style = "background-color:#dfd">			FHorizonDialogueEventPushSceneParameters Parameters;
+			Parameters.SceneClass = AHorizonDialogueSceneEventTestScene::StaticClass();</span>
+			Parameters.bHideCurrentScene = bHideCurrentScene;
+<span style = "background-color:#dfd">			return DialogueEngine-&gt;CreateDialoguePushScene(Parameters, true);</span>
+		}
+		case EEventKind::Pop:
+		{
+<span style = "background-color:#dfd">			FHorizonDialogueEventPopSceneParameters Parameters;
+			return DialogueEngine-&gt;CreateDialoguePopScene(Parameters, true);</span>
+		}
+		case EEventKind::Change:
+		{
+<span style = "background-color:#dfd">			FHorizonDialogueEventChangeSceneParameters Parameters;
+			Parameters.SceneClass = AHorizonDialogueSceneEventTestScene::StaticClass();
+			Parameters.bClearSceneStack = false;
+			return DialogueEngine-&gt;CreateDialogueChangeScene(Parameters, true);</span>
+		}
+		default:
+			return nullptr;
+		}
+<span style = "background-color:#dfd">	}</span>
+
+	void BindStartCounter(EEventKind Kind, UHorizonDialogueEvent* Event, int32&amp; Counter)
+<span style = "background-color:#fdd">	{
+		switch (Kind)</span>
+		{
+		case EEventKind::Push:
+<span style = "background-color:#fdd">			CastChecked&lt;UHorizonDialogueEventPushScene&gt;(Event)-&gt;OnDialogueEventStartNative.AddLambda(</span>
+				[&amp;Counter](UHorizonDialogueEventPushScene*) { ++Counter; });
+			break;
+		case EEventKind::Pop:
+<span style = "background-color:#fdd">			CastChecked&lt;UHorizonDialogueEventPopScene&gt;(Event)-&gt;OnDialogueEventStartNative.AddLambda(</span>
+				[&amp;Counter](UHorizonDialogueEventPopScene*) { ++Counter; });
+			break;
+		case EEventKind::Change:
+<span style = "background-color:#fdd">			CastChecked&lt;UHorizonDialogueEventChangeScene&gt;(Event)-&gt;OnDialogueEventStartNative.AddLambda(</span>
+				[&amp;Counter](UHorizonDialogueEventChangeScene*) { ++Counter; });
+			break;
+		}
+<span style = "background-color:#fdd">	}</span>
+
+	void BindFinishedCounter(EEventKind Kind, UHorizonDialogueEvent* Event, int32&amp; Counter)
+<span style = "background-color:#fdd">	{
+		switch (Kind)</span>
+		{
+		case EEventKind::Push:
+<span style = "background-color:#fdd">			CastChecked&lt;UHorizonDialogueEventPushScene&gt;(Event)-&gt;OnDialogueEventFinishedNative.AddLambda(</span>
+				[&amp;Counter](UHorizonDialogueEventPushScene*) { ++Counter; });
+			break;
+		case EEventKind::Pop:
+<span style = "background-color:#fdd">			CastChecked&lt;UHorizonDialogueEventPopScene&gt;(Event)-&gt;OnDialogueEventFinishedNative.AddLambda(</span>
+				[&amp;Counter](UHorizonDialogueEventPopScene*) { ++Counter; });
+			break;
+		case EEventKind::Change:
+<span style = "background-color:#fdd">			CastChecked&lt;UHorizonDialogueEventChangeScene&gt;(Event)-&gt;OnDialogueEventFinishedNative.AddLambda(</span>
+				[&amp;Counter](UHorizonDialogueEventChangeScene*) { ++Counter; });
+			break;
+		}
+<span style = "background-color:#fdd">	}</span>
+
+	bool IsExpectedFrameworkEvent(EEventKind Kind, UHorizonSceneEvent* Event)
+<span style = "background-color:#fdd">	{
+		switch (Kind)</span>
+		{
+		case EEventKind::Push:
+<span style = "background-color:#fdd">			return Cast&lt;UHorizonPushSceneEvent&gt;(Event) != nullptr;</span>
+		case EEventKind::Pop:
+<span style = "background-color:#fdd">			return Cast&lt;UHorizonPopSceneEvent&gt;(Event) != nullptr;</span>
+		case EEventKind::Change:
+<span style = "background-color:#fdd">			return Cast&lt;UHorizonChangeSceneEvent&gt;(Event) != nullptr;</span>
+		default:
+<span style = "background-color:#fdd">			return false;</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+}
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueSceneEventBusyRetryTest,
+	"Plugin.UnitTests.HorizonDialogue.SceneEvents.BusyRetry",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_SCENE_EVENT_TEST_FLAGS)</span>
+
+bool FHorizonDialogueSceneEventBusyRetryTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+	using namespace HorizonDialogueSceneEventTest;
+
+<span style = "background-color:#dfd">	for (EEventKind Kind : EventKinds)</span>
+	{
+		FScopedTestWorld TestWorld;
+<span style = "background-color:#dfd">		if (!TestWorld.Initialize(*this))</span>
+		{
+<span style = "background-color:#fdd">			continue;</span>
+		}
+
+<span style = "background-color:#dfd">		AHorizonSceneManager* SceneManager = TestWorld.SpawnSceneManager();
+		AHorizonDialogueSceneEventTestScene* OwnerScene = PushTestScene(</span>
+			*this, SceneManager, GetEventKindName(Kind));
+<span style = "background-color:#dfd">		if (!SceneManager || !OwnerScene || !OwnerScene-&gt;DialogueEngineComponent)</span>
+		{
+			continue;
+		}
+
+<span style = "background-color:#dfd">		UHorizonPushSceneEvent* BusyEvent = SceneManager-&gt;PushSceneByClass(</span>
+			AHorizonDialogueSceneEventTestScene::StaticClass());
+<span style = "background-color:#dfd">		AHorizonSceneBase* BusyScene = BusyEvent ? BusyEvent-&gt;GetTransInScene() : nullptr;
+		TestNotNull(Label(Kind, TEXT("busy FIFO head is created")), BusyEvent);
+		TestNotNull(Label(Kind, TEXT("busy FIFO target is created")), BusyScene);
+		if (!BusyEvent || !BusyScene)</span>
+		{
+			continue;
+		}
+
+<span style = "background-color:#dfd">		UHorizonDialogueEvent* DialogueEvent = CreateDialogueEvent(</span>
+			Kind, OwnerScene-&gt;DialogueEngineComponent, false);
+<span style = "background-color:#dfd">		TestNotNull(Label(Kind, TEXT("Dialogue wrapper is created")), DialogueEvent);
+		if (!DialogueEvent)</span>
+		{
+			continue;
+		}
+
+<span style = "background-color:#dfd">		int32 StartCount = 0;
+		int32 FinishedCount = 0;
+		BindStartCounter(Kind, DialogueEvent, StartCount);
+		BindFinishedCounter(Kind, DialogueEvent, FinishedCount);</span>
+
+<span style = "background-color:#dfd">		DialogueEvent-&gt;Processing(0.0f);
+		TestFalse(Label(Kind, TEXT("busy wrapper remains unfinished")), DialogueEvent-&gt;IsFinished());
+		TestEqual(Label(Kind, TEXT("busy wrapper does not start")), StartCount, 0);
+		TestEqual(Label(Kind, TEXT("busy wrapper does not report success")), FinishedCount, 0);
+		TestEqual(Label(Kind, TEXT("busy FIFO head remains the sole Framework event")),</span>
+			SceneManager-&gt;GetSceneEventList().Num(), 1);
+
+<span style = "background-color:#dfd">		BusyScene-&gt;Destroy();
+		TestTrue(Label(Kind, TEXT("destroyed pending target cancels the busy head")),</span>
+			BusyEvent-&gt;WasCancelled());
+<span style = "background-color:#dfd">		SceneManager-&gt;Tick(0.0f);
+		TestEqual(Label(Kind, TEXT("cancelled busy head drains")),</span>
+			SceneManager-&gt;GetSceneEventList().Num(), 0);
+
+<span style = "background-color:#dfd">		DialogueEvent-&gt;Processing(0.0f);
+		TestFalse(Label(Kind, TEXT("retried wrapper waits on its Framework event")),</span>
+			DialogueEvent-&gt;IsFinished());
+<span style = "background-color:#dfd">		TestEqual(Label(Kind, TEXT("retried wrapper starts exactly once")), StartCount, 1);
+		TestEqual(Label(Kind, TEXT("retried wrapper has not reported completion")), FinishedCount, 0);
+		TestEqual(Label(Kind, TEXT("retried wrapper enqueues one Framework event")),</span>
+			SceneManager-&gt;GetSceneEventList().Num(), 1);
+<span style = "background-color:#dfd">		if (SceneManager-&gt;GetSceneEventList().Num() == 1)</span>
+		{
+<span style = "background-color:#dfd">			TestTrue(Label(Kind, TEXT("retried wrapper enqueues the expected event type")),</span>
+				IsExpectedFrameworkEvent(Kind, SceneManager-&gt;GetSceneEventList()[0]));
+		}
+	}
+
+<span style = "background-color:#dfd">	return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueSceneEventCancellationTest,
+	"Plugin.UnitTests.HorizonDialogue.SceneEvents.Cancellation",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_SCENE_EVENT_TEST_FLAGS)</span>
+
+bool FHorizonDialogueSceneEventCancellationTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+	using namespace HorizonDialogueSceneEventTest;
+
+<span style = "background-color:#dfd">	for (EEventKind Kind : EventKinds)</span>
+	{
+		FScopedTestWorld TestWorld;
+<span style = "background-color:#dfd">		if (!TestWorld.Initialize(*this))</span>
+		{
+<span style = "background-color:#fdd">			continue;</span>
+		}
+
+<span style = "background-color:#dfd">		AHorizonSceneManager* SceneManager = TestWorld.SpawnSceneManager();
+		AHorizonDialogueSceneEventTestScene* OwnerScene = PushTestScene(</span>
+			*this, SceneManager, GetEventKindName(Kind));
+		AHorizonDialogueSceneEventTestScene* PopTarget = nullptr;
+<span style = "background-color:#dfd">		if (Kind == EEventKind::Pop &amp;&amp; SceneManager &amp;&amp; OwnerScene)</span>
+		{
+<span style = "background-color:#dfd">			PopTarget = PushTestScene(*this, SceneManager, TEXT("Pop cancellation target"));</span>
+		}
+		if (!SceneManager || !OwnerScene || !OwnerScene-&gt;DialogueEngineComponent
+<span style = "background-color:#dfd">			|| (Kind == EEventKind::Pop &amp;&amp; !PopTarget))</span>
+		{
+<span style = "background-color:#fdd">			continue;</span>
+		}
+
+<span style = "background-color:#dfd">		UHorizonDialogueEvent* DialogueEvent = CreateDialogueEvent(</span>
+			Kind, OwnerScene-&gt;DialogueEngineComponent, true);
+<span style = "background-color:#dfd">		TestNotNull(Label(Kind, TEXT("Dialogue wrapper is created")), DialogueEvent);
+		if (!DialogueEvent)</span>
+		{
+<span style = "background-color:#fdd">			continue;</span>
+		}
+
+<span style = "background-color:#dfd">		int32 FinishedCount = 0;
+		BindFinishedCounter(Kind, DialogueEvent, FinishedCount);
+		FScopedGlobalFinishedCounter GlobalFinishedCounter(DialogueEvent);</span>
+
+<span style = "background-color:#dfd">		DialogueEvent-&gt;Processing(0.0f);
+		UHorizonSceneEvent* FrameworkEvent =</span>
+			SceneManager-&gt;GetSceneEventList().Num() == 1
+				? SceneManager-&gt;GetSceneEventList()[0]
+				: nullptr;
+<span style = "background-color:#dfd">		TestNotNull(Label(Kind, TEXT("Framework event is enqueued")), FrameworkEvent);
+		TestTrue(Label(Kind, TEXT("Framework event has the expected type")),</span>
+			IsExpectedFrameworkEvent(Kind, FrameworkEvent));
+<span style = "background-color:#dfd">		if (!FrameworkEvent)</span>
+		{
+			continue;
+		}
+
+<span style = "background-color:#dfd">		if (Kind == EEventKind::Push)</span>
+		{
+<span style = "background-color:#dfd">			TestTrue(Label(Kind, TEXT("start hides the current Dialogue scene")),</span>
+				OwnerScene-&gt;LastVisibility == ESlateVisibility::Hidden);
+<span style = "background-color:#dfd">			TestTrue(Label(Kind, TEXT("start binds the back-to-top callback")),</span>
+				OwnerScene-&gt;OnBackToTopNative.IsBoundToObject(DialogueEvent));
+		}
+
+<span style = "background-color:#dfd">		if (Kind == EEventKind::Pop)</span>
+		{
+<span style = "background-color:#dfd">			SceneManager-&gt;Tick(0.0f);
+			SceneManager-&gt;Tick(0.0f);
+			PopTarget-&gt;Destroy();
+		}</span>
+		else
+		{
+<span style = "background-color:#dfd">			AHorizonSceneBase* PendingTarget = FrameworkEvent-&gt;GetTransInScene();
+			TestNotNull(Label(Kind, TEXT("pending transition target is valid")), PendingTarget);
+			if (PendingTarget)</span>
+			{
+<span style = "background-color:#dfd">				PendingTarget-&gt;Destroy();</span>
+			}
+		}
+
+<span style = "background-color:#dfd">		TestTrue(Label(Kind, TEXT("Framework event records cancellation")),</span>
+			FrameworkEvent-&gt;WasCancelled());
+<span style = "background-color:#dfd">		DialogueEvent-&gt;Processing(0.0f);
+		TestTrue(Label(Kind, TEXT("cancelled wrapper reaches a terminal state")),</span>
+			DialogueEvent-&gt;IsFinished());
+<span style = "background-color:#dfd">		TestEqual(Label(Kind, TEXT("cancelled wrapper suppresses subclass success")),</span>
+			FinishedCount, 0);
+<span style = "background-color:#dfd">		TestEqual(Label(Kind, TEXT("cancelled wrapper suppresses global success")),</span>
+			GlobalFinishedCounter.GetCount(), 0);
+
+<span style = "background-color:#dfd">		DialogueEvent-&gt;Processing(0.0f);
+		TestEqual(Label(Kind, TEXT("terminal cancellation remains silent")), FinishedCount, 0);
+		TestEqual(Label(Kind, TEXT("terminal cancellation remains globally silent")),</span>
+			GlobalFinishedCounter.GetCount(), 0);
+
+<span style = "background-color:#dfd">		if (Kind == EEventKind::Push)</span>
+		{
+<span style = "background-color:#dfd">			TestTrue(Label(Kind, TEXT("cancellation restores current-scene visibility")),</span>
+				OwnerScene-&gt;LastVisibility == ESlateVisibility::Visible);
+<span style = "background-color:#dfd">			TestFalse(Label(Kind, TEXT("cancellation removes the back-to-top callback")),</span>
+				OwnerScene-&gt;OnBackToTopNative.IsBoundToObject(DialogueEvent));
+<span style = "background-color:#dfd">			TestTrue(Label(Kind, TEXT("cancellation restores Dialogue engine ticking")),</span>
+				OwnerScene-&gt;DialogueEngineComponent-&gt;IsComponentTickEnabled());
+<span style = "background-color:#dfd">		}
+		else if (Kind == EEventKind::Change)</span>
+		{
+<span style = "background-color:#dfd">			TestTrue(Label(Kind, TEXT("cancellation restores Dialogue engine ticking")),</span>
+				OwnerScene-&gt;DialogueEngineComponent-&gt;IsComponentTickEnabled());
+		}
+<span style = "background-color:#dfd">	}</span>
+
+<span style = "background-color:#dfd">	return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueSceneEventNormalCompletionTest,
+	"Plugin.UnitTests.HorizonDialogue.SceneEvents.NormalCompletion",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_SCENE_EVENT_TEST_FLAGS)</span>
+
+bool FHorizonDialogueSceneEventNormalCompletionTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+	using namespace HorizonDialogueSceneEventTest;
+
+<span style = "background-color:#dfd">	for (EEventKind Kind : EventKinds)</span>
+	{
+		FScopedTestWorld TestWorld;
+<span style = "background-color:#dfd">		if (!TestWorld.Initialize(*this))</span>
+		{
+<span style = "background-color:#fdd">			continue;</span>
+		}
+
+<span style = "background-color:#dfd">		AHorizonSceneManager* SceneManager = TestWorld.SpawnSceneManager();
+		AHorizonDialogueSceneEventTestScene* OwnerScene = PushTestScene(</span>
+			*this, SceneManager, GetEventKindName(Kind));
+		AHorizonDialogueSceneEventTestScene* OutgoingScene = nullptr;
+		if ((Kind == EEventKind::Pop || Kind == EEventKind::Change)
+<span style = "background-color:#dfd">			&amp;&amp; SceneManager &amp;&amp; OwnerScene)</span>
+		{
+<span style = "background-color:#dfd">			OutgoingScene = PushTestScene(*this, SceneManager, TEXT("normal outgoing scene"));</span>
+		}
+		if (!SceneManager || !OwnerScene || !OwnerScene-&gt;DialogueEngineComponent
+<span style = "background-color:#dfd">			|| ((Kind == EEventKind::Pop || Kind == EEventKind::Change) &amp;&amp; !OutgoingScene))</span>
+		{
+<span style = "background-color:#fdd">			continue;</span>
+		}
+
+<span style = "background-color:#dfd">		UHorizonDialogueEvent* DialogueEvent = CreateDialogueEvent(</span>
+			Kind, OwnerScene-&gt;DialogueEngineComponent, true);
+<span style = "background-color:#dfd">		TestNotNull(Label(Kind, TEXT("Dialogue wrapper is created")), DialogueEvent);
+		if (!DialogueEvent)</span>
+		{
+			continue;
+		}
+
+<span style = "background-color:#dfd">		int32 FinishedCount = 0;
+		BindFinishedCounter(Kind, DialogueEvent, FinishedCount);
+		FScopedGlobalFinishedCounter GlobalFinishedCounter(DialogueEvent);
+		DialogueEvent-&gt;Processing(0.0f);</span>
+
+<span style = "background-color:#dfd">		UHorizonSceneEvent* FrameworkEvent =</span>
+			SceneManager-&gt;GetSceneEventList().Num() == 1
+				? SceneManager-&gt;GetSceneEventList()[0]
+				: nullptr;
+<span style = "background-color:#dfd">		TestNotNull(Label(Kind, TEXT("Framework event is enqueued")), FrameworkEvent);
+		TestTrue(Label(Kind, TEXT("Framework event has the expected type")),</span>
+			IsExpectedFrameworkEvent(Kind, FrameworkEvent));
+<span style = "background-color:#dfd">		if (!FrameworkEvent)</span>
+		{
+<span style = "background-color:#fdd">			continue;</span>
+		}
+
+<span style = "background-color:#dfd">		if (Kind == EEventKind::Push)</span>
+		{
+<span style = "background-color:#dfd">			AHorizonDialogueSceneEventTestScene* IncomingScene =</span>
+				Cast&lt;AHorizonDialogueSceneEventTestScene&gt;(FrameworkEvent-&gt;GetTransInScene());
+<span style = "background-color:#dfd">			TestNotNull(Label(Kind, TEXT("incoming scene is valid")), IncomingScene);
+			if (!IncomingScene)</span>
+			{
+				continue;
+			}
+
+<span style = "background-color:#dfd">			SceneManager-&gt;Tick(0.0f);
+			SceneManager-&gt;Tick(0.0f);
+			IncomingScene-&gt;Tick(0.0f);
+			SceneManager-&gt;Tick(0.0f);
+			DialogueEvent-&gt;Processing(0.0f);
+			TestFalse(Label(Kind, TEXT("wrapper waits until its owner returns to top")),</span>
+				DialogueEvent-&gt;IsFinished());
+
+<span style = "background-color:#dfd">			UHorizonPopSceneEvent* ReturnEvent = SceneManager-&gt;PopScene();
+			SceneManager-&gt;Tick(0.0f);
+			SceneManager-&gt;Tick(0.0f);
+			IncomingScene-&gt;Tick(0.0f);
+			TestTrue(Label(Kind, TEXT("return pop completes normally")),</span>
+				ReturnEvent &amp;&amp; ReturnEvent-&gt;IsFinished() &amp;&amp; !ReturnEvent-&gt;WasCancelled());
+<span style = "background-color:#dfd">			SceneManager-&gt;Tick(0.0f);
+			TestTrue(Label(Kind, TEXT("owner is restored as top scene")),</span>
+				SceneManager-&gt;GetTopScene() == OwnerScene);
+<span style = "background-color:#dfd">		}
+		else if (Kind == EEventKind::Pop)</span>
+		{
+<span style = "background-color:#dfd">			SceneManager-&gt;Tick(0.0f);
+			SceneManager-&gt;Tick(0.0f);
+			OutgoingScene-&gt;Tick(0.0f);
+			SceneManager-&gt;Tick(0.0f);
+			TestTrue(Label(Kind, TEXT("owner is revealed after pop")),</span>
+				SceneManager-&gt;GetTopScene() == OwnerScene);
+<span style = "background-color:#dfd">		}</span>
+		else
+		{
+<span style = "background-color:#dfd">			AHorizonDialogueSceneEventTestScene* IncomingScene =</span>
+				Cast&lt;AHorizonDialogueSceneEventTestScene&gt;(FrameworkEvent-&gt;GetTransInScene());
+<span style = "background-color:#dfd">			TestNotNull(Label(Kind, TEXT("incoming scene is valid")), IncomingScene);
+			if (!IncomingScene)</span>
+			{
+				continue;
+			}
+
+<span style = "background-color:#dfd">			SceneManager-&gt;Tick(0.0f);
+			SceneManager-&gt;Tick(0.0f);
+			OutgoingScene-&gt;Tick(0.0f);
+			SceneManager-&gt;Tick(0.0f);
+			IncomingScene-&gt;Tick(0.0f);
+			SceneManager-&gt;Tick(0.0f);
+			TestTrue(Label(Kind, TEXT("change commits its incoming scene")),</span>
+				SceneManager-&gt;GetTopScene() == IncomingScene);
+		}
+
+<span style = "background-color:#dfd">		TestTrue(Label(Kind, TEXT("Framework event completes normally")),</span>
+			FrameworkEvent-&gt;IsFinished() &amp;&amp; !FrameworkEvent-&gt;WasCancelled());
+<span style = "background-color:#dfd">		DialogueEvent-&gt;Processing(0.0f);
+		TestTrue(Label(Kind, TEXT("wrapper reaches normal completion")),</span>
+			DialogueEvent-&gt;IsFinished());
+<span style = "background-color:#dfd">		TestEqual(Label(Kind, TEXT("subclass completion broadcasts exactly once")),</span>
+			FinishedCount, 1);
+<span style = "background-color:#dfd">		TestEqual(Label(Kind, TEXT("global completion broadcasts exactly once")),</span>
+			GlobalFinishedCounter.GetCount(), 1);
+
+<span style = "background-color:#dfd">		DialogueEvent-&gt;Processing(0.0f);
+		TestEqual(Label(Kind, TEXT("terminal processing does not rebroadcast subclass completion")),</span>
+			FinishedCount, 1);
+<span style = "background-color:#dfd">		TestEqual(Label(Kind, TEXT("terminal processing does not rebroadcast global completion")),</span>
+			GlobalFinishedCounter.GetCount(), 1);
+<span style = "background-color:#dfd">	}</span>
+
+<span style = "background-color:#dfd">	return !HasAnyErrors();
+}</span>
+
+#endif // WITH_DEV_AUTOMATION_TESTS</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

@@ -1,0 +1,798 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueCoreCoverageTests.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "HorizonDialoguePrivate.h"
+
+#include "Test/HorizonDialogueGameInstanceTestTypes.h"
+
+// Core
+#include "Misc/AutomationTest.h"
+#include "Misc/EngineVersionComparison.h"
+
+// Engine
+#include "Blueprint/WidgetTree.h"
+#include "Components/Button.h"
+#include "Components/CanvasPanel.h"
+#include "Components/ChildActorComponent.h"
+#include "Components/Image.h"
+#include "Components/SceneComponent.h"
+#include "Components/TextBlock.h"
+#include "Engine/World.h"
+#include "GameFramework/Actor.h"
+#include "Kismet/GameplayStatics.h"
+#include "UObject/StructOnScope.h"
+#include "UObject/UnrealType.h"
+
+// HorizonDialogue
+#include "Actor/Scene/HorizonDialogueScene.h"
+#include "Component/HorizonDialogueEngine.h"
+#include "Event/Action/HorizonDialogueEventWaitDuration.h"
+#include "Event/Actor/HorizonDialogueEventDisplaySkeletalMeshActor.h"
+#include "Event/HorizonDialogueEvent.h"
+#include "Event/Sound/HorizonDialogueEventSound.h"
+#include "HorizonDialogueActionLibrary.h"
+#include "HorizonDialogueEngineProxy.h"
+#include "HorizonDialogueFunctionLibrary.h"
+#include "HorizonDialogueSystem.h"
+#include "Param/Widget/HorizonDialogueEventImageParam.h"
+#include "Settings/HorizonDialogueRuntimeSettings.h"
+
+// HorizonTween
+#include "Actor/HorizonTweenSystem.h"
+#include "Event/HorizonTweenActorEvent.h"
+#include "Event/HorizonTweenBaseTypeEvent.h"
+#include "Event/HorizonTweenSceneComponentEvent.h"
+#include "Event/HorizonTweenWidgetEvent.h"
+
+// HorizonUI
+#include "Widget/Blueprint/HorizonUserWidget.h"
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+#define HORIZON_DIALOGUE_CORE_TEST_FLAGS \
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter
+#else
+#define HORIZON_DIALOGUE_CORE_TEST_FLAGS \
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter
+#endif
+
+namespace
+{
+	AHorizonDialogueScene* SpawnCoreTestDialogueScene(UWorld* World, bool bEnableTweenSystem)
+	{
+		if (!World)
+		{
+			return nullptr;
+		}
+
+		AHorizonDialogueScene* Scene = World-&gt;SpawnActorDeferred&lt;AHorizonDialogueScene&gt;(
+			AHorizonDialogueScene::StaticClass(), FTransform::Identity);
+		if (!Scene)
+		{
+			return nullptr;
+		}
+
+		if (!bEnableTweenSystem)
+		{
+			Scene-&gt;TweenSystemClass = nullptr;
+		}
+		Scene-&gt;FinishSpawning(FTransform::Identity);
+
+		if (bEnableTweenSystem &amp;&amp; !Scene-&gt;GetTweenSystem() &amp;&amp; Scene-&gt;TweenSystemActor)
+		{
+			Scene-&gt;TweenSystemActor-&gt;SetChildActorClass(AHorizonTweenSystem::StaticClass());
+		}
+
+		return Scene;
+	}
+
+	class FScopedHorizonDialogueRuntimeModeSettings
+	{
+	public:
+		explicit FScopedHorizonDialogueRuntimeModeSettings(UWorld* InWorld)
+			: World(InWorld)
+			, Settings(GetMutableDefault&lt;UHorizonDialogueRuntimeSettings&gt;())
+		{
+			if (Settings)
+			{
+				OriginalSkipDilation = Settings-&gt;GlobalTimeDilationForSkipEvent;
+				OriginalNormalDilation = Settings-&gt;GlobalTimeDilation;
+				bOriginalStopOnSceneRemoved =
+					Settings-&gt;bStopAutoOrSkipEventOnDialogueSceneRemoved;
+			}
+			if (World)
+			{
+				OriginalWorldDilation = UGameplayStatics::GetGlobalTimeDilation(World);
+			}
+		}
+
+		~FScopedHorizonDialogueRuntimeModeSettings()
+		{
+			if (Settings)
+			{
+				Settings-&gt;GlobalTimeDilationForSkipEvent = OriginalSkipDilation;
+				Settings-&gt;GlobalTimeDilation = OriginalNormalDilation;
+				Settings-&gt;bStopAutoOrSkipEventOnDialogueSceneRemoved =
+					bOriginalStopOnSceneRemoved;
+			}
+			if (World)
+			{
+				UGameplayStatics::SetGlobalTimeDilation(World, OriginalWorldDilation);
+			}
+		}
+
+		UHorizonDialogueRuntimeSettings* GetSettings() const
+		{
+			return Settings;
+		}
+
+	private:
+		UWorld* World = nullptr;
+		UHorizonDialogueRuntimeSettings* Settings = nullptr;
+		float OriginalSkipDilation = 1.0f;
+		float OriginalNormalDilation = 1.0f;
+		float OriginalWorldDilation = 1.0f;
+		bool bOriginalStopOnSceneRemoved = true;
+	};
+
+	FHorizonTweenEventParameters MakeCoreTweenParam(FName EventName)
+	{
+		FHorizonTweenEventParameters Param;
+		Param.TweenEventName = EventName;
+		Param.Duration = 0.5f;
+		Param.NumOfLoop = 1;
+		return Param;
+	}
+
+	template &lt;typename TResult, typename TParamImpl&gt;
+	TResult* InvokeReflectedActionAdapter(
+		FName FunctionName,
+		AHorizonDialogueScene* Scene,
+		UHorizonDialogueEvent* DialogueEvent,
+		UObject* Target,
+		const FHorizonTweenEventParameters&amp; Param,
+		const TParamImpl&amp; ParamImpl)
+<span style = "background-color:#dfd">	{
+		UFunction* Function =</span>
+			UHorizonDialogueActionLibrary::StaticClass()-&gt;FindFunctionByName(FunctionName);
+<span style = "background-color:#dfd">		if (!Function)</span>
+		{
+			return nullptr;
+		}
+
+<span style = "background-color:#dfd">		FStructOnScope Parameters(Function);
+		uint8* ParameterMemory = Parameters.GetStructMemory();</span>
+		auto SetObjectParameter = [Function, ParameterMemory](FName ParameterName, UObject* Value)
+		{
+			FObjectPropertyBase* Property =
+				FindFProperty&lt;FObjectPropertyBase&gt;(Function, ParameterName);
+			if (!Property)
+			{
+				return false;
+			}
+			Property-&gt;SetObjectPropertyValue_InContainer(ParameterMemory, Value);
+			return true;
+		};
+		auto SetStructParameter = [Function, ParameterMemory](
+			FName ParameterName,
+			const void* Value,
+			const UScriptStruct* ExpectedStruct)
+<span style = "background-color:#dfd">		{
+			FStructProperty* Property = FindFProperty&lt;FStructProperty&gt;(Function, ParameterName);
+			if (!Property || Property-&gt;Struct != ExpectedStruct)</span>
+			{
+<span style = "background-color:#fdd">				return false;</span>
+			}
+<span style = "background-color:#dfd">			Property-&gt;Struct-&gt;CopyScriptStruct(</span>
+				Property-&gt;ContainerPtrToValuePtr&lt;void&gt;(ParameterMemory), Value);
+<span style = "background-color:#dfd">			return true;
+		};</span>
+
+		if (!SetObjectParameter(TEXT("DialogueScene"), Scene) ||
+			!SetObjectParameter(TEXT("DialogueEvent"), DialogueEvent) ||
+			!SetObjectParameter(TEXT("InTarget"), Target) ||
+			!SetStructParameter(
+<span style = "background-color:#dfd">				TEXT("Param"), &amp;Param, FHorizonTweenEventParameters::StaticStruct()) ||</span>
+			!SetStructParameter(TEXT("ParamImpl"), &amp;ParamImpl, TParamImpl::StaticStruct()))
+		{
+			return nullptr;
+		}
+
+<span style = "background-color:#dfd">		UHorizonDialogueActionLibrary::StaticClass()-&gt;GetDefaultObject()-&gt;ProcessEvent(</span>
+			Function, ParameterMemory);
+<span style = "background-color:#dfd">		FObjectPropertyBase* ReturnProperty =</span>
+			FindFProperty&lt;FObjectPropertyBase&gt;(Function, TEXT("ReturnValue"));
+<span style = "background-color:#dfd">		return ReturnProperty</span>
+			? Cast&lt;TResult&gt;(ReturnProperty-&gt;GetObjectPropertyValue_InContainer(ParameterMemory))
+			: nullptr;
+<span style = "background-color:#dfd">	}</span>
+}
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueCoreEventBaseTest,
+	"Plugin.UnitTests.HorizonDialogue.Core.EventBase.TagsAndExternalActions",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_CORE_TEST_FLAGS)</span>
+
+bool FHorizonDialogueCoreEventBaseTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#dfd">{
+	UHorizonDialogueEvent* DialogueEvent = NewObject&lt;UHorizonDialogueEvent&gt;(</span>
+		GetTransientPackage(), NAME_None, RF_Transient);
+<span style = "background-color:#dfd">	if (!DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("Failed to create the transient Dialogue event."));
+		return false;</span>
+	}
+
+<span style = "background-color:#dfd">	DialogueEvent-&gt;Init(nullptr);
+	TestFalse(TEXT("A newly initialized event is not finished."), DialogueEvent-&gt;IsFinished());
+	TestTrue(TEXT("An event without actions is action-finished."), DialogueEvent-&gt;IsActionFinished());
+	TestFalse(TEXT("An event without actions does not repeat forever."),</span>
+		DialogueEvent-&gt;IsActionRepeatForever());
+<span style = "background-color:#dfd">	TestFalse(TEXT("NAME_None is never reported as a tag."), DialogueEvent-&gt;HasTag(NAME_None));</span>
+
+<span style = "background-color:#dfd">	const FName TestTag(TEXT("CoreCoverage"));
+	DialogueEvent-&gt;AddTagUnique(TestTag);
+	DialogueEvent-&gt;AddTagUnique(TestTag);
+	TestEqual(TEXT("AddTagUnique stores one copy."), DialogueEvent-&gt;GetTags().Num(), 1);
+	DialogueEvent-&gt;AddTag(TestTag);
+	TestEqual(TEXT("AddTag permits an explicit duplicate."), DialogueEvent-&gt;GetTags().Num(), 2);
+	TestTrue(TEXT("HasTag finds a stored non-empty tag."), DialogueEvent-&gt;HasTag(TestTag));</span>
+
+<span style = "background-color:#dfd">	DialogueEvent-&gt;IsActionFinishedDelegateNative.BindLambda([](bool&amp; bFinished)</span>
+	{
+		bFinished = false;
+	});
+<span style = "background-color:#dfd">	TestFalse(TEXT("The native external action delegate can hold the event open."),</span>
+		DialogueEvent-&gt;IsActionFinished());
+<span style = "background-color:#dfd">	DialogueEvent-&gt;IsActionFinishedDelegateNative.BindLambda([](bool&amp; bFinished)</span>
+	{
+		bFinished = true;
+	});
+<span style = "background-color:#dfd">	TestTrue(TEXT("The native external action delegate can release the event."),</span>
+		DialogueEvent-&gt;IsActionFinished());
+
+<span style = "background-color:#dfd">	int32 PendingFinishedCount = 0;
+	bool bObservedHideDialogueObject = true;
+	DialogueEvent-&gt;OnWaitPendingActionFinishedNative.AddLambda(</span>
+		[&amp;PendingFinishedCount, &amp;bObservedHideDialogueObject](
+			const FHorizonDialogueEventWaitPendingActionParameters&amp; Param)
+		{
+			++PendingFinishedCount;
+			bObservedHideDialogueObject = Param.bHideDialogueObject;
+		});
+<span style = "background-color:#dfd">	FHorizonDialogueEventWaitPendingActionParameters WaitParam;</span>
+	WaitParam.bHideDialogueObject = false;
+<span style = "background-color:#dfd">	DialogueEvent-&gt;OnPendingActionEventFinished(WaitParam);
+	TestEqual(TEXT("Pending-action completion is broadcast exactly once."),</span>
+		PendingFinishedCount, 1);
+<span style = "background-color:#dfd">	TestFalse(TEXT("Pending-action completion forwards the exact parameter."),</span>
+		bObservedHideDialogueObject);
+<span style = "background-color:#dfd">	DialogueEvent-&gt;OnWaitPendingActionFinishedNative.Clear();
+	DialogueEvent-&gt;IsActionFinishedDelegateNative.Unbind();</span>
+
+<span style = "background-color:#dfd">	TestNull(TEXT("An event without an engine has no engine."),</span>
+		DialogueEvent-&gt;GetDialogueEngine());
+<span style = "background-color:#dfd">	TestNull(TEXT("An event without an engine has no Dialogue scene."),</span>
+		DialogueEvent-&gt;GetDialogueScene());
+<span style = "background-color:#dfd">	TestNull(TEXT("An event without a scene has no Tween system."),</span>
+		DialogueEvent-&gt;GetTweenSystem());
+<span style = "background-color:#dfd">	TestNull(TEXT("An event without a scene has no root user widget."),</span>
+		DialogueEvent-&gt;GetUserWidgetObject());
+<span style = "background-color:#dfd">	DialogueEvent-&gt;AddTweenEvent(nullptr);
+	DialogueEvent-&gt;ClearAction();</span>
+
+<span style = "background-color:#dfd">	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueCoreFunctionLibraryTest,
+	"Plugin.UnitTests.HorizonDialogue.Core.FunctionLibrary.RuntimeModesAndWidgetParameters",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_CORE_TEST_FLAGS)</span>
+
+bool FHorizonDialogueCoreFunctionLibraryTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#dfd">{
+	FScopedHorizonDialogueGameInstance ScopedGameInstance(false);
+	UWorld* World = ScopedGameInstance.GetWorld();
+	if (!World)</span>
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("Failed to initialize the transient Dialogue world."));</span>
+		return false;
+	}
+
+<span style = "background-color:#dfd">	FScopedHorizonDialogueRuntimeModeSettings ScopedSettings(World);</span>
+	UHorizonDialogueRuntimeSettings* RuntimeSettings = ScopedSettings.GetSettings();
+<span style = "background-color:#dfd">	UHorizonDialogueSystem* DialogueSystem =</span>
+		UHorizonDialogueFunctionLibrary::GetDialogueSystem(World);
+<span style = "background-color:#dfd">	if (!RuntimeSettings || !DialogueSystem)</span>
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("Failed to resolve Dialogue runtime settings or subsystem."));</span>
+		return false;
+	}
+
+<span style = "background-color:#dfd">	RuntimeSettings-&gt;GlobalTimeDilationForSkipEvent = 2.5f;
+	RuntimeSettings-&gt;GlobalTimeDilation = 0.75f;
+	UHorizonDialogueFunctionLibrary::StartSkipEvent(World);
+	TestTrue(TEXT("StartSkipEvent enables skip mode."),</span>
+		UHorizonDialogueFunctionLibrary::IsSkipEvent(World));
+<span style = "background-color:#dfd">	TestFalse(TEXT("StartSkipEvent disables auto mode."),</span>
+		UHorizonDialogueFunctionLibrary::IsAutoEvent(World));
+<span style = "background-color:#dfd">	TestEqual(TEXT("Skip mode applies the configured time dilation."),</span>
+		UGameplayStatics::GetGlobalTimeDilation(World), 2.5f);
+
+<span style = "background-color:#dfd">	UHorizonDialogueFunctionLibrary::StartAutoEvent(World);
+	TestTrue(TEXT("StartAutoEvent enables auto mode."),</span>
+		UHorizonDialogueFunctionLibrary::IsAutoEvent(World));
+<span style = "background-color:#dfd">	TestFalse(TEXT("StartAutoEvent disables skip mode."),</span>
+		UHorizonDialogueFunctionLibrary::IsSkipEvent(World));
+<span style = "background-color:#dfd">	TestEqual(TEXT("Auto mode applies the configured normal time dilation."),</span>
+		UGameplayStatics::GetGlobalTimeDilation(World), 0.75f);
+
+<span style = "background-color:#dfd">	UHorizonDialogueFunctionLibrary::StopAutoOrSkipEvent(World);
+	TestFalse(TEXT("StopAutoOrSkipEvent disables auto mode."),</span>
+		UHorizonDialogueFunctionLibrary::IsAutoEvent(World));
+<span style = "background-color:#dfd">	TestFalse(TEXT("StopAutoOrSkipEvent disables skip mode."),</span>
+		UHorizonDialogueFunctionLibrary::IsSkipEvent(World));
+<span style = "background-color:#dfd">	TestFalse(TEXT("A null context never reports auto mode."),</span>
+		UHorizonDialogueFunctionLibrary::IsAutoEvent(nullptr));
+<span style = "background-color:#dfd">	TestFalse(TEXT("A null context never reports skip mode."),</span>
+		UHorizonDialogueFunctionLibrary::IsSkipEvent(nullptr));
+<span style = "background-color:#dfd">	TestNull(TEXT("A null context has no Dialogue subsystem."),</span>
+		UHorizonDialogueFunctionLibrary::GetDialogueSystem(nullptr));
+
+<span style = "background-color:#dfd">	RuntimeSettings-&gt;bStopAutoOrSkipEventOnDialogueSceneRemoved = false;
+	TestFalse(TEXT("The scene-removal policy mirrors runtime settings."),</span>
+		UHorizonDialogueFunctionLibrary::ShouldStopAutoOrSkipEventOnDialogueSceneRemoved(World));
+	RuntimeSettings-&gt;bStopAutoOrSkipEventOnDialogueSceneRemoved = true;
+<span style = "background-color:#dfd">	TestTrue(TEXT("The scene-removal policy observes runtime setting changes."),</span>
+		UHorizonDialogueFunctionLibrary::ShouldStopAutoOrSkipEventOnDialogueSceneRemoved(World));
+
+<span style = "background-color:#dfd">	UHorizonUserWidget* UserWidget = NewObject&lt;UHorizonUserWidget&gt;(</span>
+		World, NAME_None, RF_Transient);
+<span style = "background-color:#dfd">	if (!UserWidget)</span>
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("Failed to create the transient user widget."));
+		return false;</span>
+	}
+<span style = "background-color:#dfd">	UserWidget-&gt;WidgetTree = NewObject&lt;UWidgetTree&gt;(</span>
+		UserWidget, TEXT("CoreCoverageWidgetTree"), RF_Transient);
+<span style = "background-color:#dfd">	if (!UserWidget-&gt;WidgetTree)</span>
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("Failed to create the transient widget tree."));
+		return false;</span>
+	}
+
+<span style = "background-color:#dfd">	UCanvasPanel* RootPanel = UserWidget-&gt;WidgetTree-&gt;ConstructWidget&lt;UCanvasPanel&gt;(</span>
+		UCanvasPanel::StaticClass(), TEXT("RootPanel"));
+<span style = "background-color:#dfd">	UTextBlock* TextBlock = UserWidget-&gt;WidgetTree-&gt;ConstructWidget&lt;UTextBlock&gt;(</span>
+		UTextBlock::StaticClass(), TEXT("Text"));
+<span style = "background-color:#dfd">	UCanvasPanel* NestedPanel = UserWidget-&gt;WidgetTree-&gt;ConstructWidget&lt;UCanvasPanel&gt;(</span>
+		UCanvasPanel::StaticClass(), TEXT("NestedPanel"));
+<span style = "background-color:#dfd">	UTextBlock* NestedTextBlock = UserWidget-&gt;WidgetTree-&gt;ConstructWidget&lt;UTextBlock&gt;(</span>
+		UTextBlock::StaticClass(), TEXT("NestedText"));
+<span style = "background-color:#dfd">	UImage* Image = UserWidget-&gt;WidgetTree-&gt;ConstructWidget&lt;UImage&gt;(</span>
+		UImage::StaticClass(), TEXT("Image"));
+<span style = "background-color:#dfd">	UButton* Button = UserWidget-&gt;WidgetTree-&gt;ConstructWidget&lt;UButton&gt;(</span>
+		UButton::StaticClass(), TEXT("Button"));
+<span style = "background-color:#dfd">	if (!RootPanel || !TextBlock || !NestedPanel || !NestedTextBlock || !Image || !Button)</span>
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("Failed to construct stock UMG widgets."));
+		return false;</span>
+	}
+<span style = "background-color:#dfd">	UserWidget-&gt;WidgetTree-&gt;RootWidget = RootPanel;
+	RootPanel-&gt;AddChild(TextBlock);
+	RootPanel-&gt;AddChild(NestedPanel);
+	NestedPanel-&gt;AddChild(NestedTextBlock);
+	RootPanel-&gt;AddChild(Image);
+	RootPanel-&gt;AddChild(Button);</span>
+
+<span style = "background-color:#dfd">	UHorizonDialogueFunctionLibrary::SetWidgetVisibilityRecursively(</span>
+		RootPanel, ESlateVisibility::Hidden);
+<span style = "background-color:#dfd">	TestEqual(TEXT("Recursive visibility updates the root."),</span>
+		RootPanel-&gt;GetVisibility(), ESlateVisibility::Hidden);
+<span style = "background-color:#dfd">	TestEqual(TEXT("Recursive visibility updates text children."),</span>
+		TextBlock-&gt;GetVisibility(), ESlateVisibility::Hidden);
+<span style = "background-color:#dfd">	TestEqual(TEXT("Recursive visibility updates nested panels."),</span>
+		NestedPanel-&gt;GetVisibility(), ESlateVisibility::Hidden);
+<span style = "background-color:#dfd">	TestEqual(TEXT("Recursive visibility updates grandchildren."),</span>
+		NestedTextBlock-&gt;GetVisibility(), ESlateVisibility::Hidden);
+<span style = "background-color:#dfd">	TestEqual(TEXT("Recursive visibility updates image children."),</span>
+		Image-&gt;GetVisibility(), ESlateVisibility::Hidden);
+<span style = "background-color:#dfd">	TestEqual(TEXT("Recursive visibility updates button children."),</span>
+		Button-&gt;GetVisibility(), ESlateVisibility::Hidden);
+
+<span style = "background-color:#dfd">	FHorizonDialogueEventTextBlockParameters TextParam;
+	TextParam.MsgText = FText::FromString(TEXT("Coverage text"));
+	TextParam.bColorAndOpacity = true;</span>
+	const FLinearColor TextColor(0.1f, 0.2f, 0.3f, 0.4f);
+<span style = "background-color:#dfd">	TextParam.ColorAndOpacity = TextColor;
+	TextParam.bRenderTransform = true;
+	TextParam.RenderTransform.Translation = FVector2D(11.0f, 13.0f);
+	TextParam.RenderTransform.Scale = FVector2D(1.25f, 0.75f);
+	TextParam.RenderTransform.Shear = FVector2D(2.0f, 3.0f);
+	TextParam.RenderTransform.Angle = 17.0f;
+	TextParam.bRenderTransformPivot = true;
+	TextParam.RenderTransformPivot = FVector2D(0.25f, 0.75f);
+	UHorizonDialogueFunctionLibrary::SetTextBlock(TextBlock, TextParam);
+	TestEqual(TEXT("SetTextBlock copies text."), TextBlock-&gt;GetText().ToString(),</span>
+		FString(TEXT("Coverage text")));
+<span style = "background-color:#dfd">	TestTrue(TEXT("SetTextBlock copies color and opacity."),</span>
+		TextBlock-&gt;GetColorAndOpacity().GetSpecifiedColor().Equals(TextColor));
+<span style = "background-color:#dfd">	TestEqual(TEXT("SetTextBlock copies render translation."),</span>
+		TextBlock-&gt;GetRenderTransform().Translation, TextParam.RenderTransform.Translation);
+<span style = "background-color:#dfd">	TestEqual(TEXT("SetTextBlock copies render pivot."),</span>
+		TextBlock-&gt;GetRenderTransformPivot(), TextParam.RenderTransformPivot);
+
+<span style = "background-color:#dfd">	FHorizonDialogueEventImageParameters ImageParam;</span>
+	ImageParam.bColorAndOpacity = true;
+	const FLinearColor ImageColor(0.4f, 0.3f, 0.2f, 0.1f);
+<span style = "background-color:#dfd">	ImageParam.ColorAndOpacity = ImageColor;
+	UHorizonDialogueFunctionLibrary::SetImage(Image, ImageParam);
+	TestTrue(TEXT("SetImage copies color and opacity."),</span>
+		Image-&gt;GetColorAndOpacity().Equals(ImageColor));
+
+<span style = "background-color:#dfd">	FHorizonDialogueEventButtonParameters ButtonParam;
+	ButtonParam.bColorAndOpacity = true;
+	ButtonParam.ColorAndOpacity = FLinearColor(0.2f, 0.4f, 0.6f, 0.8f);
+	ButtonParam.bBackgroundColor = true;
+	ButtonParam.BackgroundColor = FLinearColor(0.8f, 0.6f, 0.4f, 0.2f);</span>
+	const FLinearColor ExpectedButtonColor = ButtonParam.ColorAndOpacity;
+	const FLinearColor ExpectedButtonBackgroundColor = ButtonParam.BackgroundColor;
+<span style = "background-color:#dfd">	UHorizonDialogueFunctionLibrary::SetButton(Button, ButtonParam);
+	TestTrue(TEXT("SetButton copies content color."),</span>
+		Button-&gt;GetColorAndOpacity().Equals(ExpectedButtonColor));
+<span style = "background-color:#dfd">	TestTrue(TEXT("SetButton copies background color."),</span>
+		Button-&gt;GetBackgroundColor().Equals(ExpectedButtonBackgroundColor));
+
+	UHorizonDialogueFunctionLibrary::SetWidget(nullptr, TextParam);
+	UHorizonDialogueFunctionLibrary::SetTextBlock(nullptr, TextParam);
+	UHorizonDialogueFunctionLibrary::SetImage(nullptr, ImageParam);
+	UHorizonDialogueFunctionLibrary::SetButton(nullptr, ButtonParam);
+
+<span style = "background-color:#dfd">	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueCoreEngineProxyTest,
+	"Plugin.UnitTests.HorizonDialogue.Core.EngineProxy.FactoryParameterForwarding",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_CORE_TEST_FLAGS)</span>
+
+bool FHorizonDialogueCoreEngineProxyTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#dfd">{
+	FScopedHorizonDialogueGameInstance ScopedGameInstance(false);
+	UWorld* World = ScopedGameInstance.GetWorld();
+	AHorizonDialogueScene* Scene = SpawnCoreTestDialogueScene(World, false);
+	if (!World || !Scene || !Scene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("Failed to create the transient Dialogue scene and engine."));</span>
+		return false;
+	}
+
+<span style = "background-color:#dfd">	FHorizonDialogueEventWaitDurationParameters WaitParam;
+	WaitParam.Duration = 0.25f;
+	UHorizonDialogueEventWaitDuration* WaitEvent =</span>
+		UHorizonDialogueEngineProxy::CreateDialogueWaitDuration(Scene, WaitParam);
+<span style = "background-color:#dfd">	TestNotNull(TEXT("WaitDuration proxy creates an event."), WaitEvent);</span>
+	if (WaitEvent)
+	{
+<span style = "background-color:#dfd">		TestEqual(TEXT("WaitDuration forwards duration."),</span>
+			WaitEvent-&gt;GetEventParamImpl().Duration, 0.25f);
+<span style = "background-color:#dfd">		TestTrue(TEXT("WaitDuration waits for pending actions."),</span>
+			WaitEvent-&gt;bWaitPendingEventAction);
+	}
+
+<span style = "background-color:#dfd">	FHorizonDialogueEventSoundParameters SoundParam;</span>
+	SoundParam.SoundSpawnMethod = EHorizonDialogueEventSoundSpawnMethod::SpawnSoundAtLocation;
+	SoundParam.VolumeMultiplier = 0.4f;
+	SoundParam.PitchMultiplier = 1.3f;
+<span style = "background-color:#dfd">	SoundParam.Location = FVector(10.0f, 20.0f, 30.0f);
+	const FHorizonDialogueEventSoundParameters ExpectedSoundParam = SoundParam;
+	UHorizonDialogueEventSound* SoundEvent =</span>
+		UHorizonDialogueEngineProxy::CreateDialogueSound(Scene, SoundParam, false);
+<span style = "background-color:#dfd">	TestNotNull(TEXT("Sound proxy creates an event without loading an asset."), SoundEvent);</span>
+	if (SoundEvent)
+	{
+		const FHorizonDialogueEventSoundParameters&amp; Forwarded = SoundEvent-&gt;GetEventParamImpl();
+<span style = "background-color:#dfd">		TestEqual(TEXT("Sound proxy forwards spawn method."),</span>
+			Forwarded.SoundSpawnMethod, ExpectedSoundParam.SoundSpawnMethod);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Sound proxy forwards volume."),</span>
+			Forwarded.VolumeMultiplier, ExpectedSoundParam.VolumeMultiplier);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Sound proxy forwards pitch."),</span>
+			Forwarded.PitchMultiplier, ExpectedSoundParam.PitchMultiplier);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Sound proxy forwards location."),</span>
+			Forwarded.Location, ExpectedSoundParam.Location);
+<span style = "background-color:#dfd">		TestFalse(TEXT("Sound proxy forwards the wait flag."),</span>
+			SoundEvent-&gt;bWaitPendingEventAction);
+	}
+
+<span style = "background-color:#dfd">	FHorizonDialogueEventSkeletalMeshActorParameters SkeletalParam;
+	SkeletalParam.Position = 7;
+	SkeletalParam.PlayRate = 1.5f;
+	SkeletalParam.bLooping = false;
+	SkeletalParam.bReverse = true;
+	const FHorizonDialogueEventSkeletalMeshActorParameters ExpectedSkeletalParam =</span>
+		SkeletalParam;
+<span style = "background-color:#dfd">	UHorizonDialogueEventDisplaySkeletalMeshActor* SkeletalEvent =</span>
+		UHorizonDialogueEngineProxy::CreateDialogueSkeletalMeshActor(
+			Scene, SkeletalParam, false);
+<span style = "background-color:#dfd">	TestNotNull(TEXT("SkeletalMeshActor proxy creates an event without loading an asset."),</span>
+		SkeletalEvent);
+	if (SkeletalEvent)
+	{
+		const FHorizonDialogueEventSkeletalMeshActorParameters&amp; Forwarded =
+			SkeletalEvent-&gt;GetEventParamImpl();
+<span style = "background-color:#dfd">		TestEqual(TEXT("SkeletalMeshActor proxy forwards playback position."),</span>
+			Forwarded.Position, ExpectedSkeletalParam.Position);
+<span style = "background-color:#dfd">		TestEqual(TEXT("SkeletalMeshActor proxy forwards play rate."),</span>
+			Forwarded.PlayRate, ExpectedSkeletalParam.PlayRate);
+<span style = "background-color:#dfd">		TestEqual(TEXT("SkeletalMeshActor proxy forwards looping."),</span>
+			Forwarded.bLooping, ExpectedSkeletalParam.bLooping);
+<span style = "background-color:#dfd">		TestEqual(TEXT("SkeletalMeshActor proxy forwards reverse playback."),</span>
+			Forwarded.bReverse, ExpectedSkeletalParam.bReverse);
+<span style = "background-color:#dfd">		TestFalse(TEXT("SkeletalMeshActor proxy forwards the wait flag."),</span>
+			SkeletalEvent-&gt;bWaitPendingEventAction);
+	}
+
+<span style = "background-color:#dfd">	TestTrue(TEXT("The first proxy-created event remains the engine head."),</span>
+		Scene-&gt;DialogueEngineComponent-&gt;GetCurrentEvent() == WaitEvent);
+
+<span style = "background-color:#dfd">	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueCoreActionLibraryTest,
+	"Plugin.UnitTests.HorizonDialogue.Core.ActionLibrary.AdapterParameterForwarding",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_CORE_TEST_FLAGS)</span>
+
+bool FHorizonDialogueCoreActionLibraryTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#dfd">{
+	FScopedHorizonDialogueGameInstance ScopedGameInstance(false);
+	UWorld* World = ScopedGameInstance.GetWorld();
+	AHorizonDialogueScene* Scene = SpawnCoreTestDialogueScene(World, true);
+	AHorizonTweenSystem* TweenSystem = Scene ? Scene-&gt;GetTweenSystem() : nullptr;
+	if (!World || !Scene || !Scene-&gt;DialogueEngineComponent || !TweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("Failed to create the transient Dialogue scene and Tween system."));</span>
+		return false;
+	}
+
+<span style = "background-color:#dfd">	AActor* TargetActor = World-&gt;SpawnActor&lt;AActor&gt;();
+	USceneComponent* TargetComponent = TargetActor</span>
+		? NewObject&lt;USceneComponent&gt;(TargetActor, TEXT("CoreCoverageRoot"), RF_Transient)
+		: nullptr;
+<span style = "background-color:#dfd">	if (TargetActor &amp;&amp; TargetComponent)</span>
+	{
+<span style = "background-color:#dfd">		TargetActor-&gt;SetRootComponent(TargetComponent);
+		TargetComponent-&gt;RegisterComponent();</span>
+	}
+<span style = "background-color:#dfd">	UTextBlock* TargetWidget = NewObject&lt;UTextBlock&gt;(World, NAME_None, RF_Transient);
+	UHorizonDialogueEvent* DialogueEvent = NewObject&lt;UHorizonDialogueEvent&gt;(</span>
+		Scene, NAME_None, RF_Transient);
+<span style = "background-color:#dfd">	if (!TargetActor || !TargetComponent || !TargetWidget || !DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("Failed to create transient ActionLibrary targets."));
+		return false;</span>
+	}
+<span style = "background-color:#dfd">	DialogueEvent-&gt;Init(Scene-&gt;DialogueEngineComponent);</span>
+
+<span style = "background-color:#dfd">	FHorizonTweenEventParameters ActorParam = MakeCoreTweenParam(TEXT("DialogueActorAdapter"));
+	const FVector MoveFrom(1.0f, 2.0f, 3.0f);
+	const FVector MoveTo(4.0f, 5.0f, 6.0f);
+	FHorizonTweenEventActorMoveFromToParameters ActorParamImpl;
+	ActorParamImpl.TweenStartList.Add(MoveFrom);
+	ActorParamImpl.TweenEndList.Add(MoveTo);
+	UHorizonTweenActorMoveFromToEvent* ActorEvent =</span>
+		InvokeReflectedActionAdapter&lt;UHorizonTweenActorMoveFromToEvent&gt;(
+			TEXT("CreateTweenActorMoveFromToEventWithParam"),
+			Scene, DialogueEvent, TargetActor, ActorParam, ActorParamImpl);
+<span style = "background-color:#dfd">	TestNotNull(TEXT("Actor adapter creates a Tween event."), ActorEvent);</span>
+<span style = "background-color:#fdd">	if (ActorEvent)</span>
+	{
+		const FHorizonTweenEventActorMoveFromToParameters&amp; Forwarded =
+			ActorEvent-&gt;GetEventParamImpl();
+<span style = "background-color:#dfd">		TestTrue(TEXT("Actor adapter uses the Dialogue scene Tween system."),</span>
+			ActorEvent-&gt;GetTweenSystem() == TweenSystem);
+<span style = "background-color:#dfd">		TestTrue(TEXT("Actor adapter forwards the target."),</span>
+			Forwarded.TweenTargetWeakPtr.Get() == TargetActor);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Actor adapter forwards one start value."),</span>
+			Forwarded.TweenStartList.Num(), 1);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Actor adapter forwards one end value."),</span>
+			Forwarded.TweenEndList.Num(), 1);
+<span style = "background-color:#dfd">		if (Forwarded.TweenStartList.Num() == 1 &amp;&amp; Forwarded.TweenEndList.Num() == 1)</span>
+		{
+<span style = "background-color:#dfd">			TestEqual(TEXT("Actor adapter forwards the start vector."),</span>
+				Forwarded.TweenStartList[0], MoveFrom);
+<span style = "background-color:#dfd">			TestEqual(TEXT("Actor adapter forwards the end vector."),</span>
+				Forwarded.TweenEndList[0], MoveTo);
+		}
+<span style = "background-color:#dfd">		TestEqual(TEXT("Actor adapter forwards the event name."),</span>
+			ActorEvent-&gt;GetTweenEventParam().TweenEventName, ActorParam.TweenEventName);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Actor adapter forwards duration."),</span>
+			ActorEvent-&gt;GetTweenEventParam().Duration, ActorParam.Duration);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Actor adapter forwards loop count."),</span>
+			ActorEvent-&gt;GetTweenEventParam().NumOfLoop, ActorParam.NumOfLoop);
+	}
+
+<span style = "background-color:#dfd">	FHorizonTweenEventParameters ComponentParam =</span>
+		MakeCoreTweenParam(TEXT("DialogueComponentAdapter"));
+<span style = "background-color:#dfd">	const FVector ScaleFrom(0.5f, 0.6f, 0.7f);
+	const FVector ScaleTo(1.1f, 1.2f, 1.3f);
+	FHorizonTweenEventSceneComponentScaleFromToParameters ComponentParamImpl;
+	ComponentParamImpl.TweenStartList.Add(ScaleFrom);
+	ComponentParamImpl.TweenEndList.Add(ScaleTo);
+	UHorizonTweenSceneComponentScaleFromToEvent* ComponentEvent =</span>
+		InvokeReflectedActionAdapter&lt;UHorizonTweenSceneComponentScaleFromToEvent&gt;(
+			TEXT("CreateTweenSceneComponentScaleFromToEventWithParam"),
+			Scene, DialogueEvent, TargetComponent, ComponentParam, ComponentParamImpl);
+<span style = "background-color:#dfd">	TestNotNull(TEXT("Scene-component adapter creates a Tween event."), ComponentEvent);</span>
+	if (ComponentEvent)
+	{
+		const FHorizonTweenEventSceneComponentScaleFromToParameters&amp; Forwarded =
+			ComponentEvent-&gt;GetEventParamImpl();
+<span style = "background-color:#dfd">		TestTrue(TEXT("Scene-component adapter uses the Dialogue scene Tween system."),</span>
+			ComponentEvent-&gt;GetTweenSystem() == TweenSystem);
+<span style = "background-color:#dfd">		TestTrue(TEXT("Scene-component adapter forwards the target."),</span>
+			Forwarded.TweenTargetWeakPtr.Get() == TargetComponent);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Scene-component adapter forwards one start value."),</span>
+			Forwarded.TweenStartList.Num(), 1);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Scene-component adapter forwards one end value."),</span>
+			Forwarded.TweenEndList.Num(), 1);
+<span style = "background-color:#dfd">		if (Forwarded.TweenStartList.Num() == 1 &amp;&amp; Forwarded.TweenEndList.Num() == 1)</span>
+		{
+<span style = "background-color:#dfd">			TestEqual(TEXT("Scene-component adapter forwards the start vector."),</span>
+				Forwarded.TweenStartList[0], ScaleFrom);
+<span style = "background-color:#dfd">			TestEqual(TEXT("Scene-component adapter forwards the end vector."),</span>
+				Forwarded.TweenEndList[0], ScaleTo);
+		}
+<span style = "background-color:#dfd">		TestEqual(TEXT("Scene-component adapter forwards the event name."),</span>
+			ComponentEvent-&gt;GetTweenEventParam().TweenEventName,
+			ComponentParam.TweenEventName);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Scene-component adapter forwards duration."),</span>
+			ComponentEvent-&gt;GetTweenEventParam().Duration, ComponentParam.Duration);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Scene-component adapter forwards loop count."),</span>
+			ComponentEvent-&gt;GetTweenEventParam().NumOfLoop, ComponentParam.NumOfLoop);
+	}
+
+<span style = "background-color:#fdd">	FHorizonTweenEventParameters WidgetParam = MakeCoreTweenParam(TEXT("DialogueWidgetAdapter"));</span>
+<span style = "background-color:#dfd">	FHorizonTweenEventWidgetColorFromToParameters WidgetParamImpl;
+	const FLinearColor ColorFrom(0.1f, 0.2f, 0.3f, 0.4f);
+	const FLinearColor ColorTo(0.5f, 0.6f, 0.7f, 0.8f);
+	WidgetParamImpl.TweenStartList.Add(ColorFrom);
+	WidgetParamImpl.TweenEndList.Add(ColorTo);
+	UHorizonTweenWidgetColorFromToEvent* WidgetEvent =</span>
+		InvokeReflectedActionAdapter&lt;UHorizonTweenWidgetColorFromToEvent&gt;(
+			TEXT("CreateTweenWidgetColorFromToEventWithParam"),
+			Scene, DialogueEvent, TargetWidget, WidgetParam, WidgetParamImpl);
+<span style = "background-color:#dfd">	TestNotNull(TEXT("Widget adapter creates a Tween event."), WidgetEvent);</span>
+<span style = "background-color:#fdd">	if (WidgetEvent)</span>
+	{
+		const FHorizonTweenEventWidgetColorFromToParameters&amp; Forwarded =
+			WidgetEvent-&gt;GetEventParamImpl();
+<span style = "background-color:#dfd">		TestTrue(TEXT("Widget adapter uses the Dialogue scene Tween system."),</span>
+			WidgetEvent-&gt;GetTweenSystem() == TweenSystem);
+<span style = "background-color:#dfd">		TestTrue(TEXT("Widget adapter forwards the target."),</span>
+			Forwarded.TweenTargetWeakPtr.Get() == TargetWidget);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Widget adapter forwards one start color."),</span>
+			Forwarded.TweenStartList.Num(), 1);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Widget adapter forwards one end color."),</span>
+			Forwarded.TweenEndList.Num(), 1);
+<span style = "background-color:#dfd">		if (Forwarded.TweenStartList.Num() == 1 &amp;&amp; Forwarded.TweenEndList.Num() == 1)</span>
+		{
+<span style = "background-color:#dfd">			TestTrue(TEXT("Widget adapter forwards the start color."),</span>
+				Forwarded.TweenStartList[0].Equals(ColorFrom));
+<span style = "background-color:#dfd">			TestTrue(TEXT("Widget adapter forwards the end color."),</span>
+				Forwarded.TweenEndList[0].Equals(ColorTo));
+		}
+<span style = "background-color:#dfd">		TestEqual(TEXT("Widget adapter forwards the event name."),</span>
+			WidgetEvent-&gt;GetTweenEventParam().TweenEventName,
+			WidgetParam.TweenEventName);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Widget adapter forwards duration."),</span>
+			WidgetEvent-&gt;GetTweenEventParam().Duration, WidgetParam.Duration);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Widget adapter forwards loop count."),</span>
+			WidgetEvent-&gt;GetTweenEventParam().NumOfLoop, WidgetParam.NumOfLoop);
+	}
+
+<span style = "background-color:#dfd">	FHorizonTweenEventParameters FloatParam = MakeCoreTweenParam(TEXT("DialogueFloatAdapter"));
+	UHorizonTweenFloatEvent* FloatEvent =</span>
+		UHorizonDialogueActionLibrary::CreateTweenFloatFromToWithParam(
+			Scene, DialogueEvent, FloatParam, 2.0f, 8.0f);
+<span style = "background-color:#dfd">	TestNotNull(TEXT("Scalar adapter creates a Tween event."), FloatEvent);</span>
+	if (FloatEvent)
+	{
+		const FHorizonTweenEventFloatParameters&amp; Forwarded = FloatEvent-&gt;GetEventParamImpl();
+<span style = "background-color:#dfd">		TestTrue(TEXT("Scalar adapter uses the Dialogue scene Tween system."),</span>
+			FloatEvent-&gt;GetTweenSystem() == TweenSystem);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Scalar adapter forwards one start value."),</span>
+			Forwarded.TweenStartList.Num(), 1);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Scalar adapter forwards one end value."),</span>
+			Forwarded.TweenEndList.Num(), 1);
+<span style = "background-color:#dfd">		if (Forwarded.TweenStartList.Num() == 1 &amp;&amp; Forwarded.TweenEndList.Num() == 1)</span>
+		{
+<span style = "background-color:#dfd">			TestEqual(TEXT("Scalar adapter forwards the start value."),</span>
+				Forwarded.TweenStartList[0], 2.0f);
+<span style = "background-color:#dfd">			TestEqual(TEXT("Scalar adapter forwards the end value."),</span>
+				Forwarded.TweenEndList[0], 8.0f);
+		}
+<span style = "background-color:#dfd">		TestEqual(TEXT("Scalar adapter forwards the event name."),</span>
+			FloatEvent-&gt;GetTweenEventParam().TweenEventName,
+			FloatParam.TweenEventName);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Scalar adapter forwards duration."),</span>
+			FloatEvent-&gt;GetTweenEventParam().Duration, FloatParam.Duration);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Scalar adapter forwards loop count."),</span>
+			FloatEvent-&gt;GetTweenEventParam().NumOfLoop, FloatParam.NumOfLoop);
+	}
+
+<span style = "background-color:#dfd">	TestFalse(TEXT("The registered actor Tween starts unfinished."),</span>
+		ActorEvent &amp;&amp; ActorEvent-&gt;IsFinished());
+<span style = "background-color:#dfd">	TestFalse(TEXT("The registered scene-component Tween starts unfinished."),</span>
+		ComponentEvent &amp;&amp; ComponentEvent-&gt;IsFinished());
+<span style = "background-color:#dfd">	TestFalse(TEXT("The registered widget Tween starts unfinished."),</span>
+		WidgetEvent &amp;&amp; WidgetEvent-&gt;IsFinished());
+<span style = "background-color:#dfd">	TestFalse(TEXT("The registered scalar Tween starts unfinished."),</span>
+		FloatEvent &amp;&amp; FloatEvent-&gt;IsFinished());
+<span style = "background-color:#dfd">	TestFalse(TEXT("Registered finite Tween actions keep the Dialogue event pending."),</span>
+		DialogueEvent-&gt;IsActionFinished());
+<span style = "background-color:#dfd">	DialogueEvent-&gt;ClearAction();
+	TestTrue(TEXT("ClearAction finishes the registered actor Tween."),</span>
+		ActorEvent &amp;&amp; ActorEvent-&gt;IsFinished());
+<span style = "background-color:#dfd">	TestTrue(TEXT("ClearAction finishes the registered scene-component Tween."),</span>
+		ComponentEvent &amp;&amp; ComponentEvent-&gt;IsFinished());
+<span style = "background-color:#dfd">	TestTrue(TEXT("ClearAction finishes the registered widget Tween."),</span>
+		WidgetEvent &amp;&amp; WidgetEvent-&gt;IsFinished());
+<span style = "background-color:#dfd">	TestTrue(TEXT("ClearAction finishes the registered scalar Tween."),</span>
+		FloatEvent &amp;&amp; FloatEvent-&gt;IsFinished());
+<span style = "background-color:#dfd">	TestTrue(TEXT("Clearing registered Tween actions releases the Dialogue event."),</span>
+		DialogueEvent-&gt;IsActionFinished());
+
+<span style = "background-color:#dfd">	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueCoreImageParameterDefaultsTest,
+	"Plugin.UnitTests.HorizonDialogue.Core.ImageParameterDefaults",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_CORE_TEST_FLAGS)</span>
+
+bool FHorizonDialogueCoreImageParameterDefaultsTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#dfd">{
+	const FHorizonDialogueEventImageParameters StackParam;
+	TestEqual(TEXT("Stack construction zero-initializes UVRegionMin."),</span>
+		StackParam.UVRegionMin, FVector2D::ZeroVector);
+<span style = "background-color:#fdd">	TestEqual(TEXT("Stack construction zero-initializes UVRegionMax."),</span>
+		StackParam.UVRegionMax, FVector2D::ZeroVector);
+
+<span style = "background-color:#dfd">	TArray&lt;FHorizonDialogueEventImageParameters&gt; ArrayParams;
+	const FHorizonDialogueEventImageParameters&amp; ArrayParam = ArrayParams.AddDefaulted_GetRef();
+	TestEqual(TEXT("TArray default construction zero-initializes UVRegionMin."),</span>
+		ArrayParam.UVRegionMin, FVector2D::ZeroVector);
+<span style = "background-color:#dfd">	TestEqual(TEXT("TArray default construction zero-initializes UVRegionMax."),</span>
+		ArrayParam.UVRegionMax, FVector2D::ZeroVector);
+
+<span style = "background-color:#dfd">	return true;
+}</span>
+
+#undef HORIZON_DIALOGUE_CORE_TEST_FLAGS
+
+#endif // WITH_DEV_AUTOMATION_TESTS</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

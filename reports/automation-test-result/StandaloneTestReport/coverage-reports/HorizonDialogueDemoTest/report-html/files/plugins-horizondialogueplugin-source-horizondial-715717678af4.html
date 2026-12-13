@@ -1,0 +1,3460 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HorizonDialogueQueueContextRetentionTests.cpp Coverage</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --bg: #0b1020;
+  --panel: color-mix(in srgb, canvas 92%, #5b7fff 8%);
+  --panel-strong: color-mix(in srgb, canvas 84%, #5b7fff 16%);
+  --text: canvastext;
+  --muted: color-mix(in srgb, canvastext 68%, transparent);
+  --border: color-mix(in srgb, canvastext 12%, transparent);
+  --accent: #6a8cff;
+  --accent-soft: color-mix(in srgb, #6a8cff 20%, transparent);
+  --good: #1f8f4e;
+  --warn: #b98500;
+  --bad: #c13232;
+  --shadow: 0 18px 44px rgba(8, 12, 24, 0.14);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: Inter, Segoe UI, Arial, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top, rgba(106, 140, 255, 0.12), transparent 32%),
+    linear-gradient(180deg, color-mix(in srgb, canvas 97%, #0b1020 3%), canvas 20%);
+}
+
+a { color: var(--accent); }
+code, pre { font-family: Consolas, SFMono-Regular, monospace; }
+code {
+  font-size: 0.95em;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 32px 24px 48px;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.08;
+}
+
+.hero p {
+  margin: 12px 0 0;
+  max-width: 74ch;
+  color: var(--muted);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, canvas 90%, #6a8cff 10%);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.section {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+
+.section h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+
+.muted { color: var(--muted); }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: color-mix(in srgb, canvas 92%, #6a8cff 8%);
+}
+
+.card .label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.card .value {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.card .value.compact {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.card .detail {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.link-list {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.link-card {
+  display: block;
+  padding: 16px;
+  border-radius: 16px;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, canvas 88%, #6a8cff 12%);
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.link-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, canvas 84%, #6a8cff 16%);
+}
+
+.link-card strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+
+.link-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.coverage-report-table {
+  table-layout: fixed;
+}
+
+.coverage-report-table col.file-col { width: 62%; }
+.coverage-report-table col.name-col { width: 26%; }
+.coverage-report-table col.line-col { width: 6%; }
+.coverage-report-table col.branch-col { width: 6%; }
+
+.coverage-report-table td code {
+  display: block;
+  max-width: 100%;
+}
+
+th, td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+thead th {
+  background: color-mix(in srgb, canvas 82%, #6a8cff 18%);
+  font-size: 13px;
+}
+
+tbody tr:hover td {
+  background: color-mix(in srgb, canvas 92%, #6a8cff 8%);
+}
+
+.metric-good { color: var(--good); }
+.metric-warn { color: var(--warn); }
+.metric-bad { color: var(--bad); }
+.metric-na { color: var(--muted); }
+
+.report-card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.report-card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: color-mix(in srgb, canvas 92%, #6a8cff 8%);
+}
+
+.report-card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.report-card ul {
+  margin: 12px 0 0;
+  padding-left: 18px;
+}
+
+.footer {
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.breadcrumbs a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumbs .sep {
+  opacity: 0.65;
+}
+
+@media (max-width: 720px) {
+  .page { padding: 24px 16px 36px; }
+  .section { padding: 16px; }
+  th, td { padding: 9px 10px; }
+}
+.source-table td pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
+               .source-covered td { background: rgba(31, 143, 78, 0.20); }
+               .source-uncovered td { background: rgba(193, 50, 50, 0.18); }
+               .source-covered td:nth-child(2) { color: #1f8f4e; font-weight: 700; }
+               .source-uncovered td:nth-child(2) { color: #c13232; font-weight: 700; }
+               .last-mod { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+               .last-mod-summary { color: var(--accent); }
+               </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Kano C++ Test Reports</p>
+        <h1>HorizonDialogueQueueContextRetentionTests.cpp</h1>
+        <p>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueQueueContextRetentionTests.cpp · Per-file coverage drilldown with source embedded at report generation time when resolvable.</p>
+      </div>
+      <div class="chip-row"><span class="chip">Line: 95.14%</span></div>
+    </header>
+    
+<nav class="breadcrumbs"><a href="../index.html">Coverage</a><span class="sep">/</span><a href="../modules/plugins-horizondialogueplugin-source-horizondial-504ec1262623.html">Plugins/HorizonDialoguePlugin/Source/HorizonDialogue</a><span class="sep">/</span><span>HorizonDialogueQueueContextRetentionTests.cpp</span></nav>
+
+<section class="section">
+  <h2>File overview</h2>
+  <div class="card-grid">
+    <div class="card"><span class="label">Module</span><div class="value compact">Plugins/HorizonDialoguePlugin/Source/HorizonDialogue</div></div>
+    <div class="card"><span class="label">Line coverage</span><div class="value metric-good">95.14%</div></div>
+    
+  </div>
+</section>
+<section class="section">
+  <h2>Line hits</h2>
+  
+  <table class="source-table" id="source-table">
+    <thead><tr><th>Line</th><th class="no-blame">Hits</th><th class="blame">Blame</th><th>Code</th></tr></thead>
+    <tbody><tr class="source-neutral">
+  <td>1</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#if WITH_DEV_AUTOMATION_TESTS</pre></td>
+</tr><tr class="source-neutral">
+  <td>2</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>3</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>// HorizonDialogue</pre></td>
+</tr><tr class="source-neutral">
+  <td>4</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Test/HorizonDialogueFrameworkTestTypes.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>5</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Component/HorizonDialogueEngine.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>6</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Component/HorizonDialogueQueueComponent.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>7</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>8</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>// HorizonFramework</pre></td>
+</tr><tr class="source-neutral">
+  <td>9</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Actor/HorizonSceneManager.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>10</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Actor/Scene/HorizonScene.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>11</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Event/HorizonPushSceneEvent.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>12</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Event/HorizonRemoveSceneEvent.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>13</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>14</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>// Core</pre></td>
+</tr><tr class="source-neutral">
+  <td>15</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;CoreGlobals.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>16</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Misc/AssertionMacros.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>17</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Misc/AutomationTest.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>18</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Misc/EngineVersionComparison.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>19</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Templates/UniquePtr.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>20</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Tests/EnsureScope.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>21</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;UObject/GarbageCollection.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>22</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;UObject/SoftObjectPath.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>23</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;UObject/StrongObjectPtr.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>24</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;UObject/UObjectGlobals.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>25</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>26</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>// Engine</pre></td>
+</tr><tr class="source-neutral">
+  <td>27</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Components/ActorComponent.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>28</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Components/SceneComponent.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>29</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Engine/World.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>30</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;GameFramework/Actor.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>31</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Tests/AutomationCommon.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>32</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>33</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#if UE_VERSION_OLDER_THAN(5,5,0)</pre></td>
+</tr><tr class="source-neutral">
+  <td>34</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#define HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS \</pre></td>
+</tr><tr class="source-neutral">
+  <td>35</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter</pre></td>
+</tr><tr class="source-neutral">
+  <td>36</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#else</pre></td>
+</tr><tr class="source-neutral">
+  <td>37</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#define HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS \</pre></td>
+</tr><tr class="source-neutral">
+  <td>38</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter</pre></td>
+</tr><tr class="source-neutral">
+  <td>39</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#endif</pre></td>
+</tr><tr class="source-neutral">
+  <td>40</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>41</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>namespace HorizonDialogueQueueContextTest</pre></td>
+</tr><tr class="source-neutral">
+  <td>42</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-neutral">
+  <td>43</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    class FScopedQueueContextTestWorld</pre></td>
+</tr><tr class="source-neutral">
+  <td>44</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-neutral">
+  <td>45</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    public:</pre></td>
+</tr><tr class="source-neutral">
+  <td>46</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        ~FScopedQueueContextTestWorld()</pre></td>
+</tr><tr class="source-neutral">
+  <td>47</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-neutral">
+  <td>48</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            if (TestWorld)</pre></td>
+</tr><tr class="source-neutral">
+  <td>49</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            {</pre></td>
+</tr><tr class="source-neutral">
+  <td>50</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                TestWorld-&gt;DestroyTestWorld(false);</pre></td>
+</tr><tr class="source-neutral">
+  <td>51</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            }</pre></td>
+</tr><tr class="source-neutral">
+  <td>52</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-neutral">
+  <td>53</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>54</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        bool Initialize(FAutomationTestBase&amp; Test)</pre></td>
+</tr><tr class="source-covered">
+  <td>55</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-covered">
+  <td>56</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            TestWorld = MakeUnique&lt;FTestWorldWrapper&gt;();</pre></td>
+</tr><tr class="source-uncovered">
+  <td>57</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            return Test.TestTrue(TEXT(&quot;Create Queue context test world&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>58</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                       TestWorld-&gt;CreateTestWorld(EWorldType::Game))</pre></td>
+</tr><tr class="source-neutral">
+  <td>59</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                &amp;&amp; Test.TestTrue(TEXT(&quot;Begin Queue context test world&quot;), TestWorld-&gt;BeginPlayInTestWorld());</pre></td>
+</tr><tr class="source-covered">
+  <td>60</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-neutral">
+  <td>61</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>62</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UWorld* GetWorld() const { return TestWorld-&gt;GetTestWorld(); }</pre></td>
+</tr><tr class="source-neutral">
+  <td>63</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>64</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        AHorizonSceneManager* CreateManager() const</pre></td>
+</tr><tr class="source-covered">
+  <td>65</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-covered">
+  <td>66</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            return GetWorld()-&gt;SpawnActor&lt;AHorizonSceneManager&gt;();</pre></td>
+</tr><tr class="source-covered">
+  <td>67</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-neutral">
+  <td>68</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>69</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UHorizonDialogueQueueContextTestComponent* CreateQueue(AHorizonSceneManager* Manager) const</pre></td>
+</tr><tr class="source-covered">
+  <td>70</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-covered">
+  <td>71</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            AActor* Owner = GetWorld()-&gt;SpawnActor&lt;AActor&gt;();</pre></td>
+</tr><tr class="source-covered">
+  <td>72</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            if (!Owner)</pre></td>
+</tr><tr class="source-neutral">
+  <td>73</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            {</pre></td>
+</tr><tr class="source-uncovered">
+  <td>74</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                return nullptr;</pre></td>
+</tr><tr class="source-neutral">
+  <td>75</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            }</pre></td>
+</tr><tr class="source-covered">
+  <td>76</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            UHorizonDialogueQueueContextTestComponent* Queue =</pre></td>
+</tr><tr class="source-neutral">
+  <td>77</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                NewObject&lt;UHorizonDialogueQueueContextTestComponent&gt;(Owner);</pre></td>
+</tr><tr class="source-covered">
+  <td>78</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Owner-&gt;AddInstanceComponent(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>79</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Queue-&gt;RegisterComponent();</pre></td>
+</tr><tr class="source-covered">
+  <td>80</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Queue-&gt;SetSceneManager(Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>81</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            return Queue;</pre></td>
+</tr><tr class="source-covered">
+  <td>82</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-neutral">
+  <td>83</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>84</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    private:</pre></td>
+</tr><tr class="source-neutral">
+  <td>85</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TUniquePtr&lt;FTestWorldWrapper&gt; TestWorld;</pre></td>
+</tr><tr class="source-neutral">
+  <td>86</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    };</pre></td>
+</tr><tr class="source-neutral">
+  <td>87</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>88</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    void PumpQueue(UHorizonDialogueQueueComponent* Queue)</pre></td>
+</tr><tr class="source-uncovered">
+  <td>89</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-uncovered">
+  <td>90</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Queue-&gt;TickComponent(0.0f, LEVELTICK_All, nullptr);</pre></td>
+</tr><tr class="source-neutral">
+  <td>91</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-neutral">
+  <td>92</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>93</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonPushSceneEvent* LastPush(AHorizonSceneManager* Manager)</pre></td>
+</tr><tr class="source-covered">
+  <td>94</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-covered">
+  <td>95</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        return Manager-&gt;GetSceneEventList().IsEmpty()</pre></td>
+</tr><tr class="source-neutral">
+  <td>96</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            ? nullptr : Cast&lt;UHorizonPushSceneEvent&gt;(Manager-&gt;GetSceneEventList().Last());</pre></td>
+</tr><tr class="source-covered">
+  <td>97</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-neutral">
+  <td>98</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>99</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonDialogueFrameworkTestScene* CompletePush(</pre></td>
+</tr><tr class="source-neutral">
+  <td>100</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        FAutomationTestBase&amp; Test, AHorizonSceneManager* Manager)</pre></td>
+</tr><tr class="source-covered">
+  <td>101</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-covered">
+  <td>102</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UHorizonPushSceneEvent* Event = LastPush(Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>103</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        AHorizonDialogueFrameworkTestScene* Scene = Event</pre></td>
+</tr><tr class="source-neutral">
+  <td>104</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            ? Cast&lt;AHorizonDialogueFrameworkTestScene&gt;(Event-&gt;GetTransInScene()) : nullptr;</pre></td>
+</tr><tr class="source-neutral">
+  <td>105</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        if (!Test.TestNotNull(TEXT(&quot;Queue produces a Dialogue push&quot;), Event)</pre></td>
+</tr><tr class="source-covered">
+  <td>106</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            || !Test.TestNotNull(TEXT(&quot;Push owns a test Dialogue scene&quot;), Scene))</pre></td>
+</tr><tr class="source-neutral">
+  <td>107</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-uncovered">
+  <td>108</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            return nullptr;</pre></td>
+</tr><tr class="source-neutral">
+  <td>109</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-covered">
+  <td>110</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Manager-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>111</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Manager-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>112</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Scene-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>113</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Test.TestTrue(TEXT(&quot;Dialogue push completes normally&quot;), Event-&gt;IsFinished() &amp;&amp; !Event-&gt;WasCancelled());</pre></td>
+</tr><tr class="source-covered">
+  <td>114</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Manager-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>115</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        return Scene;</pre></td>
+</tr><tr class="source-covered">
+  <td>116</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-neutral">
+  <td>117</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>118</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonRemoveSceneEvent* BeginRemoval(FAutomationTestBase&amp; Test,</pre></td>
+</tr><tr class="source-neutral">
+  <td>119</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        AHorizonSceneManager* Manager, AHorizonDialogueFrameworkTestScene* Scene)</pre></td>
+</tr><tr class="source-covered">
+  <td>120</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-covered">
+  <td>121</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Scene-&gt;DialogueEngineComponent-&gt;OnDialogueEventListFinishedNative.Broadcast();</pre></td>
+</tr><tr class="source-covered">
+  <td>122</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UHorizonRemoveSceneEvent* Event = Manager-&gt;GetSceneEventList().IsEmpty()</pre></td>
+</tr><tr class="source-neutral">
+  <td>123</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            ? nullptr : Cast&lt;UHorizonRemoveSceneEvent&gt;(Manager-&gt;GetSceneEventList().Last());</pre></td>
+</tr><tr class="source-uncovered">
+  <td>124</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Test.TestNotNull(TEXT(&quot;Dialogue completion requests removal&quot;), Event);</pre></td>
+</tr><tr class="source-covered">
+  <td>125</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        return Event;</pre></td>
+</tr><tr class="source-covered">
+  <td>126</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-neutral">
+  <td>127</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>128</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    bool CompleteRemoval(FAutomationTestBase&amp; Test,</pre></td>
+</tr><tr class="source-neutral">
+  <td>129</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        AHorizonSceneManager* Manager, AHorizonDialogueFrameworkTestScene* Scene)</pre></td>
+</tr><tr class="source-covered">
+  <td>130</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-covered">
+  <td>131</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UHorizonRemoveSceneEvent* Event = BeginRemoval(Test, Manager, Scene);</pre></td>
+</tr><tr class="source-covered">
+  <td>132</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        if (!Event)</pre></td>
+</tr><tr class="source-neutral">
+  <td>133</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-neutral">
+  <td>134</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>135</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-covered">
+  <td>136</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Manager-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>137</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Manager-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>138</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Scene-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>139</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Test.TestTrue(TEXT(&quot;Removal completes normally&quot;), Event-&gt;IsFinished() &amp;&amp; !Event-&gt;WasCancelled());</pre></td>
+</tr><tr class="source-covered">
+  <td>140</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Manager-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>141</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        return !Test.HasAnyErrors();</pre></td>
+</tr><tr class="source-covered">
+  <td>142</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-neutral">
+  <td>143</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>144</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TWeakObjectPtr&lt;UObject&gt; NewProbe()</pre></td>
+</tr><tr class="source-uncovered">
+  <td>145</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-neutral">
+  <td>146</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        // Only the production request may retain these objects. No test root or UPROPERTY owns them.</pre></td>
+</tr><tr class="source-uncovered">
+  <td>147</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        return NewObject&lt;UHorizonDialogueQueueContextTestObject&gt;(GetTransientPackage());</pre></td>
+</tr><tr class="source-uncovered">
+  <td>148</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-neutral">
+  <td>149</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>150</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    void CollectProbeGarbage()</pre></td>
+</tr><tr class="source-uncovered">
+  <td>151</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-uncovered">
+  <td>152</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        CollectGarbage(RF_NoFlags, true);</pre></td>
+</tr><tr class="source-neutral">
+  <td>153</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-neutral">
+  <td>154</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>155</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>156</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>157</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueuePendingActiveGcReleaseTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>158</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    &quot;Plugin.UnitTests.HorizonDialogue.QueueContext.PendingActiveGcRelease&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>159</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>160</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>161</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueQueuePendingActiveGcReleaseTest::RunTest(const FString&amp;)</pre></td>
+</tr><tr class="source-covered">
+  <td>162</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-neutral">
+  <td>163</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;</pre></td>
+</tr><tr class="source-covered">
+  <td>164</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!World.Initialize(*this)) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>165</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonSceneManager* Manager = World.CreateManager();</pre></td>
+</tr><tr class="source-covered">
+  <td>166</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>167</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!TestNotNull(TEXT(&quot;Queue exists&quot;), Queue) || !TestNotNull(TEXT(&quot;Manager exists&quot;), Manager))</pre></td>
+</tr><tr class="source-neutral">
+  <td>168</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    { return false; }</pre></td>
+</tr><tr class="source-neutral">
+  <td>169</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>170</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TWeakObjectPtr&lt;UObject&gt; Pending = HorizonDialogueQueueContextTest::NewProbe();</pre></td>
+</tr><tr class="source-covered">
+  <td>171</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Pending request is accepted&quot;), Queue-&gt;EnqueueDialogueBySceneClass(</pre></td>
+</tr><tr class="source-neutral">
+  <td>172</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Pending.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false));</pre></td>
+</tr><tr class="source-covered">
+  <td>173</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CollectProbeGarbage();</pre></td>
+</tr><tr class="source-covered">
+  <td>174</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!TestTrue(TEXT(&quot;Pending plain UObject remains GC reachable&quot;), Pending.IsValid()))</pre></td>
+</tr><tr class="source-neutral">
+  <td>175</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-neutral">
+  <td>176</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        // Never dequeue the unchanged runtime&#x27;s dangling raw request pointer after RED.</pre></td>
+</tr><tr class="source-neutral">
+  <td>177</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        // Start an independent fresh request to characterize active GC reachability in the same bounded test.</pre></td>
+</tr><tr class="source-uncovered">
+  <td>178</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Queue-&gt;EndPlay(EEndPlayReason::Destroyed);</pre></td>
+</tr><tr class="source-uncovered">
+  <td>179</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Queue = World.CreateQueue(Manager);</pre></td>
+</tr><tr class="source-uncovered">
+  <td>180</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Pending = HorizonDialogueQueueContextTest::NewProbe();</pre></td>
+</tr><tr class="source-uncovered">
+  <td>181</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Queue-&gt;EnqueueDialogueBySceneClass(</pre></td>
+</tr><tr class="source-neutral">
+  <td>182</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Pending.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-neutral">
+  <td>183</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-covered">
+  <td>184</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>185</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonDialogueFrameworkTestScene* Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>186</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Scene) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>187</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Scene observes the pending context&quot;), Scene-&gt;GetDialogueContext() == Pending.Get());</pre></td>
+</tr><tr class="source-covered">
+  <td>188</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CollectProbeGarbage();</pre></td>
+</tr><tr class="source-covered">
+  <td>189</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Active plain UObject remains GC reachable&quot;), Pending.IsValid());</pre></td>
+</tr><tr class="source-covered">
+  <td>190</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Active scene context remains visible&quot;), Scene-&gt;GetDialogueContext() == Pending.Get());</pre></td>
+</tr><tr class="source-covered">
+  <td>191</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CompleteRemoval(*this, Manager, Scene);</pre></td>
+</tr><tr class="source-covered">
+  <td>192</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestNull(TEXT(&quot;Terminal release clears cached scene association&quot;), Scene-&gt;GetDialogueContext());</pre></td>
+</tr><tr class="source-covered">
+  <td>193</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CollectProbeGarbage();</pre></td>
+</tr><tr class="source-covered">
+  <td>194</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;Terminal request no longer retains plain UObject&quot;), Pending.IsValid());</pre></td>
+</tr><tr class="source-covered">
+  <td>195</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    return !HasAnyErrors();</pre></td>
+</tr><tr class="source-covered">
+  <td>196</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>197</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>198</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueueManagerReplacementPreservesPendingTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>199</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    &quot;Plugin.UnitTests.HorizonDialogue.QueueContext.ManagerReplacementPreservesPending&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>200</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>201</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>202</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueQueueManagerReplacementPreservesPendingTest::RunTest(const FString&amp;)</pre></td>
+</tr><tr class="source-covered">
+  <td>203</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-neutral">
+  <td>204</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;</pre></td>
+</tr><tr class="source-covered">
+  <td>205</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!World.Initialize(*this)) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>206</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonSceneManager* FirstManager = World.CreateManager();</pre></td>
+</tr><tr class="source-covered">
+  <td>207</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonSceneManager* Replacement = World.CreateManager();</pre></td>
+</tr><tr class="source-covered">
+  <td>208</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(FirstManager);</pre></td>
+</tr><tr class="source-covered">
+  <td>209</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!FirstManager || !Replacement || !Queue) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>210</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TWeakObjectPtr&lt;UObject&gt; Active = HorizonDialogueQueueContextTest::NewProbe();</pre></td>
+</tr><tr class="source-covered">
+  <td>211</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TWeakObjectPtr&lt;UObject&gt; Pending = HorizonDialogueQueueContextTest::NewProbe();</pre></td>
+</tr><tr class="source-covered">
+  <td>212</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;EnqueueDialogueBySceneClass(Active.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-covered">
+  <td>213</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;EnqueueDialogueBySceneClass(Pending.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-covered">
+  <td>214</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>215</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonDialogueFrameworkTestScene* OldScene = HorizonDialogueQueueContextTest::CompletePush(*this, FirstManager);</pre></td>
+</tr><tr class="source-covered">
+  <td>216</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!OldScene) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>217</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;SetSceneManager(Replacement);</pre></td>
+</tr><tr class="source-covered">
+  <td>218</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestNull(TEXT(&quot;Replacement clears abandoned old scene association&quot;), OldScene-&gt;GetDialogueContext());</pre></td>
+</tr><tr class="source-covered">
+  <td>219</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;Replacement never destroys manager-owned cached scene&quot;), OldScene-&gt;IsActorBeingDestroyed());</pre></td>
+</tr><tr class="source-covered">
+  <td>220</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CollectProbeGarbage();</pre></td>
+</tr><tr class="source-covered">
+  <td>221</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;Replacement releases only the old active context&quot;), Active.IsValid());</pre></td>
+</tr><tr class="source-covered">
+  <td>222</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!TestTrue(TEXT(&quot;Replacement retains the pending context&quot;), Pending.IsValid())) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>223</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>224</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonDialogueFrameworkTestScene* NewScene = HorizonDialogueQueueContextTest::CompletePush(*this, Replacement);</pre></td>
+</tr><tr class="source-covered">
+  <td>225</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!NewScene) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>226</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Pending context reaches replacement manager&quot;), NewScene-&gt;GetDialogueContext() == Pending.Get());</pre></td>
+</tr><tr class="source-covered">
+  <td>227</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CompleteRemoval(*this, Replacement, NewScene);</pre></td>
+</tr><tr class="source-covered">
+  <td>228</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CollectProbeGarbage();</pre></td>
+</tr><tr class="source-covered">
+  <td>229</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;Recovered pending request releases at completion&quot;), Pending.IsValid());</pre></td>
+</tr><tr class="source-covered">
+  <td>230</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    return !HasAnyErrors();</pre></td>
+</tr><tr class="source-covered">
+  <td>231</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>232</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>233</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueueEndPlayDrainsWithoutDestructionTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>234</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    &quot;Plugin.UnitTests.HorizonDialogue.QueueContext.EndPlayDrainsWithoutDestruction&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>235</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>236</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>237</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueQueueEndPlayDrainsWithoutDestructionTest::RunTest(const FString&amp;)</pre></td>
+</tr><tr class="source-covered">
+  <td>238</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-neutral">
+  <td>239</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;</pre></td>
+</tr><tr class="source-covered">
+  <td>240</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!World.Initialize(*this)) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>241</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonSceneManager* Manager = World.CreateManager();</pre></td>
+</tr><tr class="source-covered">
+  <td>242</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>243</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Manager || !Queue) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>244</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AActor* ActorContext = World.GetWorld()-&gt;SpawnActor&lt;AActor&gt;();</pre></td>
+</tr><tr class="source-covered">
+  <td>245</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UActorComponent* ComponentContext = NewObject&lt;USceneComponent&gt;(ActorContext);</pre></td>
+</tr><tr class="source-covered">
+  <td>246</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    ActorContext-&gt;AddInstanceComponent(ComponentContext);</pre></td>
+</tr><tr class="source-covered">
+  <td>247</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    ComponentContext-&gt;RegisterComponent();</pre></td>
+</tr><tr class="source-covered">
+  <td>248</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TWeakObjectPtr&lt;UObject&gt; Pending = HorizonDialogueQueueContextTest::NewProbe();</pre></td>
+</tr><tr class="source-covered">
+  <td>249</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;EnqueueDialogueBySceneClass(ActorContext, AHorizonDialogueFrameworkCachedTestScene::StaticClass(), true);</pre></td>
+</tr><tr class="source-covered">
+  <td>250</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;EnqueueDialogueBySceneClass(ComponentContext, AHorizonDialogueFrameworkTestScene::StaticClass(), true);</pre></td>
+</tr><tr class="source-covered">
+  <td>251</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;EnqueueDialogueBySceneClass(Pending.Get(), AHorizonDialogueFrameworkTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-covered">
+  <td>252</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>253</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonDialogueFrameworkTestScene* Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>254</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Scene) { return false; }</pre></td>
+</tr><tr class="source-neutral">
+  <td>255</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    // Public EndPlay permits probing the drain while the component itself is still safe to inspect.</pre></td>
+</tr><tr class="source-covered">
+  <td>256</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;EndPlay(EEndPlayReason::Destroyed);</pre></td>
+</tr><tr class="source-covered">
+  <td>257</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestNull(TEXT(&quot;EndPlay releases the active scene association&quot;), Scene-&gt;GetDialogueContext());</pre></td>
+</tr><tr class="source-covered">
+  <td>258</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;EndPlay does not destroy Actor context&quot;), ActorContext-&gt;IsActorBeingDestroyed());</pre></td>
+</tr><tr class="source-covered">
+  <td>259</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;EndPlay does not destroy Component context&quot;), ComponentContext-&gt;IsBeingDestroyed());</pre></td>
+</tr><tr class="source-covered">
+  <td>260</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;EndPlay does not destroy manager-owned cached scene&quot;), Scene-&gt;IsActorBeingDestroyed());</pre></td>
+</tr><tr class="source-covered">
+  <td>261</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CollectProbeGarbage();</pre></td>
+</tr><tr class="source-covered">
+  <td>262</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;EndPlay no longer retains pending plain UObject&quot;), Pending.IsValid());</pre></td>
+</tr><tr class="source-covered">
+  <td>263</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;EndPlay drained pending requests rather than merely releasing their refs&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>264</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        CastChecked&lt;UHorizonDialogueQueueContextTestComponent&gt;(Queue)-&gt;IsPendingQueueEmpty());</pre></td>
+</tr><tr class="source-covered">
+  <td>265</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    return !HasAnyErrors();</pre></td>
+</tr><tr class="source-covered">
+  <td>266</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>267</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>268</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueueInvalidActorComponentRejectedTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>269</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    &quot;Plugin.UnitTests.HorizonDialogue.QueueContext.InvalidActorComponentRejected&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>270</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>271</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>272</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueQueueInvalidActorComponentRejectedTest::RunTest(const FString&amp;)</pre></td>
+</tr><tr class="source-covered">
+  <td>273</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-neutral">
+  <td>274</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;</pre></td>
+</tr><tr class="source-covered">
+  <td>275</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!World.Initialize(*this)) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>276</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonSceneManager* Manager = World.CreateManager();</pre></td>
+</tr><tr class="source-covered">
+  <td>277</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>278</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Manager || !Queue) { return false; }</pre></td>
+</tr><tr class="source-neutral">
+  <td>279</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    int32 Starts = 0;</pre></td>
+</tr><tr class="source-covered">
+  <td>280</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    const FDelegateHandle StartHandle = Queue-&gt;OnStartTransInDialogueSceneEventNative.AddLambda(</pre></td>
+</tr><tr class="source-neutral">
+  <td>281</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        [&amp;](AHorizonDialogueScene*) { ++Starts; });</pre></td>
+</tr><tr class="source-covered">
+  <td>282</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AActor* ActorContext = World.GetWorld()-&gt;SpawnActor&lt;AActor&gt;();</pre></td>
+</tr><tr class="source-covered">
+  <td>283</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AActor* ComponentOwner = World.GetWorld()-&gt;SpawnActor&lt;AActor&gt;();</pre></td>
+</tr><tr class="source-covered">
+  <td>284</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UActorComponent* ComponentContext = NewObject&lt;USceneComponent&gt;(ComponentOwner);</pre></td>
+</tr><tr class="source-covered">
+  <td>285</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    ComponentOwner-&gt;AddInstanceComponent(ComponentContext);</pre></td>
+</tr><tr class="source-covered">
+  <td>286</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    ComponentContext-&gt;RegisterComponent();</pre></td>
+</tr><tr class="source-covered">
+  <td>287</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;EnqueueDialogueBySceneClass(ActorContext, AHorizonDialogueFrameworkTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-covered">
+  <td>288</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;EnqueueDialogueBySceneClass(ComponentContext, AHorizonDialogueFrameworkTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-covered">
+  <td>289</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    ActorContext-&gt;Destroy();</pre></td>
+</tr><tr class="source-covered">
+  <td>290</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    ComponentContext-&gt;DestroyComponent();</pre></td>
+</tr><tr class="source-neutral">
+  <td>291</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    // External destruction is distinct from Queue release. Do not GC or dereference these invalid contexts.</pre></td>
+</tr><tr class="source-covered">
+  <td>292</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>293</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>294</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Invalid Actor/Component requests never create successful Dialogue pushes&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>295</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Manager-&gt;GetSceneEventList().Num(), 0);</pre></td>
+</tr><tr class="source-covered">
+  <td>296</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Invalid Actor/Component requests never emit Dialogue start&quot;), Starts, 0);</pre></td>
+</tr><tr class="source-covered">
+  <td>297</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;Queue does not destroy the Component owner&quot;), ComponentOwner-&gt;IsActorBeingDestroyed());</pre></td>
+</tr><tr class="source-covered">
+  <td>298</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;OnStartTransInDialogueSceneEventNative.Remove(StartHandle);</pre></td>
+</tr><tr class="source-covered">
+  <td>299</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    return !HasAnyErrors();</pre></td>
+</tr><tr class="source-covered">
+  <td>300</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>301</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>302</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueueFailurePathsReleaseAndAdvanceTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>303</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    &quot;Plugin.UnitTests.HorizonDialogue.QueueContext.FailurePathsReleaseAndAdvance&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>304</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>305</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>306</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueQueueFailurePathsReleaseAndAdvanceTest::RunTest(const FString&amp;)</pre></td>
+</tr><tr class="source-covered">
+  <td>307</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-neutral">
+  <td>308</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;</pre></td>
+</tr><tr class="source-covered">
+  <td>309</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!World.Initialize(*this)) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>310</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonSceneManager* Manager = World.CreateManager();</pre></td>
+</tr><tr class="source-covered">
+  <td>311</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>312</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Manager || !Queue) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>313</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    const TArray&lt;FSoftClassPath&gt; BadPaths = {</pre></td>
+</tr><tr class="source-neutral">
+  <td>314</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        FSoftClassPath(),</pre></td>
+</tr><tr class="source-neutral">
+  <td>315</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        FSoftClassPath(TEXT(&quot;/Game/HDQueueContextMissingScene.HDQueueContextMissingScene_C&quot;)),</pre></td>
+</tr><tr class="source-neutral">
+  <td>316</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        FSoftClassPath(AHorizonScene::StaticClass()),</pre></td>
+</tr><tr class="source-neutral">
+  <td>317</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        FSoftClassPath(UHorizonDialogueQueueContextTestObject::StaticClass())</pre></td>
+</tr><tr class="source-neutral">
+  <td>318</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    };</pre></td>
+</tr><tr class="source-covered">
+  <td>319</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    for (const FSoftClassPath&amp; Path : BadPaths)</pre></td>
+</tr><tr class="source-neutral">
+  <td>320</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-covered">
+  <td>321</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        if (Path.ToString() == TEXT(&quot;/Game/HDQueueContextMissingScene.HDQueueContextMissingScene_C&quot;))</pre></td>
+</tr><tr class="source-neutral">
+  <td>322</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-neutral">
+  <td>323</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            // StaticLoadClass -&gt; LoadObject -&gt; SafeLoadError emits this one exact missing-object warning.</pre></td>
+</tr><tr class="source-covered">
+  <td>324</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            AddExpectedErrorPlain(</pre></td>
+</tr><tr class="source-neutral">
+  <td>325</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                TEXT(&quot;Failed to find object &#x27;Class /Game/HDQueueContextMissingScene.HDQueueContextMissingScene_C&#x27;&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>326</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                EAutomationExpectedErrorFlags::Exact, 1);</pre></td>
+</tr><tr class="source-neutral">
+  <td>327</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#if !WITH_EDITOR</pre></td>
+</tr><tr class="source-neutral">
+  <td>328</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            // AsyncLoading2 honors LOAD_NoWarn in editor binaries, including EditorGame.</pre></td>
+</tr><tr class="source-neutral">
+  <td>329</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            // Cooked game binaries still emit this exact missing-package warning.</pre></td>
+</tr><tr class="source-covered">
+  <td>330</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            AddExpectedError(</pre></td>
+</tr><tr class="source-neutral">
+  <td>331</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                TEXT(&quot;^LoadPackage: SkipPackage: /Game/HDQueueContextMissingScene &quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>332</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                    &quot;\\(0x[0-9A-Fa-f]{16}\\) - The package to load does not exist on disk or in the loader$&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>333</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                EAutomationExpectedErrorFlags::Exact, 1);</pre></td>
+</tr><tr class="source-neutral">
+  <td>334</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#endif</pre></td>
+</tr><tr class="source-neutral">
+  <td>335</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-covered">
+  <td>336</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        if (Path == FSoftClassPath(UHorizonDialogueQueueContextTestObject::StaticClass()))</pre></td>
+</tr><tr class="source-neutral">
+  <td>337</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-neutral">
+  <td>338</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            // Exactly one deliberate mismatch; the requested base differs between RED and GREEN runtime.</pre></td>
+</tr><tr class="source-covered">
+  <td>339</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            AddExpectedError(</pre></td>
+</tr><tr class="source-neutral">
+  <td>340</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                TEXT(&quot;^Class /Script/HorizonDialogue\\.HorizonDialogueQueueContextTestObject &quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>341</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                    &quot;is not a child class of Class /Script/&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>342</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                    &quot;(HorizonFramework\\.HorizonSceneBase|HorizonDialogue\\.HorizonDialogueScene)$&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>343</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                EAutomationExpectedErrorFlags::Exact, 1);</pre></td>
+</tr><tr class="source-neutral">
+  <td>344</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-covered">
+  <td>345</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TWeakObjectPtr&lt;UObject&gt; Rejected = HorizonDialogueQueueContextTest::NewProbe();</pre></td>
+</tr><tr class="source-covered">
+  <td>346</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        FHorizonDialogueQueueInfo Info;</pre></td>
+</tr><tr class="source-covered">
+  <td>347</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Info.DialogueContext = Rejected.Get();</pre></td>
+</tr><tr class="source-covered">
+  <td>348</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Info.DialogueSceneClassPathList.Add(Path);</pre></td>
+</tr><tr class="source-covered">
+  <td>349</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestTrue(TEXT(&quot;Nonempty path list enters pending request&quot;), Queue-&gt;EnqueueDialogue(Info));</pre></td>
+</tr><tr class="source-covered">
+  <td>350</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>351</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;Invalid/load-failed/non-Dialogue path creates no manager event&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>352</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Manager-&gt;GetSceneEventList().Num(), 0);</pre></td>
+</tr><tr class="source-covered">
+  <td>353</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        HorizonDialogueQueueContextTest::CollectProbeGarbage();</pre></td>
+</tr><tr class="source-covered">
+  <td>354</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestFalse(TEXT(&quot;Failed path releases its plain context&quot;), Rejected.IsValid());</pre></td>
+</tr><tr class="source-covered">
+  <td>355</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        if (!Manager-&gt;GetSceneEventList().IsEmpty()) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>356</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-neutral">
+  <td>357</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>358</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    // A cached class already active in this manager makes Framework reject a second push.</pre></td>
+</tr><tr class="source-covered">
+  <td>359</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonDialogueQueueComponent* OtherQueue = World.CreateQueue(Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>360</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OtherQueue-&gt;EnqueueDialogueBySceneClass(nullptr, AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-covered">
+  <td>361</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(OtherQueue);</pre></td>
+</tr><tr class="source-covered">
+  <td>362</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonDialogueFrameworkTestScene* BusyScene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>363</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!BusyScene) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>364</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TWeakObjectPtr&lt;UObject&gt; PushRejected = HorizonDialogueQueueContextTest::NewProbe();</pre></td>
+</tr><tr class="source-covered">
+  <td>365</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;EnqueueDialogueBySceneClass(</pre></td>
+</tr><tr class="source-neutral">
+  <td>366</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        PushRejected.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-neutral">
+  <td>367</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    int32 BusyPushEnsureCount = 0;</pre></td>
+</tr><tr class="source-neutral">
+  <td>368</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-neutral">
+  <td>369</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        // Only this deliberate Framework rejection is captured before its structured stack logging.</pre></td>
+</tr><tr class="source-neutral">
+  <td>370</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        // The native API exposes expression/message, not file/line; scope is limited to this single pump.</pre></td>
+</tr><tr class="source-covered">
+  <td>371</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        FEnsureScope BusyPushEnsure([](const FEnsureHandlerArgs&amp; Args)</pre></td>
+</tr><tr class="source-neutral">
+  <td>372</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-neutral">
+  <td>373</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            return Args.Expression &amp;&amp; Args.Message</pre></td>
+</tr><tr class="source-neutral">
+  <td>374</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                &amp;&amp; FCStringAnsi::Strcmp(Args.Expression, &quot;false&quot;) == 0</pre></td>
+</tr><tr class="source-neutral">
+  <td>375</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                &amp;&amp; FCString::Strcmp(Args.Message,</pre></td>
+</tr><tr class="source-neutral">
+  <td>376</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                    TEXT(&quot;oops! can&#x27;t PushScene, please use PushSceneByClass_SingleInstance instead&quot;)) == 0;</pre></td>
+</tr><tr class="source-covered">
+  <td>377</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        });</pre></td>
+</tr><tr class="source-covered">
+  <td>378</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>379</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        BusyPushEnsureCount = BusyPushEnsure.GetCount();</pre></td>
+</tr><tr class="source-covered">
+  <td>380</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-neutral">
+  <td>381</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    // Assert after RAII restored the preceding thread-local handler. Unmatched ensures remain normal errors.</pre></td>
+</tr><tr class="source-covered">
+  <td>382</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Exactly one deliberate busy cached-push ensure was captured&quot;), BusyPushEnsureCount, 1);</pre></td>
+</tr><tr class="source-covered">
+  <td>383</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Rejected cached push creates no extra event&quot;), Manager-&gt;GetSceneEventList().Num(), 0);</pre></td>
+</tr><tr class="source-covered">
+  <td>384</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CollectProbeGarbage();</pre></td>
+</tr><tr class="source-covered">
+  <td>385</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;Rejected push releases its context&quot;), PushRejected.IsValid());</pre></td>
+</tr><tr class="source-covered">
+  <td>386</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TWeakObjectPtr&lt;UObject&gt; Next = HorizonDialogueQueueContextTest::NewProbe();</pre></td>
+</tr><tr class="source-covered">
+  <td>387</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;EnqueueDialogueBySceneClass(Next.Get(), AHorizonDialogueFrameworkTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-covered">
+  <td>388</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>389</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonPushSceneEvent* NextEvent = HorizonDialogueQueueContextTest::LastPush(Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>390</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestNotNull(TEXT(&quot;Next request progresses after all rejection paths&quot;), NextEvent);</pre></td>
+</tr><tr class="source-covered">
+  <td>391</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonDialogueScene* NextScene = NextEvent ? Cast&lt;AHorizonDialogueScene&gt;(NextEvent-&gt;GetTransInScene()) : nullptr;</pre></td>
+</tr><tr class="source-covered">
+  <td>392</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Next scene receives only the next context&quot;), NextScene</pre></td>
+</tr><tr class="source-neutral">
+  <td>393</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        &amp;&amp; NextScene-&gt;GetDialogueContext() == Next.Get());</pre></td>
+</tr><tr class="source-covered">
+  <td>394</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;SetSceneManager(nullptr);</pre></td>
+</tr><tr class="source-covered">
+  <td>395</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CollectProbeGarbage();</pre></td>
+</tr><tr class="source-covered">
+  <td>396</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;Abandoning next request releases its context&quot;), Next.IsValid());</pre></td>
+</tr><tr class="source-covered">
+  <td>397</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    return !HasAnyErrors();</pre></td>
+</tr><tr class="source-covered">
+  <td>398</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>399</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>400</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueueCachedCompletionClearsAssociationTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>401</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    &quot;Plugin.UnitTests.HorizonDialogue.QueueContext.CachedCompletionClearsAssociation&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>402</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>403</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>404</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueQueueCachedCompletionClearsAssociationTest::RunTest(const FString&amp;)</pre></td>
+</tr><tr class="source-covered">
+  <td>405</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-neutral">
+  <td>406</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;</pre></td>
+</tr><tr class="source-covered">
+  <td>407</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!World.Initialize(*this)) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>408</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonSceneManager* Manager = World.CreateManager();</pre></td>
+</tr><tr class="source-covered">
+  <td>409</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>410</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Manager || !Queue) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>411</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AActor* Context = World.GetWorld()-&gt;SpawnActor&lt;AActor&gt;();</pre></td>
+</tr><tr class="source-covered">
+  <td>412</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;EnqueueDialogueBySceneClass(Context, AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-covered">
+  <td>413</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>414</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonDialogueFrameworkTestScene* Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>415</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Scene) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>416</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Current pre-Init limitation remains: context was not visible during fresh Init&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>417</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Scene-&gt;bContextWasNullDuringInit);</pre></td>
+</tr><tr class="source-covered">
+  <td>418</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonRemoveSceneEvent* Event = HorizonDialogueQueueContextTest::BeginRemoval(*this, Manager, Scene);</pre></td>
+</tr><tr class="source-covered">
+  <td>419</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Event) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>420</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    bool bRemovalCallbackBeforeExit = false;</pre></td>
+</tr><tr class="source-covered">
+  <td>421</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    const FDelegateHandle FinishedHandle = Event-&gt;OnTransOutFinishedNative.AddLambda(</pre></td>
+</tr><tr class="source-neutral">
+  <td>422</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        [&amp;](UHorizonSceneEvent*) { bRemovalCallbackBeforeExit = Scene-&gt;ExitCount == 0; });</pre></td>
+</tr><tr class="source-neutral">
+  <td>423</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    // This callback is not a reentrant Queue-pump safe point: Framework still has to finalize Scene OnExit.</pre></td>
+</tr><tr class="source-neutral">
+  <td>424</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    // Retention must not strengthen that accepted ordering limitation into an after-Exit callback promise.</pre></td>
+</tr><tr class="source-covered">
+  <td>425</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Manager-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>426</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Manager-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>427</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Context remains associated until normal terminal removal&quot;), Scene-&gt;GetDialogueContext() == Context);</pre></td>
+</tr><tr class="source-covered">
+  <td>428</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Scene-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>429</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Framework native removal callback still precedes final Scene OnExit&quot;), bRemovalCallbackBeforeExit);</pre></td>
+</tr><tr class="source-covered">
+  <td>430</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestNull(TEXT(&quot;Normal completion clears cached scene association&quot;), Scene-&gt;GetDialogueContext());</pre></td>
+</tr><tr class="source-covered">
+  <td>431</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;Normal completion releases but never destroys external Actor context&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>432</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Context-&gt;IsActorBeingDestroyed());</pre></td>
+</tr><tr class="source-covered">
+  <td>433</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Manager-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>434</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;EnqueueDialogueBySceneClass(nullptr, AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-covered">
+  <td>435</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>436</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Next request reuses cached scene&quot;), HorizonDialogueQueueContextTest::LastPush(Manager)</pre></td>
+</tr><tr class="source-neutral">
+  <td>437</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        &amp;&amp; HorizonDialogueQueueContextTest::LastPush(Manager)-&gt;GetTransInScene() == Scene);</pre></td>
+</tr><tr class="source-covered">
+  <td>438</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestNull(TEXT(&quot;Null-context cached reuse cannot inherit old association&quot;), Scene-&gt;GetDialogueContext());</pre></td>
+</tr><tr class="source-covered">
+  <td>439</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Event-&gt;OnTransOutFinishedNative.Remove(FinishedHandle);</pre></td>
+</tr><tr class="source-covered">
+  <td>440</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    return !HasAnyErrors();</pre></td>
+</tr><tr class="source-covered">
+  <td>441</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>442</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>443</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueueStaleCleanupPreservesNewAssociationTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>444</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    &quot;Plugin.UnitTests.HorizonDialogue.QueueContext.StaleCleanupPreservesNewAssociation&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>445</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>446</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>447</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueQueueStaleCleanupPreservesNewAssociationTest::RunTest(const FString&amp;)</pre></td>
+</tr><tr class="source-covered">
+  <td>448</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-neutral">
+  <td>449</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;</pre></td>
+</tr><tr class="source-covered">
+  <td>450</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!World.Initialize(*this)) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>451</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonSceneManager* Manager = World.CreateManager();</pre></td>
+</tr><tr class="source-covered">
+  <td>452</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonDialogueQueueContextTestComponent* OldQueue = World.CreateQueue(Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>453</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonDialogueQueueContextTestComponent* NewQueue = World.CreateQueue(Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>454</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Manager || !OldQueue || !NewQueue) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>455</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TWeakObjectPtr&lt;UObject&gt; Context = HorizonDialogueQueueContextTest::NewProbe();</pre></td>
+</tr><tr class="source-covered">
+  <td>456</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OldQueue-&gt;EnqueueDialogueBySceneClass(</pre></td>
+</tr><tr class="source-neutral">
+  <td>457</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Context.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-covered">
+  <td>458</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(OldQueue);</pre></td>
+</tr><tr class="source-covered">
+  <td>459</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonDialogueFrameworkTestScene* Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>460</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Scene) { return false; }</pre></td>
+</tr><tr class="source-neutral">
+  <td>461</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>462</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonRemoveSceneEvent* OldRemoval = HorizonDialogueQueueContextTest::BeginRemoval(*this, Manager, Scene);</pre></td>
+</tr><tr class="source-covered">
+  <td>463</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!OldRemoval) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>464</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    bool bDynamicCallbackRan = false;</pre></td>
+</tr><tr class="source-covered">
+  <td>465</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    bool bOldRequestWasTrackedBeforeNative = false;</pre></td>
+</tr><tr class="source-covered">
+  <td>466</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    bool bNewRequestAccepted = false;</pre></td>
+</tr><tr class="source-covered">
+  <td>467</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    bool bSameObjectAssociationVisibleInCallback = false;</pre></td>
+</tr><tr class="source-covered">
+  <td>468</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OldQueue-&gt;RemovalBlueprintCallback = [&amp;](UHorizonSceneEvent* CompletedEvent)</pre></td>
+</tr><tr class="source-covered">
+  <td>469</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-covered">
+  <td>470</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        bDynamicCallbackRan = true;</pre></td>
+</tr><tr class="source-covered">
+  <td>471</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        bOldRequestWasTrackedBeforeNative = CompletedEvent == OldRemoval</pre></td>
+</tr><tr class="source-neutral">
+  <td>472</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            &amp;&amp; OldQueue-&gt;GetTrackedScene() == Scene &amp;&amp; OldQueue-&gt;GetTrackedRemoval() == OldRemoval;</pre></td>
+</tr><tr class="source-neutral">
+  <td>473</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        // The dynamic event completion precedes old Queue&#x27;s already-bound native cleanup.</pre></td>
+</tr><tr class="source-neutral">
+  <td>474</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        // Public reassignment is weak, while the actual new pending Queue request supplies retention.</pre></td>
+</tr><tr class="source-covered">
+  <td>475</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Scene-&gt;SetDialogueContext(Context.Get());</pre></td>
+</tr><tr class="source-covered">
+  <td>476</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        bNewRequestAccepted = NewQueue-&gt;EnqueueDialogueBySceneClass(</pre></td>
+</tr><tr class="source-neutral">
+  <td>477</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Context.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-covered">
+  <td>478</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        bSameObjectAssociationVisibleInCallback = Scene-&gt;GetDialogueContext() == Context.Get();</pre></td>
+</tr><tr class="source-neutral">
+  <td>479</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        // Do not pump here: Scene is still TransOut and final OnExit has not run.</pre></td>
+</tr><tr class="source-covered">
+  <td>480</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    };</pre></td>
+</tr><tr class="source-covered">
+  <td>481</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OldRemoval-&gt;OnTransOutFinished.AddDynamic(</pre></td>
+</tr><tr class="source-neutral">
+  <td>482</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        OldQueue, &amp;UHorizonDialogueQueueContextTestComponent::ObserveRemovalBlueprintCompletion);</pre></td>
+</tr><tr class="source-covered">
+  <td>483</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Manager-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>484</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Manager-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>485</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Old removal is bound before terminal dynamic/native dispatch&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>486</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        OldQueue-&gt;GetTrackedScene() == Scene &amp;&amp; OldQueue-&gt;GetTrackedRemoval() == OldRemoval);</pre></td>
+</tr><tr class="source-covered">
+  <td>487</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Scene-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>488</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Actual old dynamic completion callback ran&quot;), bDynamicCallbackRan);</pre></td>
+</tr><tr class="source-covered">
+  <td>489</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Old Queue still tracked old request when newer association was installed&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>490</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        bOldRequestWasTrackedBeforeNative);</pre></td>
+</tr><tr class="source-covered">
+  <td>491</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Actual new pending Queue request was accepted in dynamic completion&quot;), bNewRequestAccepted);</pre></td>
+</tr><tr class="source-covered">
+  <td>492</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Identical public setter association was visible immediately&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>493</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        bSameObjectAssociationVisibleInCallback);</pre></td>
+</tr><tr class="source-covered">
+  <td>494</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestNull(TEXT(&quot;Old native terminal cleanup clears old scene bookkeeping&quot;), OldQueue-&gt;GetTrackedScene());</pre></td>
+</tr><tr class="source-covered">
+  <td>495</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestNull(TEXT(&quot;Old native terminal cleanup clears old removal bookkeeping&quot;), OldQueue-&gt;GetTrackedRemoval());</pre></td>
+</tr><tr class="source-covered">
+  <td>496</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Old native cleanup preserves newer identical context association&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>497</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Scene-&gt;GetDialogueContext() == Context.Get());</pre></td>
+</tr><tr class="source-covered">
+  <td>498</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OldRemoval-&gt;OnTransOutFinished.RemoveDynamic(</pre></td>
+</tr><tr class="source-neutral">
+  <td>499</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        OldQueue, &amp;UHorizonDialogueQueueContextTestComponent::ObserveRemovalBlueprintCompletion);</pre></td>
+</tr><tr class="source-covered">
+  <td>500</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OldQueue-&gt;RemovalBlueprintCallback = nullptr;</pre></td>
+</tr><tr class="source-covered">
+  <td>501</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CollectProbeGarbage();</pre></td>
+</tr><tr class="source-covered">
+  <td>502</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;New pending request, not public setter, retains context through old cleanup&quot;), Context.IsValid());</pre></td>
+</tr><tr class="source-covered">
+  <td>503</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Context.IsValid()) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>504</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Manager-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>505</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(NewQueue);</pre></td>
+</tr><tr class="source-covered">
+  <td>506</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonDialogueFrameworkTestScene* NewScene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>507</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!NewScene) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>508</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;New Queue owns the same cached scene&quot;), NewScene == Scene);</pre></td>
+</tr><tr class="source-covered">
+  <td>509</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OldQueue-&gt;SetSceneManager(nullptr);</pre></td>
+</tr><tr class="source-covered">
+  <td>510</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Stale cleanup cannot clear newer same-scene same-context association&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>511</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        NewScene-&gt;GetDialogueContext() == Context.Get());</pre></td>
+</tr><tr class="source-covered">
+  <td>512</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CollectProbeGarbage();</pre></td>
+</tr><tr class="source-covered">
+  <td>513</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;New Queue request remains the strong retention owner&quot;), Context.IsValid());</pre></td>
+</tr><tr class="source-covered">
+  <td>514</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;New association remains visible after old cleanup and GC&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>515</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Context.IsValid() &amp;&amp; NewScene-&gt;GetDialogueContext() == Context.Get());</pre></td>
+</tr><tr class="source-covered">
+  <td>516</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    NewQueue-&gt;SetSceneManager(nullptr);</pre></td>
+</tr><tr class="source-covered">
+  <td>517</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestNull(TEXT(&quot;New request can release its own scene association&quot;), NewScene-&gt;GetDialogueContext());</pre></td>
+</tr><tr class="source-covered">
+  <td>518</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CollectProbeGarbage();</pre></td>
+</tr><tr class="source-covered">
+  <td>519</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;All request releases leave no retained context&quot;), Context.IsValid());</pre></td>
+</tr><tr class="source-covered">
+  <td>520</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    return !HasAnyErrors();</pre></td>
+</tr><tr class="source-covered">
+  <td>521</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>522</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>523</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueueCancellationAndLoneInvalidationTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>524</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    &quot;Plugin.UnitTests.HorizonDialogue.QueueContext.CancellationAndLoneInvalidation&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>525</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>526</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>527</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueQueueCancellationAndLoneInvalidationTest::RunTest(const FString&amp;)</pre></td>
+</tr><tr class="source-covered">
+  <td>528</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-neutral">
+  <td>529</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;</pre></td>
+</tr><tr class="source-covered">
+  <td>530</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!World.Initialize(*this)) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>531</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonSceneManager* Manager = World.CreateManager();</pre></td>
+</tr><tr class="source-covered">
+  <td>532</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>533</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Manager || !Queue) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>534</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TWeakObjectPtr&lt;UObject&gt; Active = HorizonDialogueQueueContextTest::NewProbe();</pre></td>
+</tr><tr class="source-covered">
+  <td>535</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TWeakObjectPtr&lt;UObject&gt; Pending = HorizonDialogueQueueContextTest::NewProbe();</pre></td>
+</tr><tr class="source-covered">
+  <td>536</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;EnqueueDialogueBySceneClass(Active.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-covered">
+  <td>537</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;EnqueueDialogueBySceneClass(Pending.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-covered">
+  <td>538</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>539</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonDialogueFrameworkTestScene* Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>540</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Scene) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>541</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonRemoveSceneEvent* Removal = HorizonDialogueQueueContextTest::BeginRemoval(*this, Manager, Scene);</pre></td>
+</tr><tr class="source-covered">
+  <td>542</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Removal) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>543</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TStrongObjectPtr&lt;UHorizonRemoveSceneEvent&gt; RetainedRemoval(Removal);</pre></td>
+</tr><tr class="source-covered">
+  <td>544</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    int32 Successes = 0;</pre></td>
+</tr><tr class="source-covered">
+  <td>545</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    const FDelegateHandle SuccessHandle = Removal-&gt;OnTransOutFinishedNative.AddLambda(</pre></td>
+</tr><tr class="source-neutral">
+  <td>546</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        [&amp;](UHorizonSceneEvent*) { ++Successes; });</pre></td>
+</tr><tr class="source-covered">
+  <td>547</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Manager-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>548</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Manager-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>549</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Manager-&gt;Destroy();</pre></td>
+</tr><tr class="source-covered">
+  <td>550</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Manager teardown cancels removal&quot;), RetainedRemoval-&gt;WasCancelled());</pre></td>
+</tr><tr class="source-covered">
+  <td>551</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>552</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Cancellation does not report normal completion&quot;), Successes, 0);</pre></td>
+</tr><tr class="source-covered">
+  <td>553</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CollectProbeGarbage();</pre></td>
+</tr><tr class="source-covered">
+  <td>554</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;Cancelled manager abandonment releases old active context&quot;), Active.IsValid());</pre></td>
+</tr><tr class="source-covered">
+  <td>555</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!TestTrue(TEXT(&quot;Cancellation preserves pending context for explicit recovery&quot;), Pending.IsValid()))</pre></td>
+</tr><tr class="source-neutral">
+  <td>556</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-neutral">
+  <td>557</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        // Continue the independent lone-invalidation characterization without dequeuing the RED stale pointer.</pre></td>
+</tr><tr class="source-uncovered">
+  <td>558</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Queue-&gt;EndPlay(EEndPlayReason::Destroyed);</pre></td>
+</tr><tr class="source-uncovered">
+  <td>559</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Queue = World.CreateQueue(nullptr);</pre></td>
+</tr><tr class="source-uncovered">
+  <td>560</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Pending = HorizonDialogueQueueContextTest::NewProbe();</pre></td>
+</tr><tr class="source-uncovered">
+  <td>561</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Queue-&gt;EnqueueDialogueBySceneClass(</pre></td>
+</tr><tr class="source-neutral">
+  <td>562</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Pending.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false);</pre></td>
+</tr><tr class="source-neutral">
+  <td>563</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-covered">
+  <td>564</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonSceneManager* Replacement = World.CreateManager();</pre></td>
+</tr><tr class="source-covered">
+  <td>565</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Queue-&gt;SetSceneManager(Replacement);</pre></td>
+</tr><tr class="source-covered">
+  <td>566</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>567</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Replacement);</pre></td>
+</tr><tr class="source-covered">
+  <td>568</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Scene) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>569</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>570</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Recovered lone active request keeps Queue health tick enabled&quot;), Queue-&gt;IsComponentTickEnabled());</pre></td>
+</tr><tr class="source-covered">
+  <td>571</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Scene-&gt;Destroy();</pre></td>
+</tr><tr class="source-covered">
+  <td>572</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>573</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::CollectProbeGarbage();</pre></td>
+</tr><tr class="source-covered">
+  <td>574</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;Lone destroyed active scene releases context without a pending request&quot;), Pending.IsValid());</pre></td>
+</tr><tr class="source-covered">
+  <td>575</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    RetainedRemoval-&gt;OnTransOutFinishedNative.Remove(SuccessHandle);</pre></td>
+</tr><tr class="source-covered">
+  <td>576</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    return !HasAnyErrors();</pre></td>
+</tr><tr class="source-covered">
+  <td>577</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>578</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>579</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueQueuePublicFlagsAndZOrderInertTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>580</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    &quot;Plugin.UnitTests.HorizonDialogue.QueueContext.PublicFlagsAndZOrderInert&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>581</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HORIZON_DIALOGUE_QUEUE_CONTEXT_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>582</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>583</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueQueuePublicFlagsAndZOrderInertTest::RunTest(const FString&amp;)</pre></td>
+</tr><tr class="source-covered">
+  <td>584</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-covered">
+  <td>585</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HorizonDialogueQueueContextTest::FScopedQueueContextTestWorld World;</pre></td>
+</tr><tr class="source-covered">
+  <td>586</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!World.Initialize(*this)) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>587</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonSceneManager* Manager = World.CreateManager();</pre></td>
+</tr><tr class="source-covered">
+  <td>588</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonDialogueQueueComponent* Queue = World.CreateQueue(Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>589</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Manager || !Queue) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>590</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AActor* Context = World.GetWorld()-&gt;SpawnActor&lt;AActor&gt;();</pre></td>
+</tr><tr class="source-covered">
+  <td>591</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    for (bool bDestroyFlag : { false, true })</pre></td>
+</tr><tr class="source-neutral">
+  <td>592</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-covered">
+  <td>593</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestTrue(TEXT(&quot;Both existing Boolean values accept the request&quot;), Queue-&gt;EnqueueDialogueBySceneClass(</pre></td>
+</tr><tr class="source-neutral">
+  <td>594</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Context, AHorizonDialogueFrameworkCachedTestScene::StaticClass(), bDestroyFlag));</pre></td>
+</tr><tr class="source-covered">
+  <td>595</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>596</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        AHorizonDialogueFrameworkTestScene* Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>597</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        if (!Scene) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>598</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestTrue(TEXT(&quot;Both Boolean values preserve context association while active&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>599</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Scene-&gt;GetDialogueContext() == Context);</pre></td>
+</tr><tr class="source-covered">
+  <td>600</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        HorizonDialogueQueueContextTest::CompleteRemoval(*this, Manager, Scene);</pre></td>
+</tr><tr class="source-covered">
+  <td>601</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestNull(TEXT(&quot;Both inert flags release association on normal completion&quot;), Scene-&gt;GetDialogueContext());</pre></td>
+</tr><tr class="source-covered">
+  <td>602</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestFalse(TEXT(&quot;Neither Boolean value destroys Actor context&quot;), Context-&gt;IsActorBeingDestroyed());</pre></td>
+</tr><tr class="source-neutral">
+  <td>603</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-covered">
+  <td>604</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FHorizonDialogueQueueInfo Info;</pre></td>
+</tr><tr class="source-covered">
+  <td>605</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestNull(TEXT(&quot;Public request default context remains null&quot;), Info.DialogueContext);</pre></td>
+</tr><tr class="source-covered">
+  <td>606</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Public request default zOrder remains minus one&quot;), Info.zOrder, -1);</pre></td>
+</tr><tr class="source-covered">
+  <td>607</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;Empty class path list remains rejected&quot;), Queue-&gt;EnqueueDialogue(Info));</pre></td>
+</tr><tr class="source-covered">
+  <td>608</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Info.DialogueSceneClassPathList.Add(FSoftClassPath(AHorizonDialogueFrameworkCachedTestScene::StaticClass()));</pre></td>
+</tr><tr class="source-covered">
+  <td>609</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    for (int32 RequestedZOrder : { -1, 314 })</pre></td>
+</tr><tr class="source-neutral">
+  <td>610</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-covered">
+  <td>611</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Info.zOrder = RequestedZOrder;</pre></td>
+</tr><tr class="source-covered">
+  <td>612</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Queue-&gt;EnqueueDialogue(Info);</pre></td>
+</tr><tr class="source-covered">
+  <td>613</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        HorizonDialogueQueueContextTest::PumpQueue(Queue);</pre></td>
+</tr><tr class="source-covered">
+  <td>614</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        AHorizonDialogueFrameworkTestScene* Scene = HorizonDialogueQueueContextTest::CompletePush(*this, Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>615</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        if (!Scene) { return false; }</pre></td>
+</tr><tr class="source-covered">
+  <td>616</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestNull(TEXT(&quot;Explicit null context remains supported&quot;), Scene-&gt;GetDialogueContext());</pre></td>
+</tr><tr class="source-covered">
+  <td>617</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;Queue zOrder remains inert rather than changing Scene zOrder&quot;), Scene-&gt;zOrder,</pre></td>
+</tr><tr class="source-neutral">
+  <td>618</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            GetDefault&lt;AHorizonDialogueFrameworkCachedTestScene&gt;()-&gt;zOrder);</pre></td>
+</tr><tr class="source-covered">
+  <td>619</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        HorizonDialogueQueueContextTest::CompleteRemoval(*this, Manager, Scene);</pre></td>
+</tr><tr class="source-neutral">
+  <td>620</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-covered">
+  <td>621</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    return !HasAnyErrors();</pre></td>
+</tr><tr class="source-covered">
+  <td>622</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>623</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>624</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#endif</pre></td>
+</tr></tbody>
+  </table>
+</section>
+
+<section class="section">
+  <h2>Source lookup</h2>
+  <p>Status: <strong>embedded</strong></p>
+  <p>Resolved path hint: <code>C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Plugins\HorizonDialoguePlugin\Source\HorizonDialogue\Private\Test\HorizonDialogueQueueContextRetentionTests.cpp</code></p>
+  <details><summary>Tried paths</summary><ul><li><code>C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Plugins\HorizonDialoguePlugin\Source\HorizonDialogue\Private\Test\HorizonDialogueQueueContextRetentionTests.cpp</code></li><li><code>C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Plugins\HorizonDialoguePlugin\Source\HorizonDialogue\Private\Test\HorizonDialogueQueueContextRetentionTests.cpp</code></li><li><code>C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Source\HorizonDialogue\Private\Test\HorizonDialogueQueueContextRetentionTests.cpp</code></li></ul></details>
+</section>
+<p class="footer"><a href="../index.html">Back to coverage index</a> · <a href="../modules/plugins-horizondialogueplugin-source-horizondial-504ec1262623.html">Back to module</a></p>
+
+  </main>
+  <script>const t=document.getElementById("source-table"),b=document.getElementById("blame-toggle");b&&b.addEventListener("change",()=>t.classList.toggle("blame-on",b.checked));</script>
+</body>
+</html>

@@ -1,0 +1,3415 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HorizonDialogueRuntimeRegressionTests.cpp Coverage</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --bg: #0b1020;
+  --panel: color-mix(in srgb, canvas 92%, #5b7fff 8%);
+  --panel-strong: color-mix(in srgb, canvas 84%, #5b7fff 16%);
+  --text: canvastext;
+  --muted: color-mix(in srgb, canvastext 68%, transparent);
+  --border: color-mix(in srgb, canvastext 12%, transparent);
+  --accent: #6a8cff;
+  --accent-soft: color-mix(in srgb, #6a8cff 20%, transparent);
+  --good: #1f8f4e;
+  --warn: #b98500;
+  --bad: #c13232;
+  --shadow: 0 18px 44px rgba(8, 12, 24, 0.14);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: Inter, Segoe UI, Arial, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top, rgba(106, 140, 255, 0.12), transparent 32%),
+    linear-gradient(180deg, color-mix(in srgb, canvas 97%, #0b1020 3%), canvas 20%);
+}
+
+a { color: var(--accent); }
+code, pre { font-family: Consolas, SFMono-Regular, monospace; }
+code {
+  font-size: 0.95em;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 32px 24px 48px;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.08;
+}
+
+.hero p {
+  margin: 12px 0 0;
+  max-width: 74ch;
+  color: var(--muted);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, canvas 90%, #6a8cff 10%);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.section {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+
+.section h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+
+.muted { color: var(--muted); }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: color-mix(in srgb, canvas 92%, #6a8cff 8%);
+}
+
+.card .label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.card .value {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.card .value.compact {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.card .detail {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.link-list {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.link-card {
+  display: block;
+  padding: 16px;
+  border-radius: 16px;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, canvas 88%, #6a8cff 12%);
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.link-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, canvas 84%, #6a8cff 16%);
+}
+
+.link-card strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+
+.link-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.coverage-report-table {
+  table-layout: fixed;
+}
+
+.coverage-report-table col.file-col { width: 62%; }
+.coverage-report-table col.name-col { width: 26%; }
+.coverage-report-table col.line-col { width: 6%; }
+.coverage-report-table col.branch-col { width: 6%; }
+
+.coverage-report-table td code {
+  display: block;
+  max-width: 100%;
+}
+
+th, td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+thead th {
+  background: color-mix(in srgb, canvas 82%, #6a8cff 18%);
+  font-size: 13px;
+}
+
+tbody tr:hover td {
+  background: color-mix(in srgb, canvas 92%, #6a8cff 8%);
+}
+
+.metric-good { color: var(--good); }
+.metric-warn { color: var(--warn); }
+.metric-bad { color: var(--bad); }
+.metric-na { color: var(--muted); }
+
+.report-card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.report-card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: color-mix(in srgb, canvas 92%, #6a8cff 8%);
+}
+
+.report-card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.report-card ul {
+  margin: 12px 0 0;
+  padding-left: 18px;
+}
+
+.footer {
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.breadcrumbs a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumbs .sep {
+  opacity: 0.65;
+}
+
+@media (max-width: 720px) {
+  .page { padding: 24px 16px 36px; }
+  .section { padding: 16px; }
+  th, td { padding: 9px 10px; }
+}
+.source-table td pre { margin: 0; white-space: pre-wrap; word-break: break-word; }
+               .source-covered td { background: rgba(31, 143, 78, 0.20); }
+               .source-uncovered td { background: rgba(193, 50, 50, 0.18); }
+               .source-covered td:nth-child(2) { color: #1f8f4e; font-weight: 700; }
+               .source-uncovered td:nth-child(2) { color: #c13232; font-weight: 700; }
+               .last-mod { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+               .last-mod-summary { color: var(--accent); }
+               </style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Kano C++ Test Reports</p>
+        <h1>HorizonDialogueRuntimeRegressionTests.cpp</h1>
+        <p>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueRuntimeRegressionTests.cpp · Per-file coverage drilldown with source embedded at report generation time when resolvable.</p>
+      </div>
+      <div class="chip-row"><span class="chip">Line: 96.13%</span></div>
+    </header>
+    
+<nav class="breadcrumbs"><a href="../index.html">Coverage</a><span class="sep">/</span><a href="../modules/plugins-horizondialogueplugin-source-horizondial-504ec1262623.html">Plugins/HorizonDialoguePlugin/Source/HorizonDialogue</a><span class="sep">/</span><span>HorizonDialogueRuntimeRegressionTests.cpp</span></nav>
+
+<section class="section">
+  <h2>File overview</h2>
+  <div class="card-grid">
+    <div class="card"><span class="label">Module</span><div class="value compact">Plugins/HorizonDialoguePlugin/Source/HorizonDialogue</div></div>
+    <div class="card"><span class="label">Line coverage</span><div class="value metric-good">96.13%</div></div>
+    
+  </div>
+</section>
+<section class="section">
+  <h2>Line hits</h2>
+  
+  <table class="source-table" id="source-table">
+    <thead><tr><th>Line</th><th class="no-blame">Hits</th><th class="blame">Blame</th><th>Code</th></tr></thead>
+    <tbody><tr class="source-neutral">
+  <td>1</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#if WITH_DEV_AUTOMATION_TESTS</pre></td>
+</tr><tr class="source-neutral">
+  <td>2</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>3</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;HorizonDialoguePrivate.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>4</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>5</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>// Core</pre></td>
+</tr><tr class="source-neutral">
+  <td>6</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Misc/AutomationTest.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>7</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Misc/EngineVersionComparison.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>8</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Misc/ScopeExit.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>9</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Templates/UnrealTemplate.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>10</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Tests/EnsureScope.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>11</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>12</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>// Engine</pre></td>
+</tr><tr class="source-neutral">
+  <td>13</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Blueprint/WidgetTree.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>14</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Components/ChildActorComponent.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>15</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Components/CanvasPanel.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>16</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Engine/Engine.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>17</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Engine/World.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>18</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>19</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>// HorizonDialogue</pre></td>
+</tr><tr class="source-neutral">
+  <td>20</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Actor/Scene/HorizonDialogueScene.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>21</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Component/HorizonDialogueEngine.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>22</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Component/HorizonDialogueQueueComponent.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>23</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Event/Widget/HorizonDialogueEventDisplayChoice.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>24</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Event/Widget/HorizonDialogueEventDisplayDialogueMsgTextBlock.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>25</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Event/Widget/HorizonDialogueEventSetWidgetList.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>26</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;HorizonDialogueEngineProxy.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>27</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Settings/HorizonDialogueRuntimeSettings.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>28</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Test/HorizonDialogueGameInstanceTestTypes.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>29</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;HorizonDialogueFunctionLibrary.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>30</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Actor/HorizonSceneManager.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>31</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Struct/HorizonDialogueTableRow.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>32</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;UObject/Package.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>33</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>34</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>// HorizonTween</pre></td>
+</tr><tr class="source-neutral">
+  <td>35</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Actor/HorizonTweenSystem.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>36</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Event/HorizonTweenEvent.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>37</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>38</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>// HorizonUI</pre></td>
+</tr><tr class="source-neutral">
+  <td>39</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Widget/Blueprint/HorizonUserWidget.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>40</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#include &quot;Widget/Components/HorizonDialogueMsgTextBlock.h&quot;</pre></td>
+</tr><tr class="source-neutral">
+  <td>41</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>42</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#if UE_VERSION_OLDER_THAN(5,5,0)</pre></td>
+</tr><tr class="source-neutral">
+  <td>43</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#define HORIZON_DIALOGUE_TEST_FLAGS \</pre></td>
+</tr><tr class="source-neutral">
+  <td>44</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter</pre></td>
+</tr><tr class="source-neutral">
+  <td>45</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#else</pre></td>
+</tr><tr class="source-neutral">
+  <td>46</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#define HORIZON_DIALOGUE_TEST_FLAGS \</pre></td>
+</tr><tr class="source-neutral">
+  <td>47</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter</pre></td>
+</tr><tr class="source-neutral">
+  <td>48</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#endif</pre></td>
+</tr><tr class="source-neutral">
+  <td>49</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>50</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>namespace</pre></td>
+</tr><tr class="source-neutral">
+  <td>51</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-neutral">
+  <td>52</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	class FScopedHorizonDialogueTestWorld</pre></td>
+</tr><tr class="source-neutral">
+  <td>53</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	{</pre></td>
+</tr><tr class="source-neutral">
+  <td>54</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	public:</pre></td>
+</tr><tr class="source-covered">
+  <td>55</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		FScopedHorizonDialogueTestWorld()</pre></td>
+</tr><tr class="source-neutral">
+  <td>56</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		{</pre></td>
+</tr><tr class="source-neutral">
+  <td>57</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			if (!GEngine)</pre></td>
+</tr><tr class="source-neutral">
+  <td>58</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			{</pre></td>
+</tr><tr class="source-neutral">
+  <td>59</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>				return;</pre></td>
+</tr><tr class="source-neutral">
+  <td>60</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			}</pre></td>
+</tr><tr class="source-neutral">
+  <td>61</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>62</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			World = UWorld::CreateWorld(EWorldType::Game, false);</pre></td>
+</tr><tr class="source-covered">
+  <td>63</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			if (!World)</pre></td>
+</tr><tr class="source-neutral">
+  <td>64</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			{</pre></td>
+</tr><tr class="source-neutral">
+  <td>65</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>				return;</pre></td>
+</tr><tr class="source-neutral">
+  <td>66</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			}</pre></td>
+</tr><tr class="source-neutral">
+  <td>67</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>68</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			FWorldContext&amp; WorldContext = GEngine-&gt;CreateNewWorldContext(EWorldType::Game);</pre></td>
+</tr><tr class="source-covered">
+  <td>69</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			WorldContext.SetCurrentWorld(World);</pre></td>
+</tr><tr class="source-covered">
+  <td>70</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			World-&gt;InitializeActorsForPlay(FURL{});</pre></td>
+</tr><tr class="source-covered">
+  <td>71</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			World-&gt;BeginPlay();</pre></td>
+</tr><tr class="source-covered">
+  <td>72</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		}</pre></td>
+</tr><tr class="source-neutral">
+  <td>73</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>74</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		~FScopedHorizonDialogueTestWorld()</pre></td>
+</tr><tr class="source-neutral">
+  <td>75</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		{</pre></td>
+</tr><tr class="source-neutral">
+  <td>76</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			if (World)</pre></td>
+</tr><tr class="source-neutral">
+  <td>77</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			{</pre></td>
+</tr><tr class="source-neutral">
+  <td>78</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>				World-&gt;EndPlay(EEndPlayReason::Quit);</pre></td>
+</tr><tr class="source-neutral">
+  <td>79</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>				World-&gt;DestroyWorld(false);</pre></td>
+</tr><tr class="source-neutral">
+  <td>80</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>				GEngine-&gt;DestroyWorldContext(World);</pre></td>
+</tr><tr class="source-neutral">
+  <td>81</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			}</pre></td>
+</tr><tr class="source-neutral">
+  <td>82</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		}</pre></td>
+</tr><tr class="source-neutral">
+  <td>83</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>84</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		UWorld* GetWorld() const</pre></td>
+</tr><tr class="source-neutral">
+  <td>85</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		{</pre></td>
+</tr><tr class="source-neutral">
+  <td>86</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			return World;</pre></td>
+</tr><tr class="source-neutral">
+  <td>87</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		}</pre></td>
+</tr><tr class="source-neutral">
+  <td>88</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>89</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		AHorizonDialogueScene* SpawnDialogueScene() const</pre></td>
+</tr><tr class="source-neutral">
+  <td>90</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		{</pre></td>
+</tr><tr class="source-neutral">
+  <td>91</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			if (!World)</pre></td>
+</tr><tr class="source-neutral">
+  <td>92</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			{</pre></td>
+</tr><tr class="source-neutral">
+  <td>93</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>				return nullptr;</pre></td>
+</tr><tr class="source-neutral">
+  <td>94</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			}</pre></td>
+</tr><tr class="source-neutral">
+  <td>95</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>96</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			AHorizonDialogueScene* Scene = World-&gt;SpawnActorDeferred&lt;AHorizonDialogueScene&gt;(</pre></td>
+</tr><tr class="source-neutral">
+  <td>97</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>				AHorizonDialogueScene::StaticClass(), FTransform::Identity);</pre></td>
+</tr><tr class="source-neutral">
+  <td>98</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			if (Scene)</pre></td>
+</tr><tr class="source-neutral">
+  <td>99</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			{</pre></td>
+</tr><tr class="source-neutral">
+  <td>100</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>				Scene-&gt;TweenSystemClass = nullptr;</pre></td>
+</tr><tr class="source-neutral">
+  <td>101</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>				Scene-&gt;FinishSpawning(FTransform::Identity);</pre></td>
+</tr><tr class="source-neutral">
+  <td>102</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			}</pre></td>
+</tr><tr class="source-neutral">
+  <td>103</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			return Scene;</pre></td>
+</tr><tr class="source-neutral">
+  <td>104</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		}</pre></td>
+</tr><tr class="source-neutral">
+  <td>105</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>106</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	private:</pre></td>
+</tr><tr class="source-covered">
+  <td>107</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		UWorld* World = nullptr;</pre></td>
+</tr><tr class="source-neutral">
+  <td>108</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	};</pre></td>
+</tr><tr class="source-neutral">
+  <td>109</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>110</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	UHorizonUserWidget* MakeDialogueWidget(UWorld* World, AHorizonDialogueScene* Scene)</pre></td>
+</tr><tr class="source-covered">
+  <td>111</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	{</pre></td>
+</tr><tr class="source-covered">
+  <td>112</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		if (!World || !Scene)</pre></td>
+</tr><tr class="source-neutral">
+  <td>113</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		{</pre></td>
+</tr><tr class="source-uncovered">
+  <td>114</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			return nullptr;</pre></td>
+</tr><tr class="source-neutral">
+  <td>115</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		}</pre></td>
+</tr><tr class="source-neutral">
+  <td>116</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>117</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		UHorizonUserWidget* UserWidget = NewObject&lt;UHorizonUserWidget&gt;(World, NAME_None, RF_Transient);</pre></td>
+</tr><tr class="source-covered">
+  <td>118</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		if (!UserWidget)</pre></td>
+</tr><tr class="source-neutral">
+  <td>119</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		{</pre></td>
+</tr><tr class="source-neutral">
+  <td>120</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			return nullptr;</pre></td>
+</tr><tr class="source-neutral">
+  <td>121</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		}</pre></td>
+</tr><tr class="source-neutral">
+  <td>122</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>123</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		UserWidget-&gt;WidgetTree = NewObject&lt;UWidgetTree&gt;(UserWidget, TEXT(&quot;TestWidgetTree&quot;), RF_Transient);</pre></td>
+</tr><tr class="source-covered">
+  <td>124</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		if (!UserWidget-&gt;WidgetTree)</pre></td>
+</tr><tr class="source-neutral">
+  <td>125</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		{</pre></td>
+</tr><tr class="source-neutral">
+  <td>126</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			return nullptr;</pre></td>
+</tr><tr class="source-neutral">
+  <td>127</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		}</pre></td>
+</tr><tr class="source-neutral">
+  <td>128</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>129</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		UHorizonDialogueMsgTextBlock* DialogueText =</pre></td>
+</tr><tr class="source-neutral">
+  <td>130</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			UserWidget-&gt;WidgetTree-&gt;ConstructWidget&lt;UHorizonDialogueMsgTextBlock&gt;(</pre></td>
+</tr><tr class="source-neutral">
+  <td>131</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>				UHorizonDialogueMsgTextBlock::StaticClass(), TEXT(&quot;DialogueText&quot;));</pre></td>
+</tr><tr class="source-covered">
+  <td>132</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		if (!DialogueText)</pre></td>
+</tr><tr class="source-neutral">
+  <td>133</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		{</pre></td>
+</tr><tr class="source-neutral">
+  <td>134</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			return nullptr;</pre></td>
+</tr><tr class="source-neutral">
+  <td>135</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		}</pre></td>
+</tr><tr class="source-neutral">
+  <td>136</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>137</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		UserWidget-&gt;WidgetTree-&gt;RootWidget = DialogueText;</pre></td>
+</tr><tr class="source-covered">
+  <td>138</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		Scene-&gt;SetWidgetClass(UHorizonUserWidget::StaticClass());</pre></td>
+</tr><tr class="source-covered">
+  <td>139</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		Scene-&gt;DefaultDialogueTextWidgetName = DialogueText-&gt;GetFName();</pre></td>
+</tr><tr class="source-covered">
+  <td>140</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		return UserWidget;</pre></td>
+</tr><tr class="source-covered">
+  <td>141</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	}</pre></td>
+</tr><tr class="source-neutral">
+  <td>142</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>143</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>144</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(</pre></td>
+</tr><tr class="source-neutral">
+  <td>145</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	FHorizonDialogueSoundSequenceFlagForwardingTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>146</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	&quot;Plugin.UnitTests.HorizonDialogue.EngineProxy.SoundSequenceForwardsFlags&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>147</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	HORIZON_DIALOGUE_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>148</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>149</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueSoundSequenceFlagForwardingTest::RunTest(const FString&amp; Parameters)</pre></td>
+</tr><tr class="source-covered">
+  <td>150</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-covered">
+  <td>151</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	FScopedHorizonDialogueTestWorld TestWorld;</pre></td>
+</tr><tr class="source-covered">
+  <td>152</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	AHorizonDialogueScene* Scene = TestWorld.SpawnDialogueScene();</pre></td>
+</tr><tr class="source-covered">
+  <td>153</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	UHorizonUserWidget* UserWidget = MakeDialogueWidget(TestWorld.GetWorld(), Scene);</pre></td>
+</tr><tr class="source-covered">
+  <td>154</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	if (!Scene || !UserWidget)</pre></td>
+</tr><tr class="source-neutral">
+  <td>155</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	{</pre></td>
+</tr><tr class="source-uncovered">
+  <td>156</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		AddError(TEXT(&quot;Failed to create the transient Dialogue test scene and widget.&quot;));</pre></td>
+</tr><tr class="source-neutral">
+  <td>157</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>158</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	}</pre></td>
+</tr><tr class="source-neutral">
+  <td>159</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>160</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	TArray&lt;FText&gt; Messages{FText::FromString(TEXT(&quot;Message&quot;))};</pre></td>
+</tr><tr class="source-neutral">
+  <td>161</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	TArray&lt;TSoftObjectPtr&lt;USoundBase&gt;&gt; Sounds;</pre></td>
+</tr><tr class="source-covered">
+  <td>162</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	const TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; Events =</pre></td>
+</tr><tr class="source-neutral">
+  <td>163</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		UHorizonDialogueEngineProxy::CreateDialogueTalkerNameAndMsgWithSoundSequence(</pre></td>
+</tr><tr class="source-neutral">
+  <td>164</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			Scene,</pre></td>
+</tr><tr class="source-neutral">
+  <td>165</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			FText::FromString(TEXT(&quot;Speaker&quot;)),</pre></td>
+</tr><tr class="source-neutral">
+  <td>166</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			Messages,</pre></td>
+</tr><tr class="source-neutral">
+  <td>167</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			Sounds,</pre></td>
+</tr><tr class="source-neutral">
+  <td>168</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			UserWidget,</pre></td>
+</tr><tr class="source-neutral">
+  <td>169</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			false,</pre></td>
+</tr><tr class="source-neutral">
+  <td>170</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			true,</pre></td>
+</tr><tr class="source-neutral">
+  <td>171</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			false,</pre></td>
+</tr><tr class="source-neutral">
+  <td>172</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>			true);</pre></td>
+</tr><tr class="source-neutral">
+  <td>173</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>174</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	TestEqual(TEXT(&quot;The sequence should create one event.&quot;), Events.Num(), 1);</pre></td>
+</tr><tr class="source-covered">
+  <td>175</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	if (Events.Num() == 1 &amp;&amp; Events[0])</pre></td>
+</tr><tr class="source-neutral">
+  <td>176</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	{</pre></td>
+</tr><tr class="source-covered">
+  <td>177</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		const FHorizonDialogueEventDialogueMsgTextParameters&amp; EventParam = Events[0]-&gt;GetEventParamImpl();</pre></td>
+</tr><tr class="source-covered">
+  <td>178</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		TestFalse(TEXT(&quot;The wait flag should be forwarded.&quot;), Events[0]-&gt;bWaitPendingEventAction);</pre></td>
+</tr><tr class="source-covered">
+  <td>179</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		TestTrue(TEXT(&quot;The dialogue text flag should be forwarded.&quot;), EventParam.bIsDialogueMsgText);</pre></td>
+</tr><tr class="source-covered">
+  <td>180</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		TestFalse(TEXT(&quot;The rich text flag should be forwarded.&quot;), EventParam.bIsRichText);</pre></td>
+</tr><tr class="source-covered">
+  <td>181</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		TestTrue(TEXT(&quot;The auto event flag should be forwarded.&quot;), EventParam.bIsAutoEvent);</pre></td>
+</tr><tr class="source-covered">
+  <td>182</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	}</pre></td>
+</tr><tr class="source-neutral">
+  <td>183</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	else</pre></td>
+</tr><tr class="source-neutral">
+  <td>184</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	{</pre></td>
+</tr><tr class="source-uncovered">
+  <td>185</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		AddError(TEXT(&quot;The sound sequence did not return a valid event.&quot;));</pre></td>
+</tr><tr class="source-neutral">
+  <td>186</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	}</pre></td>
+</tr><tr class="source-neutral">
+  <td>187</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>188</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	return true;</pre></td>
+</tr><tr class="source-covered">
+  <td>189</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>190</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>191</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(</pre></td>
+</tr><tr class="source-neutral">
+  <td>192</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	FHorizonDialogueWidgetOverridePropagationTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>193</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	&quot;Plugin.UnitTests.HorizonDialogue.EngineProxy.WidgetOverridePropagation&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>194</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	HORIZON_DIALOGUE_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>195</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>196</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueWidgetOverridePropagationTest::RunTest(const FString&amp; Parameters)</pre></td>
+</tr><tr class="source-covered">
+  <td>197</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-covered">
+  <td>198</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	FScopedHorizonDialogueTestWorld TestWorld;</pre></td>
+</tr><tr class="source-covered">
+  <td>199</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	AHorizonDialogueScene* Scene = TestWorld.SpawnDialogueScene();</pre></td>
+</tr><tr class="source-neutral">
+  <td>200</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	if (!Scene)</pre></td>
+</tr><tr class="source-neutral">
+  <td>201</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	{</pre></td>
+</tr><tr class="source-uncovered">
+  <td>202</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		AddError(TEXT(&quot;Failed to create the transient Dialogue test scene.&quot;));</pre></td>
+</tr><tr class="source-neutral">
+  <td>203</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>204</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	}</pre></td>
+</tr><tr class="source-neutral">
+  <td>205</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>206</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	Scene-&gt;SetWidgetClass(UHorizonUserWidget::StaticClass());</pre></td>
+</tr><tr class="source-covered">
+  <td>207</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	UHorizonUserWidget* OriginalWidget =</pre></td>
+</tr><tr class="source-neutral">
+  <td>208</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		NewObject&lt;UHorizonUserWidget&gt;(TestWorld.GetWorld(), NAME_None, RF_Transient);</pre></td>
+</tr><tr class="source-covered">
+  <td>209</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	UHorizonUserWidget* OverrideWidget =</pre></td>
+</tr><tr class="source-neutral">
+  <td>210</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		NewObject&lt;UHorizonUserWidget&gt;(TestWorld.GetWorld(), NAME_None, RF_Transient);</pre></td>
+</tr><tr class="source-covered">
+  <td>211</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	if (!OriginalWidget || !OverrideWidget)</pre></td>
+</tr><tr class="source-neutral">
+  <td>212</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	{</pre></td>
+</tr><tr class="source-uncovered">
+  <td>213</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		AddError(TEXT(&quot;Failed to create transient user widgets.&quot;));</pre></td>
+</tr><tr class="source-neutral">
+  <td>214</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>215</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	}</pre></td>
+</tr><tr class="source-neutral">
+  <td>216</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>217</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	FHorizonDialogueEventChoiceParameters ChoiceParam;</pre></td>
+</tr><tr class="source-covered">
+  <td>218</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	FHorizonDialogueEventButtonParameters&amp; ButtonParam =</pre></td>
+</tr><tr class="source-neutral">
+  <td>219</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		ChoiceParam.ChoiceButtonParamList.AddDefaulted_GetRef();</pre></td>
+</tr><tr class="source-covered">
+  <td>220</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	ButtonParam.UserWidgetClass = UHorizonUserWidget::StaticClass();</pre></td>
+</tr><tr class="source-covered">
+  <td>221</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	ButtonParam.UserWidget = OriginalWidget;</pre></td>
+</tr><tr class="source-covered">
+  <td>222</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	UHorizonDialogueEventDisplayChoice* ChoiceEvent =</pre></td>
+</tr><tr class="source-neutral">
+  <td>223</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		UHorizonDialogueEngineProxy::CreateDialogueChoice(Scene, ChoiceParam, OverrideWidget, true);</pre></td>
+</tr><tr class="source-neutral">
+  <td>224</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>225</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	TestTrue(</pre></td>
+</tr><tr class="source-neutral">
+  <td>226</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		TEXT(&quot;The Choice input should receive the common widget override.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>227</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		ChoiceParam.ChoiceButtonParamList[0].UserWidget == OverrideWidget);</pre></td>
+</tr><tr class="source-covered">
+  <td>228</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	TestTrue(</pre></td>
+</tr><tr class="source-neutral">
+  <td>229</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		TEXT(&quot;The Choice event should receive the common widget override.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>230</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		ChoiceEvent &amp;&amp;</pre></td>
+</tr><tr class="source-neutral">
+  <td>231</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		ChoiceEvent-&gt;GetEventParamImpl().ChoiceButtonParamList.Num() == 1 &amp;&amp;</pre></td>
+</tr><tr class="source-neutral">
+  <td>232</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		ChoiceEvent-&gt;GetEventParamImpl().ChoiceButtonParamList[0].UserWidget == OverrideWidget);</pre></td>
+</tr><tr class="source-neutral">
+  <td>233</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>234</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	FHorizonDialogueEventSetWidgetListParameters WidgetListParam;</pre></td>
+</tr><tr class="source-covered">
+  <td>235</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	FHorizonDialogueEventSetWidgetParameters&amp; WidgetParam =</pre></td>
+</tr><tr class="source-neutral">
+  <td>236</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		WidgetListParam.WidgetParamList.AddDefaulted_GetRef();</pre></td>
+</tr><tr class="source-covered">
+  <td>237</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	WidgetParam.UserWidgetClass = UHorizonUserWidget::StaticClass();</pre></td>
+</tr><tr class="source-covered">
+  <td>238</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	WidgetParam.UserWidget = OriginalWidget;</pre></td>
+</tr><tr class="source-covered">
+  <td>239</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	UHorizonDialogueEventSetWidgetList* WidgetListEvent =</pre></td>
+</tr><tr class="source-neutral">
+  <td>240</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		UHorizonDialogueEngineProxy::CreateDialogueSetWidgetList(Scene, WidgetListParam, OverrideWidget, true);</pre></td>
+</tr><tr class="source-neutral">
+  <td>241</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>242</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	TestTrue(</pre></td>
+</tr><tr class="source-neutral">
+  <td>243</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		TEXT(&quot;The SetWidgetList input should receive the common widget override.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>244</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		WidgetListParam.WidgetParamList[0].UserWidget == OverrideWidget);</pre></td>
+</tr><tr class="source-covered">
+  <td>245</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	TestTrue(</pre></td>
+</tr><tr class="source-neutral">
+  <td>246</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		TEXT(&quot;The SetWidgetList event should receive the common widget override.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>247</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		WidgetListEvent &amp;&amp;</pre></td>
+</tr><tr class="source-neutral">
+  <td>248</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		WidgetListEvent-&gt;GetEventParamImpl().WidgetParamList.Num() == 1 &amp;&amp;</pre></td>
+</tr><tr class="source-neutral">
+  <td>249</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		WidgetListEvent-&gt;GetEventParamImpl().WidgetParamList[0].UserWidget == OverrideWidget);</pre></td>
+</tr><tr class="source-neutral">
+  <td>250</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>251</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	return true;</pre></td>
+</tr><tr class="source-covered">
+  <td>252</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>253</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>254</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(</pre></td>
+</tr><tr class="source-neutral">
+  <td>255</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	FHorizonDialogueWidgetNullSafetyTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>256</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	&quot;Plugin.UnitTests.HorizonDialogue.Engine.WidgetNullSafety&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>257</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	HORIZON_DIALOGUE_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>258</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>259</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueWidgetNullSafetyTest::RunTest(const FString&amp; Parameters)</pre></td>
+</tr><tr class="source-covered">
+  <td>260</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-covered">
+  <td>261</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	FScopedHorizonDialogueTestWorld TestWorld;</pre></td>
+</tr><tr class="source-covered">
+  <td>262</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	AHorizonDialogueScene* Scene = TestWorld.SpawnDialogueScene();</pre></td>
+</tr><tr class="source-neutral">
+  <td>263</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	if (!Scene)</pre></td>
+</tr><tr class="source-neutral">
+  <td>264</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	{</pre></td>
+</tr><tr class="source-uncovered">
+  <td>265</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		AddError(TEXT(&quot;Failed to create the transient Dialogue test scene.&quot;));</pre></td>
+</tr><tr class="source-neutral">
+  <td>266</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>267</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	}</pre></td>
+</tr><tr class="source-neutral">
+  <td>268</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>269</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	Scene-&gt;SetWidgetClass(UHorizonUserWidget::StaticClass());</pre></td>
+</tr><tr class="source-neutral">
+  <td>270</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>271</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	FHorizonDialogueEventChoiceParameters ChoiceParam;</pre></td>
+</tr><tr class="source-covered">
+  <td>272</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	ChoiceParam.ChoiceButtonParamList.AddDefaulted_GetRef().UserWidgetClass =</pre></td>
+</tr><tr class="source-neutral">
+  <td>273</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		UHorizonUserWidget::StaticClass();</pre></td>
+</tr><tr class="source-covered">
+  <td>274</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	TestNull(</pre></td>
+</tr><tr class="source-neutral">
+  <td>275</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		TEXT(&quot;Choice creation should safely reject a missing widget.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>276</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		Scene-&gt;DialogueEngineComponent-&gt;CreateDialogueChoice(ChoiceParam, true));</pre></td>
+</tr><tr class="source-neutral">
+  <td>277</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>278</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	FHorizonDialogueEventSetWidgetListParameters WidgetListParam;</pre></td>
+</tr><tr class="source-covered">
+  <td>279</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	WidgetListParam.WidgetParamList.AddDefaulted_GetRef().UserWidgetClass =</pre></td>
+</tr><tr class="source-neutral">
+  <td>280</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		UHorizonUserWidget::StaticClass();</pre></td>
+</tr><tr class="source-covered">
+  <td>281</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	TestNull(</pre></td>
+</tr><tr class="source-neutral">
+  <td>282</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		TEXT(&quot;SetWidgetList creation should safely reject a missing widget.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>283</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		Scene-&gt;DialogueEngineComponent-&gt;CreateDialogueSetWidgetList(WidgetListParam, true));</pre></td>
+</tr><tr class="source-neutral">
+  <td>284</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>285</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	return true;</pre></td>
+</tr><tr class="source-covered">
+  <td>286</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>287</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>288</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(</pre></td>
+</tr><tr class="source-neutral">
+  <td>289</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	FHorizonDialogueQueueEnqueueReturnContractTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>290</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	&quot;Plugin.UnitTests.HorizonDialogue.Queue.EnqueueBySceneClassReturnContract&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>291</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	HORIZON_DIALOGUE_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>292</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>293</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueQueueEnqueueReturnContractTest::RunTest(const FString&amp; Parameters)</pre></td>
+</tr><tr class="source-covered">
+  <td>294</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-covered">
+  <td>295</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	UHorizonDialogueQueueComponent* Queue =</pre></td>
+</tr><tr class="source-neutral">
+  <td>296</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		NewObject&lt;UHorizonDialogueQueueComponent&gt;(GetTransientPackage(), NAME_None, RF_Transient);</pre></td>
+</tr><tr class="source-covered">
+  <td>297</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	if (!Queue)</pre></td>
+</tr><tr class="source-neutral">
+  <td>298</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	{</pre></td>
+</tr><tr class="source-uncovered">
+  <td>299</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		AddError(TEXT(&quot;Failed to create the transient Dialogue queue component.&quot;));</pre></td>
+</tr><tr class="source-uncovered">
+  <td>300</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>301</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	}</pre></td>
+</tr><tr class="source-neutral">
+  <td>302</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>303</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	TSubclassOf&lt;AHorizonDialogueScene&gt; ValidClass = AHorizonDialogueScene::StaticClass();</pre></td>
+</tr><tr class="source-neutral">
+  <td>304</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	TSubclassOf&lt;AHorizonDialogueScene&gt; EmptyClass;</pre></td>
+</tr><tr class="source-covered">
+  <td>305</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	TestTrue(</pre></td>
+</tr><tr class="source-neutral">
+  <td>306</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		TEXT(&quot;A valid scene class should be accepted by the queue.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>307</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		Queue-&gt;EnqueueDialogueBySceneClass(nullptr, ValidClass, false));</pre></td>
+</tr><tr class="source-covered">
+  <td>308</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	TestFalse(</pre></td>
+</tr><tr class="source-neutral">
+  <td>309</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		TEXT(&quot;An empty scene class should be rejected by the queue.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>310</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>		Queue-&gt;EnqueueDialogueBySceneClass(nullptr, EmptyClass, false));</pre></td>
+</tr><tr class="source-neutral">
+  <td>311</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>312</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>	return true;</pre></td>
+</tr><tr class="source-covered">
+  <td>313</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>314</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>315</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(</pre></td>
+</tr><tr class="source-neutral">
+  <td>316</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FHorizonDialogueClickSkipTweenSafetyTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>317</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    &quot;Plugin.UnitTests.HorizonDialogue.Scene.ClickSkipTweenSafety&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>318</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HORIZON_DIALOGUE_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>319</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>320</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueClickSkipTweenSafetyTest::RunTest(const FString&amp; Parameters)</pre></td>
+</tr><tr class="source-covered">
+  <td>321</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-covered">
+  <td>322</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FScopedHorizonDialogueTestWorld TestWorld;</pre></td>
+</tr><tr class="source-covered">
+  <td>323</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonDialogueScene* Scene = TestWorld.SpawnDialogueScene();</pre></td>
+</tr><tr class="source-uncovered">
+  <td>324</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!TestNotNull(TEXT(&quot;Create a transient Dialogue scene.&quot;), Scene))</pre></td>
+</tr><tr class="source-neutral">
+  <td>325</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-neutral">
+  <td>326</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>327</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-neutral">
+  <td>328</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>329</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonDialogueRuntimeSettings* Settings = GetMutableDefault&lt;UHorizonDialogueRuntimeSettings&gt;();</pre></td>
+</tr><tr class="source-covered">
+  <td>330</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TGuardValue&lt;bool&gt; RestoreClickSkip(Settings-&gt;bClickShouldSkipTweenEvent, true);</pre></td>
+</tr><tr class="source-covered">
+  <td>331</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    int32 ClickCount = 0;</pre></td>
+</tr><tr class="source-covered">
+  <td>332</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    const FDelegateHandle ClickHandle = Scene-&gt;OnClickButtonReleasedEventNative.AddLambda(</pre></td>
+</tr><tr class="source-neutral">
+  <td>333</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        [&amp;ClickCount]() { ++ClickCount; });</pre></td>
+</tr><tr class="source-neutral">
+  <td>334</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    ON_SCOPE_EXIT { Scene-&gt;OnClickButtonReleasedEventNative.Remove(ClickHandle); };</pre></td>
+</tr><tr class="source-neutral">
+  <td>335</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>336</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestNull(TEXT(&quot;The fixture has no Tween child actor or class.&quot;), Scene-&gt;GetTweenSystem());</pre></td>
+</tr><tr class="source-covered">
+  <td>337</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Scene-&gt;ClickButtonReleased();</pre></td>
+</tr><tr class="source-covered">
+  <td>338</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Missing Tween still delivers one click.&quot;), ClickCount, 1);</pre></td>
+</tr><tr class="source-neutral">
+  <td>339</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>340</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Scene-&gt;TweenSystemActor-&gt;SetChildActorClass(AHorizonTweenSystem::StaticClass());</pre></td>
+</tr><tr class="source-covered">
+  <td>341</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonTweenSystem* TweenSystem = Scene-&gt;GetTweenSystem();</pre></td>
+</tr><tr class="source-covered">
+  <td>342</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!TestNotNull(TEXT(&quot;Create the valid Tween child actor.&quot;), TweenSystem))</pre></td>
+</tr><tr class="source-neutral">
+  <td>343</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-neutral">
+  <td>344</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>345</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-covered">
+  <td>346</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FHorizonTweenEventParameters TweenParam;</pre></td>
+</tr><tr class="source-covered">
+  <td>347</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TweenParam.Duration = 10.0f;</pre></td>
+</tr><tr class="source-covered">
+  <td>348</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonTweenEvent* TweenEvent = TweenSystem-&gt;CreateTweenEventWithParameter(TweenParam);</pre></td>
+</tr><tr class="source-covered">
+  <td>349</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!TestNotNull(TEXT(&quot;Create active Tween work.&quot;), TweenEvent))</pre></td>
+</tr><tr class="source-neutral">
+  <td>350</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-neutral">
+  <td>351</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>352</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-covered">
+  <td>353</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TweenSystem-&gt;Tick(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>354</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;Tween work starts unfinished.&quot;), TweenEvent-&gt;IsFinished());</pre></td>
+</tr><tr class="source-neutral">
+  <td>355</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>356</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    int32 FinishedCount = 0;</pre></td>
+</tr><tr class="source-neutral">
+  <td>357</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    int32 ClickCountAtFinish = 0;</pre></td>
+</tr><tr class="source-covered">
+  <td>358</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    const FDelegateHandle FinishedHandle = TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</pre></td>
+</tr><tr class="source-neutral">
+  <td>359</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        [&amp;FinishedCount, &amp;ClickCountAtFinish, &amp;ClickCount](UHorizonTweenEvent*)</pre></td>
+</tr><tr class="source-neutral">
+  <td>360</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-neutral">
+  <td>361</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            ++FinishedCount;</pre></td>
+</tr><tr class="source-neutral">
+  <td>362</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            ClickCountAtFinish = ClickCount;</pre></td>
+</tr><tr class="source-neutral">
+  <td>363</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        });</pre></td>
+</tr><tr class="source-neutral">
+  <td>364</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    ON_SCOPE_EXIT { TweenEvent-&gt;OnTweenFinishedNative.Remove(FinishedHandle); };</pre></td>
+</tr><tr class="source-neutral">
+  <td>365</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>366</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Settings-&gt;bClickShouldSkipTweenEvent = false;</pre></td>
+</tr><tr class="source-covered">
+  <td>367</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Scene-&gt;ClickButtonReleased();</pre></td>
+</tr><tr class="source-covered">
+  <td>368</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Disabled skip still delivers the click.&quot;), ClickCount, 2);</pre></td>
+</tr><tr class="source-covered">
+  <td>369</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestFalse(TEXT(&quot;Disabled skip leaves Tween work active.&quot;), TweenEvent-&gt;IsFinished());</pre></td>
+</tr><tr class="source-covered">
+  <td>370</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Disabled skip does not broadcast completion.&quot;), FinishedCount, 0);</pre></td>
+</tr><tr class="source-neutral">
+  <td>371</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>372</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Settings-&gt;bClickShouldSkipTweenEvent = true;</pre></td>
+</tr><tr class="source-covered">
+  <td>373</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Scene-&gt;ClickButtonReleased();</pre></td>
+</tr><tr class="source-covered">
+  <td>374</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestTrue(TEXT(&quot;Enabled skip finishes existing Tween work.&quot;), TweenEvent-&gt;IsFinished());</pre></td>
+</tr><tr class="source-covered">
+  <td>375</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Enabled skip moves Tween work to its end.&quot;), TweenEvent-&gt;GetCurrentAlpha(), 1.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>376</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Tween completion is broadcast once.&quot;), FinishedCount, 1);</pre></td>
+</tr><tr class="source-covered">
+  <td>377</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Click delivery precedes Tween completion.&quot;), ClickCountAtFinish, 3);</pre></td>
+</tr><tr class="source-neutral">
+  <td>378</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>379</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    const FDelegateHandle RemoveTweenHandle = Scene-&gt;OnClickButtonReleasedEventNative.AddLambda(</pre></td>
+</tr><tr class="source-neutral">
+  <td>380</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        [Scene]() { Scene-&gt;TweenSystemActor-&gt;SetChildActorClass(nullptr); });</pre></td>
+</tr><tr class="source-neutral">
+  <td>381</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    ON_SCOPE_EXIT { Scene-&gt;OnClickButtonReleasedEventNative.Remove(RemoveTweenHandle); };</pre></td>
+</tr><tr class="source-covered">
+  <td>382</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Scene-&gt;ClickButtonReleased();</pre></td>
+</tr><tr class="source-covered">
+  <td>383</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;A callback removing Tween still receives exactly one click.&quot;), ClickCount, 4);</pre></td>
+</tr><tr class="source-covered">
+  <td>384</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestNull(TEXT(&quot;Tween lookup observes the click callback&#x27;s updated scene.&quot;), Scene-&gt;GetTweenSystem());</pre></td>
+</tr><tr class="source-covered">
+  <td>385</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Removing Tween does not synthesize another completion.&quot;), FinishedCount, 1);</pre></td>
+</tr><tr class="source-covered">
+  <td>386</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    return true;</pre></td>
+</tr><tr class="source-covered">
+  <td>387</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>388</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>389</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(</pre></td>
+</tr><tr class="source-neutral">
+  <td>390</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FHorizonDialogueAutoTimingLifecycleTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>391</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    &quot;Plugin.UnitTests.HorizonDialogue.Engine.AutoTimingLifecycle&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>392</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HORIZON_DIALOGUE_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>393</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>394</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueAutoTimingLifecycleTest::RunTest(const FString&amp; Parameters)</pre></td>
+</tr><tr class="source-covered">
+  <td>395</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-covered">
+  <td>396</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonDialogueRuntimeSettings* Settings = GetMutableDefault&lt;UHorizonDialogueRuntimeSettings&gt;();</pre></td>
+</tr><tr class="source-covered">
+  <td>397</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TGuardValue&lt;float&gt; RestoreInterval(Settings-&gt;AutoMsgEventIntervalRate, 0.5f);</pre></td>
+</tr><tr class="source-covered">
+  <td>398</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TGuardValue&lt;bool&gt; RestoreClickSkip(Settings-&gt;bClickShouldSkipTweenEvent, false);</pre></td>
+</tr><tr class="source-covered">
+  <td>399</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    for (const bool bClearFirst : {false, true})</pre></td>
+</tr><tr class="source-neutral">
+  <td>400</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-covered">
+  <td>401</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        FScopedHorizonDialogueGameInstance Fixture(false);</pre></td>
+</tr><tr class="source-covered">
+  <td>402</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UWorld* World = Fixture.GetWorld();</pre></td>
+</tr><tr class="source-covered">
+  <td>403</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        if (!TestNotNull(TEXT(&quot;Create a GameInstance-backed world.&quot;), World))</pre></td>
+</tr><tr class="source-neutral">
+  <td>404</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-neutral">
+  <td>405</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>406</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-covered">
+  <td>407</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        AHorizonDialogueScene* Scene = World-&gt;SpawnActorDeferred&lt;AHorizonDialogueScene&gt;(</pre></td>
+</tr><tr class="source-neutral">
+  <td>408</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            AHorizonDialogueScene::StaticClass(), FTransform::Identity);</pre></td>
+</tr><tr class="source-covered">
+  <td>409</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        if (!TestNotNull(TEXT(&quot;Create the timing scene.&quot;), Scene))</pre></td>
+</tr><tr class="source-neutral">
+  <td>410</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-neutral">
+  <td>411</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>412</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-covered">
+  <td>413</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Scene-&gt;TweenSystemClass = nullptr;</pre></td>
+</tr><tr class="source-covered">
+  <td>414</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Scene-&gt;FinishSpawning(FTransform::Identity);</pre></td>
+</tr><tr class="source-covered">
+  <td>415</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        AHorizonSceneManager* Manager = World-&gt;SpawnActor&lt;AHorizonSceneManager&gt;();</pre></td>
+</tr><tr class="source-covered">
+  <td>416</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        if (!TestNotNull(TEXT(&quot;Create the scene manager.&quot;), Manager))</pre></td>
+</tr><tr class="source-neutral">
+  <td>417</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-neutral">
+  <td>418</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>419</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-covered">
+  <td>420</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Scene-&gt;Init(Manager);</pre></td>
+</tr><tr class="source-covered">
+  <td>421</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Manager-&gt;GetSceneStack().Add(Scene);</pre></td>
+</tr><tr class="source-neutral">
+  <td>422</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UHorizonDialogueEngine* Engine = Scene-&gt;DialogueEngineComponent;</pre></td>
+</tr><tr class="source-covered">
+  <td>423</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UHorizonUserWidget* Widget = MakeDialogueWidget(World, Scene);</pre></td>
+</tr><tr class="source-covered">
+  <td>424</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        if (!TestNotNull(TEXT(&quot;Create the message widget tree.&quot;), Widget))</pre></td>
+</tr><tr class="source-neutral">
+  <td>425</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-neutral">
+  <td>426</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>427</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-covered">
+  <td>428</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UHorizonDialogueTimerTestTextBlock* Text =</pre></td>
+</tr><tr class="source-neutral">
+  <td>429</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Widget-&gt;WidgetTree-&gt;ConstructWidget&lt;UHorizonDialogueTimerTestTextBlock&gt;(</pre></td>
+</tr><tr class="source-neutral">
+  <td>430</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                UHorizonDialogueTimerTestTextBlock::StaticClass(), TEXT(&quot;TimerText&quot;));</pre></td>
+</tr><tr class="source-covered">
+  <td>431</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UCanvasPanel* Canvas = Widget-&gt;WidgetTree-&gt;ConstructWidget&lt;UCanvasPanel&gt;(</pre></td>
+</tr><tr class="source-neutral">
+  <td>432</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            UCanvasPanel::StaticClass(), TEXT(&quot;TimerCanvas&quot;));</pre></td>
+</tr><tr class="source-covered">
+  <td>433</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Widget-&gt;WidgetTree-&gt;RootWidget = Canvas;</pre></td>
+</tr><tr class="source-covered">
+  <td>434</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Canvas-&gt;AddChild(Text);</pre></td>
+</tr><tr class="source-covered">
+  <td>435</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Scene-&gt;DefaultDialogueTextWidgetName = Text-&gt;GetFName();</pre></td>
+</tr><tr class="source-covered">
+  <td>436</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        FHorizonDialogueEventParameters EventParam;</pre></td>
+</tr><tr class="source-covered">
+  <td>437</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        FHorizonDialogueEventDialogueMsgTextParameters MessageParam;</pre></td>
+</tr><tr class="source-covered">
+  <td>438</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        MessageParam.UserWidget = Widget;</pre></td>
+</tr><tr class="source-covered">
+  <td>439</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        MessageParam.UserWidgetClass = UHorizonUserWidget::StaticClass();</pre></td>
+</tr><tr class="source-covered">
+  <td>440</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        MessageParam.MsgText = FText::FromString(TEXT(&quot;AB&quot;));</pre></td>
+</tr><tr class="source-covered">
+  <td>441</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        MessageParam.bShowTalkerName = false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>442</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        MessageParam.bIsAutoEvent = false;</pre></td>
+</tr><tr class="source-covered">
+  <td>443</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UHorizonDialogueEventDisplayDialogueMsgTextBlock* Message =</pre></td>
+</tr><tr class="source-neutral">
+  <td>444</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Engine-&gt;CreateDialogueMsgWithParam(EventParam, MessageParam, true);</pre></td>
+</tr><tr class="source-covered">
+  <td>445</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        if (!TestNotNull(TEXT(&quot;Create a real message event.&quot;), Message))</pre></td>
+</tr><tr class="source-neutral">
+  <td>446</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-uncovered">
+  <td>447</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>448</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-covered">
+  <td>449</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Engine-&gt;InitDialogueEvent();</pre></td>
+</tr><tr class="source-covered">
+  <td>450</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Message-&gt;Processing(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>451</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestTrue(TEXT(&quot;The external text boundary reports a completed page.&quot;), Message-&gt;IsMsgEnd());</pre></td>
+</tr><tr class="source-covered">
+  <td>452</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;The old message interval uses two characters.&quot;), Message-&gt;GetTextLength(), 2);</pre></td>
+</tr><tr class="source-covered">
+  <td>453</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        int32 ClickCount = 0;</pre></td>
+</tr><tr class="source-covered">
+  <td>454</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        const FDelegateHandle ClickHandle = Scene-&gt;OnClickButtonReleasedEventNative.AddLambda(</pre></td>
+</tr><tr class="source-neutral">
+  <td>455</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            [&amp;ClickCount]() { ++ClickCount; });</pre></td>
+</tr><tr class="source-neutral">
+  <td>456</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        ON_SCOPE_EXIT { Scene-&gt;OnClickButtonReleasedEventNative.Remove(ClickHandle); };</pre></td>
+</tr><tr class="source-covered">
+  <td>457</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UHorizonDialogueFunctionLibrary::StartAutoEvent(Scene);</pre></td>
+</tr><tr class="source-covered">
+  <td>458</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Engine-&gt;TickComponent(0.75f, LEVELTICK_All, nullptr);</pre></td>
+</tr><tr class="source-covered">
+  <td>459</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;Partial old-session progress does not click.&quot;), ClickCount, 0);</pre></td>
+</tr><tr class="source-neutral">
+  <td>460</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>461</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        int32 PendingCount = 0;</pre></td>
+</tr><tr class="source-covered">
+  <td>462</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        const FDelegateHandle PendingHandle = Message-&gt;OnWaitPendingActionFinishedNative.AddLambda(</pre></td>
+</tr><tr class="source-neutral">
+  <td>463</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            [this, Engine, &amp;PendingCount, &amp;ClickCount](const FHorizonDialogueEventWaitPendingActionParameters&amp;)</pre></td>
+</tr><tr class="source-neutral">
+  <td>464</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            {</pre></td>
+</tr><tr class="source-neutral">
+  <td>465</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                ++PendingCount;</pre></td>
+</tr><tr class="source-neutral">
+  <td>466</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                Engine-&gt;TickComponent(0.25f, LEVELTICK_All, nullptr);</pre></td>
+</tr><tr class="source-neutral">
+  <td>467</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                TestEqual(TEXT(&quot;A lifecycle callback cannot consume the old elapsed time.&quot;), ClickCount, 0);</pre></td>
+</tr><tr class="source-neutral">
+  <td>468</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            });</pre></td>
+</tr><tr class="source-covered">
+  <td>469</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        if (bClearFirst)</pre></td>
+</tr><tr class="source-neutral">
+  <td>470</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-covered">
+  <td>471</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Engine-&gt;ClearDialogueEvent();</pre></td>
+</tr><tr class="source-covered">
+  <td>472</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            TestFalse(TEXT(&quot;Clear disables ticking.&quot;), Engine-&gt;IsComponentTickEnabled());</pre></td>
+</tr><tr class="source-covered">
+  <td>473</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-neutral">
+  <td>474</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        else</pre></td>
+</tr><tr class="source-neutral">
+  <td>475</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-covered">
+  <td>476</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Engine-&gt;InitDialogueEvent();</pre></td>
+</tr><tr class="source-neutral">
+  <td>477</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-covered">
+  <td>478</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Message-&gt;OnWaitPendingActionFinishedNative.Remove(PendingHandle);</pre></td>
+</tr><tr class="source-covered">
+  <td>479</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;The old event receives exactly one pending-action callback.&quot;), PendingCount, 1);</pre></td>
+</tr><tr class="source-covered">
+  <td>480</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        if (bClearFirst)</pre></td>
+</tr><tr class="source-neutral">
+  <td>481</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-covered">
+  <td>482</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Engine-&gt;AddDialogueEvent(Message);</pre></td>
+</tr><tr class="source-covered">
+  <td>483</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Engine-&gt;InitDialogueEvent();</pre></td>
+</tr><tr class="source-neutral">
+  <td>484</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-covered">
+  <td>485</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Text-&gt;PageTextLength = 4;</pre></td>
+</tr><tr class="source-covered">
+  <td>486</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Message-&gt;Processing(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>487</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;The new message has its own longer interval.&quot;), Message-&gt;GetTextLength(), 4);</pre></td>
+</tr><tr class="source-covered">
+  <td>488</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Engine-&gt;TickComponent(1.75f, LEVELTICK_All, nullptr);</pre></td>
+</tr><tr class="source-covered">
+  <td>489</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;New session waits for its full interval, including after callback ticks.&quot;), ClickCount, 0);</pre></td>
+</tr><tr class="source-covered">
+  <td>490</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Engine-&gt;TickComponent(0.25f, LEVELTICK_All, nullptr);</pre></td>
+</tr><tr class="source-covered">
+  <td>491</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;New session advances exactly once at its own interval.&quot;), ClickCount, 1);</pre></td>
+</tr><tr class="source-covered">
+  <td>492</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestTrue(TEXT(&quot;The real click completes the message action.&quot;), Message-&gt;IsActionFinished());</pre></td>
+</tr><tr class="source-covered">
+  <td>493</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Engine-&gt;TickComponent(2.0f, LEVELTICK_All, nullptr);</pre></td>
+</tr><tr class="source-covered">
+  <td>494</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;Completed message does not synthesize a second click.&quot;), ClickCount, 1);</pre></td>
+</tr><tr class="source-neutral">
+  <td>495</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>496</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UHorizonDialogueFunctionLibrary::StopAutoOrSkipEvent(Scene);</pre></td>
+</tr><tr class="source-covered">
+  <td>497</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Engine-&gt;InitDialogueEvent();</pre></td>
+</tr><tr class="source-covered">
+  <td>498</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Message-&gt;Processing(0.0f);</pre></td>
+</tr><tr class="source-covered">
+  <td>499</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Engine-&gt;TickComponent(20.0f, LEVELTICK_All, nullptr);</pre></td>
+</tr><tr class="source-covered">
+  <td>500</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;Manual mode does not auto-advance.&quot;), ClickCount, 1);</pre></td>
+</tr><tr class="source-covered">
+  <td>501</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Scene-&gt;ClickButtonReleased();</pre></td>
+</tr><tr class="source-covered">
+  <td>502</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;Manual click remains available.&quot;), ClickCount, 2);</pre></td>
+</tr><tr class="source-covered">
+  <td>503</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestTrue(TEXT(&quot;Manual click completes the message.&quot;), Message-&gt;IsActionFinished());</pre></td>
+</tr><tr class="source-covered">
+  <td>504</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-covered">
+  <td>505</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    return true;</pre></td>
+</tr><tr class="source-covered">
+  <td>506</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>507</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>508</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>IMPLEMENT_SIMPLE_AUTOMATION_TEST(</pre></td>
+</tr><tr class="source-neutral">
+  <td>509</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FHorizonDialogueDataTableSourceRowsTest,</pre></td>
+</tr><tr class="source-neutral">
+  <td>510</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    &quot;Plugin.UnitTests.HorizonDialogue.EngineProxy.DataTableSourceRows&quot;,</pre></td>
+</tr><tr class="source-covered">
+  <td>511</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    HORIZON_DIALOGUE_TEST_FLAGS)</pre></td>
+</tr><tr class="source-neutral">
+  <td>512</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>513</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>bool FHorizonDialogueDataTableSourceRowsTest::RunTest(const FString&amp; Parameters)</pre></td>
+</tr><tr class="source-covered">
+  <td>514</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>{</pre></td>
+</tr><tr class="source-covered">
+  <td>515</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FScopedHorizonDialogueTestWorld Fixture;</pre></td>
+</tr><tr class="source-covered">
+  <td>516</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    AHorizonDialogueScene* Scene = Fixture.SpawnDialogueScene();</pre></td>
+</tr><tr class="source-covered">
+  <td>517</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonUserWidget* FirstWidget = MakeDialogueWidget(Fixture.GetWorld(), Scene);</pre></td>
+</tr><tr class="source-covered">
+  <td>518</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    UHorizonUserWidget* SecondWidget = MakeDialogueWidget(Fixture.GetWorld(), Scene);</pre></td>
+</tr><tr class="source-covered">
+  <td>519</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    if (!Scene || !FirstWidget || !SecondWidget)</pre></td>
+</tr><tr class="source-neutral">
+  <td>520</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-uncovered">
+  <td>521</td>
+  <td class="blame-cell no-blame">0</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        AddError(TEXT(&quot;Failed to create DataTable factory fixtures.&quot;));</pre></td>
+</tr><tr class="source-neutral">
+  <td>522</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        return false;</pre></td>
+</tr><tr class="source-neutral">
+  <td>523</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-covered">
+  <td>524</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FHorizonDialogueEventMsgDataTable Input;</pre></td>
+</tr><tr class="source-covered">
+  <td>525</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Null tables return no events.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>526</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UHorizonDialogueEngineProxy::CreateDialogueMsgEventFromDataTable(Scene, Input).Num(), 0);</pre></td>
+</tr><tr class="source-covered">
+  <td>527</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Input.DataTable = NewObject&lt;UDataTable&gt;(GetTransientPackage(), NAME_None, RF_Transient);</pre></td>
+</tr><tr class="source-covered">
+  <td>528</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Input.DataTable-&gt;RowStruct = FHorizonDialogueEventMsgTableRow::StaticStruct();</pre></td>
+</tr><tr class="source-covered">
+  <td>529</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Empty tables return no events.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>530</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UHorizonDialogueEngineProxy::CreateDialogueMsgEventFromDataTable(Scene, Input).Num(), 0);</pre></td>
+</tr><tr class="source-neutral">
+  <td>531</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>532</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FHorizonDialogueEventMsgTableRow OverrideRow;</pre></td>
+</tr><tr class="source-covered">
+  <td>533</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OverrideRow.MsgText = FText::FromString(TEXT(&quot;Top-level message&quot;));</pre></td>
+</tr><tr class="source-covered">
+  <td>534</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OverrideRow.TalkerNameText = FText::FromString(TEXT(&quot;Top-level speaker&quot;));</pre></td>
+</tr><tr class="source-neutral">
+  <td>535</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OverrideRow.bShowTalkerName = false;</pre></td>
+</tr><tr class="source-covered">
+  <td>536</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OverrideRow.EventParam.EventName = TEXT(&quot;BaseSentinel&quot;);</pre></td>
+</tr><tr class="source-covered">
+  <td>537</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OverrideRow.EventParamImpl.MsgText = FText::FromString(TEXT(&quot;Nested message&quot;));</pre></td>
+</tr><tr class="source-covered">
+  <td>538</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OverrideRow.EventParamImpl.TalkerNameText = FText::FromString(TEXT(&quot;Nested speaker&quot;));</pre></td>
+</tr><tr class="source-covered">
+  <td>539</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OverrideRow.EventParamImpl.bShowTalkerName = true;</pre></td>
+</tr><tr class="source-covered">
+  <td>540</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OverrideRow.EventParamImpl.DialogueMsgSpeed = 0.123f;</pre></td>
+</tr><tr class="source-covered">
+  <td>541</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OverrideRow.EventParamImpl.UserWidgetClass = UHorizonUserWidget::StaticClass();</pre></td>
+</tr><tr class="source-covered">
+  <td>542</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OverrideRow.EventParamImpl.UserWidget = FirstWidget;</pre></td>
+</tr><tr class="source-covered">
+  <td>543</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    OverrideRow.EventParam.DialogueEventImageList.AddDefaulted_GetRef().UserWidget = FirstWidget;</pre></td>
+</tr><tr class="source-covered">
+  <td>544</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Input.DataTable-&gt;AddRow(TEXT(&quot;Overrides&quot;), OverrideRow);</pre></td>
+</tr><tr class="source-covered">
+  <td>545</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FHorizonDialogueEventMsgTableRow FallbackRow = OverrideRow;</pre></td>
+</tr><tr class="source-covered">
+  <td>546</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FallbackRow.EventParam.EventName = TEXT(&quot;FallbackSentinel&quot;);</pre></td>
+</tr><tr class="source-covered">
+  <td>547</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FallbackRow.MsgText = FText::GetEmpty();</pre></td>
+</tr><tr class="source-covered">
+  <td>548</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FallbackRow.TalkerNameText = FText::GetEmpty();</pre></td>
+</tr><tr class="source-covered">
+  <td>549</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FallbackRow.bShowTalkerName = true;</pre></td>
+</tr><tr class="source-covered">
+  <td>550</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FallbackRow.EventParamImpl.bShowTalkerName = false;</pre></td>
+</tr><tr class="source-covered">
+  <td>551</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    FallbackRow.EventParamImpl.MsgText = FText::FromString(TEXT(&quot;Fallback message&quot;));</pre></td>
+</tr><tr class="source-covered">
+  <td>552</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Input.DataTable-&gt;AddRow(TEXT(&quot;Fallback&quot;), FallbackRow);</pre></td>
+</tr><tr class="source-neutral">
+  <td>553</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-covered">
+  <td>554</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TArray&lt;FHorizonDialogueEventMsgTableRow*&gt; SourceRows;</pre></td>
+</tr><tr class="source-covered">
+  <td>555</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    Input.DataTable-&gt;GetAllRows(TEXT(&quot;DataTable regression&quot;), SourceRows);</pre></td>
+</tr><tr class="source-covered">
+  <td>556</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TArray&lt;FHorizonDialogueEventMsgTableRow&gt; Before;</pre></td>
+</tr><tr class="source-covered">
+  <td>557</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    for (const FHorizonDialogueEventMsgTableRow* Row : SourceRows)</pre></td>
+</tr><tr class="source-neutral">
+  <td>558</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-covered">
+  <td>559</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        Before.Add(*Row);</pre></td>
+</tr><tr class="source-neutral">
+  <td>560</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-covered">
+  <td>561</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    const bool bWasDirty = Input.DataTable-&gt;GetOutermost()-&gt;IsDirty();</pre></td>
+</tr><tr class="source-covered">
+  <td>562</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    for (int32 CallIndex = 0; CallIndex &lt; 2; ++CallIndex)</pre></td>
+</tr><tr class="source-neutral">
+  <td>563</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-covered">
+  <td>564</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        UHorizonUserWidget* Widget = CallIndex == 0 ? FirstWidget : SecondWidget;</pre></td>
+</tr><tr class="source-neutral">
+  <td>565</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        const bool bWait = CallIndex == 1;</pre></td>
+</tr><tr class="source-covered">
+  <td>566</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        const TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; Events =</pre></td>
+</tr><tr class="source-neutral">
+  <td>567</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            UHorizonDialogueEngineProxy::CreateDialogueMsgEventFromDataTable(Scene, Input, Widget, bWait);</pre></td>
+</tr><tr class="source-covered">
+  <td>568</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;Every valid row produces one event in source traversal order.&quot;), Events.Num(), Before.Num());</pre></td>
+</tr><tr class="source-covered">
+  <td>569</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        for (int32 Index = 0; Index &lt; Before.Num(); ++Index)</pre></td>
+</tr><tr class="source-neutral">
+  <td>570</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        {</pre></td>
+</tr><tr class="source-covered">
+  <td>571</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            const FHorizonDialogueEventMsgTableRow&amp; Expected = Before[Index];</pre></td>
+</tr><tr class="source-covered">
+  <td>572</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            TestTrue(TEXT(&quot;All reflected source row fields remain unchanged after each call.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>573</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                FHorizonDialogueEventMsgTableRow::StaticStruct()-&gt;CompareScriptStruct(</pre></td>
+</tr><tr class="source-neutral">
+  <td>574</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                    SourceRows[Index], &amp;Expected, 0));</pre></td>
+</tr><tr class="source-covered">
+  <td>575</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            TestEqual(TEXT(&quot;The unreflected base event name remains unchanged.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>576</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                SourceRows[Index]-&gt;EventParam.EventName, Expected.EventParam.EventName);</pre></td>
+</tr><tr class="source-covered">
+  <td>577</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            if (!Events.IsValidIndex(Index) || !TestNotNull(TEXT(&quot;Only valid events are returned.&quot;), Events[Index]))</pre></td>
+</tr><tr class="source-neutral">
+  <td>578</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            {</pre></td>
+</tr><tr class="source-neutral">
+  <td>579</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                continue;</pre></td>
+</tr><tr class="source-neutral">
+  <td>580</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            }</pre></td>
+</tr><tr class="source-covered">
+  <td>581</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            const auto&amp; Actual = Events[Index]-&gt;GetEventParamImpl();</pre></td>
+</tr><tr class="source-covered">
+  <td>582</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            TestEqual(TEXT(&quot;Nonempty message overrides and empty fallback retain traversal order.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>583</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                Actual.MsgText.ToString(), (Expected.MsgText.IsEmpty() ?</pre></td>
+</tr><tr class="source-neutral">
+  <td>584</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                    Expected.EventParamImpl.MsgText : Expected.MsgText).ToString());</pre></td>
+</tr><tr class="source-covered">
+  <td>585</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            TestEqual(TEXT(&quot;Speaker override and fallback semantics are preserved.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>586</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                Actual.TalkerNameText.ToString(), (Expected.TalkerNameText.IsEmpty() ?</pre></td>
+</tr><tr class="source-neutral">
+  <td>587</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                    Expected.EventParamImpl.TalkerNameText : Expected.TalkerNameText).ToString());</pre></td>
+</tr><tr class="source-covered">
+  <td>588</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            TestEqual(TEXT(&quot;Top-level show-name flag is forwarded.&quot;), Actual.bShowTalkerName, Expected.bShowTalkerName);</pre></td>
+</tr><tr class="source-covered">
+  <td>589</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            TestTrue(TEXT(&quot;Each call uses its requested widget.&quot;), Actual.UserWidget == Widget);</pre></td>
+</tr><tr class="source-covered">
+  <td>590</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            TestEqual(TEXT(&quot;Each call forwards its wait flag.&quot;), Events[Index]-&gt;bWaitPendingEventAction, bWait);</pre></td>
+</tr><tr class="source-covered">
+  <td>591</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            TestEqual(TEXT(&quot;Other nested parameters are preserved.&quot;), Actual.DialogueMsgSpeed, 0.123f);</pre></td>
+</tr><tr class="source-covered">
+  <td>592</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            TestTrue(TEXT(&quot;Base side-effect parameters receive the widget only in the event copy.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>593</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>                Events[Index]-&gt;GetDialogueEventParam().DialogueEventImageList[0].UserWidget == Widget);</pre></td>
+</tr><tr class="source-neutral">
+  <td>594</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        }</pre></td>
+</tr><tr class="source-covered">
+  <td>595</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;Factory calls do not change package dirty state.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>596</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            Input.DataTable-&gt;GetOutermost()-&gt;IsDirty(), bWasDirty);</pre></td>
+</tr><tr class="source-covered">
+  <td>597</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-neutral">
+  <td>598</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-covered">
+  <td>599</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        FEnsureScope ExpectedInvalidScene(&quot;WorldContext should be AHorizonDialogueScene&quot;);</pre></td>
+</tr><tr class="source-covered">
+  <td>600</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;Invalid scene yields no invalid event pointers.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>601</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            UHorizonDialogueEngineProxy::CreateDialogueMsgEventFromDataTable(nullptr, Input, FirstWidget).Num(), 0);</pre></td>
+</tr><tr class="source-covered">
+  <td>602</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestEqual(TEXT(&quot;The invalid scene reports its existing ensure once.&quot;), ExpectedInvalidScene.GetCount(), 1);</pre></td>
+</tr><tr class="source-covered">
+  <td>603</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-covered">
+  <td>604</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    for (int32 Index = 0; Index &lt; Before.Num(); ++Index)</pre></td>
+</tr><tr class="source-neutral">
+  <td>605</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    {</pre></td>
+</tr><tr class="source-covered">
+  <td>606</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>        TestTrue(TEXT(&quot;Rejected creation also leaves source rows unchanged.&quot;),</pre></td>
+</tr><tr class="source-neutral">
+  <td>607</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>            FHorizonDialogueEventMsgTableRow::StaticStruct()-&gt;CompareScriptStruct(SourceRows[Index], &amp;Before[Index], 0));</pre></td>
+</tr><tr class="source-neutral">
+  <td>608</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    }</pre></td>
+</tr><tr class="source-covered">
+  <td>609</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    TestEqual(TEXT(&quot;Rejected creation does not dirty the table.&quot;), Input.DataTable-&gt;GetOutermost()-&gt;IsDirty(), bWasDirty);</pre></td>
+</tr><tr class="source-covered">
+  <td>610</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>    return true;</pre></td>
+</tr><tr class="source-covered">
+  <td>611</td>
+  <td class="blame-cell no-blame">1</td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>}</pre></td>
+</tr><tr class="source-neutral">
+  <td>612</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>613</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#undef HORIZON_DIALOGUE_TEST_FLAGS</pre></td>
+</tr><tr class="source-neutral">
+  <td>614</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre></pre></td>
+</tr><tr class="source-neutral">
+  <td>615</td>
+  <td class="blame-cell no-blame"></td>
+  <td class="blame-cell blame">—</td>
+  <td><pre>#endif // WITH_DEV_AUTOMATION_TESTS</pre></td>
+</tr></tbody>
+  </table>
+</section>
+
+<section class="section">
+  <h2>Source lookup</h2>
+  <p>Status: <strong>embedded</strong></p>
+  <p>Resolved path hint: <code>C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Plugins\HorizonDialoguePlugin\Source\HorizonDialogue\Private\Test\HorizonDialogueRuntimeRegressionTests.cpp</code></p>
+  <details><summary>Tried paths</summary><ul><li><code>C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Plugins\HorizonDialoguePlugin\Source\HorizonDialogue\Private\Test\HorizonDialogueRuntimeRegressionTests.cpp</code></li><li><code>C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Plugins\HorizonDialoguePlugin\Source\HorizonDialogue\Private\Test\HorizonDialogueRuntimeRegressionTests.cpp</code></li><li><code>C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Source\HorizonDialogue\Private\Test\HorizonDialogueRuntimeRegressionTests.cpp</code></li></ul></details>
+</section>
+<p class="footer"><a href="../index.html">Back to coverage index</a> · <a href="../modules/plugins-horizondialogueplugin-source-horizondial-504ec1262623.html">Back to module</a></p>
+
+  </main>
+  <script>const t=document.getElementById("source-table"),b=document.getElementById("blame-toggle");b&&b.addEventListener("change",()=>t.classList.toggle("blame-on",b.checked));</script>
+</body>
+</html>

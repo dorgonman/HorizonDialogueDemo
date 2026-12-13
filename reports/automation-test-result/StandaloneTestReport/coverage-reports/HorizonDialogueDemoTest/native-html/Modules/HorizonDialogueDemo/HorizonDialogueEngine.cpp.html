@@ -1,0 +1,837 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueEngine.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved. 
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#include "Component/HorizonDialogueEngine.h"
+#include "HorizonDialoguePrivate.h"
+#include "Settings/HorizonDialogueRuntimeSettings.h"
+#include "Event/HorizonDialogueEvent.h"
+#include "HorizonDialogueFunctionLibrary.h"
+#include "Actor/Scene/HorizonDialogueScene.h"
+#include "Event/Widget/HorizonDialogueEventDisplayDialogueMsgTextBlock.h"
+#include "Event/Widget/HorizonDialogueEventDisplayImage2D.h"
+#include "Event/Widget/HorizonDialogueEventDisplayTextBlock.h"
+#include "Event/Widget/HorizonDialogueEventDisplayUserWidget.h"
+#include "Event/Widget/HorizonDialogueEventDisplayFlipbook.h"
+#include "Event/Widget/HorizonDialogueEventDisplayChoice.h"
+#include "Event/Widget/HorizonDialogueEventSetWidgetList.h"
+#include "Event/Action/HorizonDialogueEventWaitPendingAction.h"
+#include "Event/Action/HorizonDialogueEventWaitDuration.h"
+#include "Event/Action/HorizonDialogueEventWaitClick.h"
+#include "Event/Action/HorizonDialogueEventPlayLevelSequence.h"
+#include "Event/Scene/HorizonDialogueEventChangeScene.h"
+#include "Event/Scene/HorizonDialogueEventPopScene.h"
+#include "Event/Actor/HorizonDialogueEventSetActorList.h"
+#include "Event/Actor/HorizonDialogueEventDisplayPaperSpriteActor.h"
+#include "Event/Actor/HorizonDialogueEventDisplaySkeletalMeshActor.h"
+#include "Event/Sound/HorizonDialogueEventSound.h"
+#include "Event/Actor/HorizonDialogueEventDisplayPaperFlipbookActor.h"
+#include "Event/Scene/HorizonDialogueEventPushScene.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonDialogueEngine)
+
+#if 1 // override
+// Sets default values for this component's properties
+UHorizonDialogueEngine::UHorizonDialogueEngine()
+<span style = "background-color:#fdd">{</span>
+	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
+	// off to improve performance if you don't need them.
+<span style = "background-color:#fdd">	PrimaryComponentTick.bCanEverTick = true;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+// Called when the game starts
+void UHorizonDialogueEngine::BeginPlay()
+<span style = "background-color:#dfd">{
+	Super::BeginPlay();
+	InitDialogueEvent();</span>
+
+
+<span style = "background-color:#dfd">}</span>
+
+
+void UHorizonDialogueEngine::DestroyComponent(bool bPromoteChildren /*= false*/)
+<span style = "background-color:#fdd">{
+	Super::DestroyComponent(bPromoteChildren);</span>
+}
+
+void UHorizonDialogueEngine::OnUnregister()
+<span style = "background-color:#dfd">{
+	Super::OnUnregister();</span>
+}
+
+void UHorizonDialogueEngine::EndPlay(const EEndPlayReason::Type EndPlayReason)
+<span style = "background-color:#dfd">{
+	FinishDialogueEvent();
+	Super::EndPlay(EndPlayReason);
+}</span>
+
+
+void UHorizonDialogueEngine::PostInitProperties()
+<span style = "background-color:#dfd">{
+	Super::PostInitProperties();</span>
+}
+
+void UHorizonDialogueEngine::SetComponentTickEnabled(bool bEnabled)
+<span style = "background-color:#dfd">{
+	Super::SetComponentTickEnabled(bEnabled);</span>
+}
+
+// Called every frame
+void UHorizonDialogueEngine::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, TickComponent)
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);</span>
+
+
+	do {
+<span style = "background-color:#dfd">		auto pDialogueScene = Cast&lt;AHorizonDialogueScene&gt;(GetOwner());</span>
+		if (nullptr == pDialogueScene){
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("oops! something error"));</span>
+			break;
+		}
+<span style = "background-color:#dfd">		auto pSceneManager = pDialogueScene-&gt;GetSceneManager();
+		if (nullptr == pSceneManager){break;}
+		if (pSceneManager-&gt;GetSceneEventList().Num() &gt; 0){break;}</span>
+
+		// Skip Dialogue Process if currentDialogueScene not in Top(ex: HistoryLogScene may be pushed)
+<span style = "background-color:#dfd">		if (pSceneManager-&gt;GetTopScene() != pDialogueScene) </span>
+		{
+			break; 
+		}
+		
+
+<span style = "background-color:#dfd">		if (CurrentEventIndex &lt; DialogueEventList.Num())</span>
+		{
+<span style = "background-color:#dfd">			auto&amp; pEvent = DialogueEventList[CurrentEventIndex];
+			ProcessAutoOrSkipEvent(DeltaTime, pEvent);
+			pEvent-&gt;Processing(DeltaTime);</span>
+
+<span style = "background-color:#dfd">			if (pEvent-&gt;IsFinished())</span>
+			{
+<span style = "background-color:#dfd">				++CurrentEventIndex;</span>
+		
+			}
+<span style = "background-color:#dfd">		}</span>
+		else
+		{
+<span style = "background-color:#dfd">			OnDialogueEventListFinished.Broadcast();
+			OnDialogueEventListFinishedNative.Broadcast();
+			SetComponentTickEnabled(false);</span>
+		}
+
+	} while (0);
+
+<span style = "background-color:#dfd">}</span>
+
+void UHorizonDialogueEngine::ProcessAutoOrSkipEvent(float DeltaTime, UHorizonDialogueEvent* InEvent)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, ProcessAutoOrSkipEvent)
+	auto pDialogueScene = Cast&lt;AHorizonDialogueScene&gt;(GetOwner());</span>
+
+<span style = "background-color:#dfd">	if (UHorizonDialogueFunctionLibrary::IsSkipEvent(this))</span>
+	{
+<span style = "background-color:#fdd">		if (pDialogueScene)</span>
+		{
+<span style = "background-color:#fdd">			if (FHorizonDialogueDelegates::OnProcessSkipEventNative.IsBound())</span>
+			{
+<span style = "background-color:#fdd">				FHorizonDialogueDelegates::OnProcessSkipEventNative.Broadcast(pDialogueScene);
+			}</span>
+			else
+			{
+<span style = "background-color:#fdd">				pDialogueScene-&gt;ClickButtonPressed();
+				pDialogueScene-&gt;ClickButtonReleased();</span>
+			}
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+
+<span style = "background-color:#dfd">		if (UHorizonDialogueFunctionLibrary::IsAutoEvent(this))</span>
+		{
+<span style = "background-color:#dfd">			auto pDialogueEvent = Cast&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock&gt;(InEvent);</span>
+			if (pDialogueEvent)
+			{
+<span style = "background-color:#dfd">				if (pDialogueEvent-&gt;IsMsgEnd())</span>
+				{
+<span style = "background-color:#dfd">					if(!AutoMsgEventTime.IsSet())</span>
+					{
+<span style = "background-color:#dfd">						AutoMsgEventTime = GetDefault&lt;UHorizonDialogueRuntimeSettings&gt;()-&gt;AutoMsgEventIntervalRate *</span>
+							(float)pDialogueEvent-&gt;GetTextLength();
+					}
+						
+<span style = "background-color:#dfd">					AutoEventDeltaTime += DeltaTime;
+					if (AutoEventDeltaTime &gt;= AutoMsgEventTime.GetValue())</span>
+					{
+<span style = "background-color:#dfd">						pDialogueScene-&gt;ClickButtonPressed();
+						pDialogueScene-&gt;ClickButtonReleased();
+						if (InEvent-&gt;IsActionFinished())</span>
+						{
+<span style = "background-color:#dfd">							AutoMsgEventTime.Reset();</span>
+							AutoEventDeltaTime = 0.0f;
+						}
+					}
+				}
+<span style = "background-color:#dfd">			}</span>
+			else
+			{
+<span style = "background-color:#fdd">				if (InEvent-&gt;IsActionFinished())</span>
+				{
+<span style = "background-color:#fdd">					AutoEventDeltaTime += DeltaTime;
+					if (AutoEventDeltaTime &gt;= GetDefault&lt;UHorizonDialogueRuntimeSettings&gt;()-&gt;AutoEventTime)</span>
+					{
+<span style = "background-color:#fdd">						pDialogueScene-&gt;ClickButtonPressed();
+						pDialogueScene-&gt;ClickButtonReleased();
+						if (InEvent-&gt;IsFinished())</span>
+						{
+							AutoEventDeltaTime = 0.0f;
+						}
+					}
+				}
+			}
+		}
+
+	}
+
+<span style = "background-color:#dfd">}</span>
+
+#endif // override
+void UHorizonDialogueEngine::InitDialogueEvent()
+<span style = "background-color:#dfd">{
+	CurrentEventIndex = 0;
+	AutoMsgEventTime.Reset();
+	AutoEventDeltaTime = 0.0f;
+	FinishDialogueEvent();</span>
+	// Completion callbacks may tick the engine before initialization resumes.
+<span style = "background-color:#dfd">	AutoMsgEventTime.Reset();
+	AutoEventDeltaTime = 0.0f;
+	for (auto&amp; it : DialogueEventList)</span>
+	{
+<span style = "background-color:#dfd">        if(it)</span>
+        {
+<span style = "background-color:#dfd">            it-&gt;Init(this);</span>
+        }
+	}
+<span style = "background-color:#dfd">	SetComponentTickEnabled(true);
+}</span>
+
+void UHorizonDialogueEngine::FinishDialogueEvent()
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, FinishDialogueEvent)
+	FHorizonDialogueEventWaitPendingActionParameters param;
+	for (auto&amp; it : DialogueEventList)</span>
+	{
+<span style = "background-color:#dfd">        if(it)</span>
+        {
+<span style = "background-color:#dfd">            it-&gt;OnPendingActionEventFinished(param);</span>
+        }
+	}
+<span style = "background-color:#dfd">	PendingActionDialogueEventList.Empty();</span>
+
+<span style = "background-color:#dfd">	OnPendingActionEventFinished(param);
+}</span>
+
+void UHorizonDialogueEngine::ClearDialogueEvent()
+<span style = "background-color:#dfd">{
+	CurrentEventIndex = 0;
+	AutoMsgEventTime.Reset();
+	AutoEventDeltaTime = 0.0f;
+	FinishDialogueEvent();
+	AutoMsgEventTime.Reset();</span>
+	AutoEventDeltaTime = 0.0f;
+<span style = "background-color:#dfd">	DialogueEventList.Empty();
+	SetComponentTickEnabled(false);
+}</span>
+
+#if 1 //Event Widget
+
+
+
+UHorizonDialogueEventDisplayImage2D* UHorizonDialogueEngine::CreateDialogueImage2D(
+	FHorizonDialogueEventImageParameters&amp; InEventParamImpl, bool bWaitPendingEventAction)
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueImage2D)
+	UHorizonDialogueEventDisplayImage2D* pResult = nullptr;</span>
+
+<span style = "background-color:#fdd">	auto pDialogueScene = Cast&lt;AHorizonDialogueScene&gt;(GetOwner());</span>
+	do 
+	{
+		if (nullptr == pDialogueScene) { break; }
+<span style = "background-color:#fdd">		InitDefaultValueForWidgetImplementParam(InEventParamImpl);
+		if (nullptr == InEventParamImpl.UserWidget) { break; }
+		if (InEventParamImpl.UserWidget-&gt;GetClass() != InEventParamImpl.UserWidgetClass) { break; }</span>
+
+
+<span style = "background-color:#fdd">		FHorizonDialogueEventParameters eventParam;// TODO: event's common parameter?
+		pResult = UHorizonDialogueEventDisplayImage2D::Create(this, eventParam, InEventParamImpl, bWaitPendingEventAction);
+		AddDialogueEvent(pResult);</span>
+
+
+<span style = "background-color:#fdd">	} while (0);</span>
+
+<span style = "background-color:#fdd">	ensureMsgf(pResult, TEXT("Failed to create DialogueEvent"));</span>
+
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+
+
+UHorizonDialogueEventDisplayDialogueMsgTextBlock*
+UHorizonDialogueEngine::CreateDialogueMsgWithParam(
+	FHorizonDialogueEventParameters&amp; InEventParam,
+	FHorizonDialogueEventDialogueMsgTextParameters&amp; InEventParamImpl, bool bWaitPendingEventAction)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueMsgWithParam)</span>
+	UHorizonDialogueEventDisplayDialogueMsgTextBlock* pResult = nullptr;
+
+<span style = "background-color:#dfd">	auto pDialogueScene = Cast&lt;AHorizonDialogueScene&gt;(GetOwner());</span>
+	do
+	{
+<span style = "background-color:#fdd">		if (nullptr == pDialogueScene) { ensureMsgf(false, TEXT("GetOwner() is nullptr")); break; }</span>
+<span style = "background-color:#dfd">		InitDefaultValueForWidgetImplementParam(InEventParamImpl);</span>
+
+		// should use InEventParamImpl's UserWidget
+<span style = "background-color:#dfd">		for (auto&amp; it : InEventParam.DialogueEventFlipbookList)</span>
+		{
+<span style = "background-color:#fdd">			it.UserWidget = InEventParamImpl.UserWidget;</span>
+		}
+<span style = "background-color:#dfd">		for (auto&amp; it : InEventParam.DialogueEventImageList)</span>
+		{
+<span style = "background-color:#dfd">			it.UserWidget = InEventParamImpl.UserWidget;</span>
+			//InitDefaultValueForWidgetImplementParam(it);
+		}
+<span style = "background-color:#dfd">		for (auto&amp; it : InEventParam.DialogueEventTextBlockList)</span>
+		{
+<span style = "background-color:#fdd">			it.UserWidget = InEventParamImpl.UserWidget;</span>
+			//InitDefaultValueForWidgetImplementParam(it);
+		}
+
+<span style = "background-color:#dfd">		for (auto&amp; it : InEventParam.DialogueEventUserWidgetList)</span>
+		{
+<span style = "background-color:#fdd">			it.UserWidget = InEventParamImpl.UserWidget;</span>
+			//InitDefaultValueForWidgetImplementParam(it);
+		}
+<span style = "background-color:#dfd">		if (nullptr == InEventParamImpl.UserWidget) { break; }</span>
+
+<span style = "background-color:#dfd">		if (InEventParamImpl.UserWidget-&gt;GetClass() != InEventParamImpl.UserWidgetClass) { </span>
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InEventParamImpl.UserWidget-&gt;GetClass() != InEventParamImpl.UserWidgetClass")); break; }</span>
+
+		UWidget* FoundedDialogueWidget = nullptr;
+<span style = "background-color:#dfd">		if (InEventParamImpl.WidgetName.IsNone())</span>
+		{
+<span style = "background-color:#dfd">			InEventParamImpl.WidgetName = pDialogueScene-&gt;DefaultDialogueTextWidgetName;</span>
+	
+		}
+<span style = "background-color:#dfd">		FoundedDialogueWidget = UHorizonWidgetFunctionLibrary::GetWidgetFromNameRecursively(InEventParamImpl.UserWidget,</span>
+			InEventParamImpl.WidgetName);
+
+<span style = "background-color:#dfd">		if (nullptr == FoundedDialogueWidget)</span>
+		{
+<span style = "background-color:#fdd">			auto tmpWarningMsg =</span>
+				FString::Printf(
+					TEXT("UHorizonDialogueEngine::CreateDialogueMsgWithParam Can't find UHorizonDialogueMsgTextBlock: %s"),
+					*InEventParamImpl.WidgetName.ToString());
+			//FText WarningMsg = FText::FromString(tmpWarningMsg);
+			//FText WarningNotifyMsg = FText::FromString(tmpWarningMsg);;
+			//UHorizonDialogueFunctionLibrary::MessageWarning(WarningMsg, WarningNotifyMsg);
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("%s"), *tmpWarningMsg);
+		}</span>
+
+
+
+<span style = "background-color:#dfd">		pResult = UHorizonDialogueEventDisplayDialogueMsgTextBlock::Create(this, InEventParam, InEventParamImpl, bWaitPendingEventAction);
+		AddDialogueEvent(pResult);</span>
+
+
+	} while (0);
+
+<span style = "background-color:#dfd">	ensureMsgf(pResult, TEXT("Failed to create DialogueEvent"));</span>
+
+<span style = "background-color:#dfd">	return pResult;
+}</span>
+
+
+UHorizonDialogueEventDisplayTextBlock* UHorizonDialogueEngine::CreateDialogueTextBlock(
+	FHorizonDialogueEventTextBlockParameters&amp; InEventParamImpl, bool bWaitPendingEventAction)
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueTextBlock)
+	UHorizonDialogueEventDisplayTextBlock* pResult = nullptr;</span>
+
+<span style = "background-color:#fdd">	auto pDialogueScene = Cast&lt;AHorizonDialogueScene&gt;(GetOwner());</span>
+	do
+	{
+		if (nullptr == pDialogueScene) { break; }
+
+<span style = "background-color:#fdd">		InitDefaultValueForWidgetImplementParam(InEventParamImpl);</span>
+
+<span style = "background-color:#fdd">		if (nullptr == InEventParamImpl.UserWidget) { break; }
+		if (InEventParamImpl.UserWidget-&gt;GetClass() != InEventParamImpl.UserWidgetClass) { break; }</span>
+
+
+<span style = "background-color:#fdd">		FHorizonDialogueEventParameters eventParam;// TODO: event's common parameter?
+		pResult = UHorizonDialogueEventDisplayTextBlock::Create(this, eventParam, InEventParamImpl, bWaitPendingEventAction);
+		AddDialogueEvent(pResult);</span>
+
+
+<span style = "background-color:#fdd">	} while (0);</span>
+
+<span style = "background-color:#fdd">	ensureMsgf(pResult, TEXT("Failed to create DialogueEvent"));</span>
+
+<span style = "background-color:#fdd">	return pResult;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+
+UHorizonDialogueEventDisplayUserWidget* UHorizonDialogueEngine::CreateDialogueUserWidget(
+	FHorizonDialogueEventUserWidgetParameters&amp; InEventParamImpl, bool bWaitPendingEventAction)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueUserWidget)</span>
+<span style = "background-color:#fdd">	UHorizonDialogueEventDisplayUserWidget* pResult = nullptr;</span>
+
+<span style = "background-color:#dfd">	auto pDialogueScene = Cast&lt;AHorizonDialogueScene&gt;(GetOwner());</span>
+	do
+	{
+		if (nullptr == pDialogueScene) { break; }
+
+<span style = "background-color:#dfd">		InitDefaultValueForWidgetImplementParam(InEventParamImpl);</span>
+
+<span style = "background-color:#fdd">		if (nullptr == InEventParamImpl.UserWidget) { break; }</span>
+<span style = "background-color:#dfd">		if (InEventParamImpl.UserWidget-&gt;GetClass() != InEventParamImpl.UserWidgetClass) { break; }</span>
+
+	
+<span style = "background-color:#dfd">		FHorizonDialogueEventParameters eventParam;// TODO: event's common parameter?
+		pResult = UHorizonDialogueEventDisplayUserWidget::Create(this, eventParam, InEventParamImpl, bWaitPendingEventAction);
+		AddDialogueEvent(pResult);</span>
+
+
+<span style = "background-color:#dfd">	} while (0);</span>
+
+<span style = "background-color:#fdd">	ensureMsgf(pResult, TEXT("Failed to create DialogueEvent"));</span>
+
+<span style = "background-color:#dfd">	return pResult;
+}</span>
+
+
+UHorizonDialogueEventDisplayFlipbook* UHorizonDialogueEngine::CreateDialogueFlipbook(
+	FHorizonDialogueEventFlipbookParameters&amp; InEventParamImpl, bool bWaitPendingEventAction)
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueFlipbook)
+	UHorizonDialogueEventDisplayFlipbook* pResult = nullptr;</span>
+
+<span style = "background-color:#fdd">	auto pDialogueScene = Cast&lt;AHorizonDialogueScene&gt;(GetOwner());</span>
+	do
+	{
+		if (nullptr == pDialogueScene) { break; }
+
+<span style = "background-color:#fdd">		InitDefaultValueForWidgetImplementParam(InEventParamImpl);</span>
+
+<span style = "background-color:#fdd">		if (nullptr == InEventParamImpl.UserWidget) { break; }
+		if (InEventParamImpl.UserWidget-&gt;GetClass() != InEventParamImpl.UserWidgetClass) { break; }</span>
+
+
+<span style = "background-color:#fdd">		FHorizonDialogueEventParameters eventParam;// TODO: event's common parameter?
+		pResult = UHorizonDialogueEventDisplayFlipbook::Create(this, eventParam, InEventParamImpl, bWaitPendingEventAction);
+		AddDialogueEvent(pResult);</span>
+
+
+<span style = "background-color:#fdd">	} while (0);</span>
+
+<span style = "background-color:#fdd">	ensureMsgf(pResult, TEXT("Failed to create DialogueEvent"));</span>
+
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+
+UHorizonDialogueEventDisplayChoice* UHorizonDialogueEngine::CreateDialogueChoice(
+	FHorizonDialogueEventChoiceParameters&amp; InEventParamImpl, bool bWaitPendingEventAction)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueChoice)</span>
+	UHorizonDialogueEventDisplayChoice* pResult = nullptr;
+
+<span style = "background-color:#dfd">	auto pDialogueScene = Cast&lt;AHorizonDialogueScene&gt;(GetOwner());</span>
+	do
+	{
+		if (nullptr == pDialogueScene) { break; }
+<span style = "background-color:#dfd">		bool bIsUserWidgetValid = true;
+		for (auto&amp; it : InEventParamImpl.ChoiceButtonParamList)</span>
+		{
+<span style = "background-color:#dfd">			InitDefaultValueForWidgetImplementParam(it);</span>
+
+<span style = "background-color:#dfd">			if (nullptr == it.UserWidget)</span>
+			{
+				return nullptr;
+			}
+<span style = "background-color:#dfd">			else if (it.UserWidget-&gt;GetClass() != it.UserWidgetClass)</span>
+			{
+				bIsUserWidgetValid = false;
+			}
+
+		}
+<span style = "background-color:#dfd">		if (false == bIsUserWidgetValid) { break; }
+		FHorizonDialogueEventParameters eventParam;// TODO: event's common parameter?
+		eventParam.EventName = TEXT("DialogueChoiceEvent_1");
+		pResult = UHorizonDialogueEventDisplayChoice::Create(this, eventParam, InEventParamImpl, bWaitPendingEventAction);
+		AddDialogueEvent(pResult);</span>
+
+
+<span style = "background-color:#dfd">	} while (0);</span>
+
+<span style = "background-color:#fdd">	ensureMsgf(pResult, TEXT("Failed to create DialogueEvent"));</span>
+
+<span style = "background-color:#dfd">	return pResult;</span>
+
+<span style = "background-color:#dfd">}</span>
+
+UHorizonDialogueEventSetWidgetList* UHorizonDialogueEngine::CreateDialogueSetWidgetList(
+	FHorizonDialogueEventSetWidgetListParameters&amp; InEventParamImpl, bool bWaitPendingEventAction)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueSetWidgetList)</span>
+	UHorizonDialogueEventSetWidgetList* pResult = nullptr;
+
+<span style = "background-color:#dfd">	auto pDialogueScene = Cast&lt;AHorizonDialogueScene&gt;(GetOwner());</span>
+	do
+	{
+		if (nullptr == pDialogueScene) { break; }
+<span style = "background-color:#dfd">		bool bIsUserWidgetValid = true;
+		for (auto&amp; it : InEventParamImpl.WidgetParamList)</span>
+		{
+<span style = "background-color:#dfd">			InitDefaultValueForWidgetImplementParam(it);</span>
+
+<span style = "background-color:#dfd">			if (nullptr == it.UserWidget)</span>
+			{
+				return nullptr;
+			}
+<span style = "background-color:#dfd">			else if (it.UserWidget-&gt;GetClass() != it.UserWidgetClass)</span>
+			{
+				bIsUserWidgetValid = false;
+			}
+
+		}
+<span style = "background-color:#dfd">		if (false == bIsUserWidgetValid) { break; }
+		FHorizonDialogueEventParameters eventParam;// TODO: event's common parameter?
+		pResult = UHorizonDialogueEventSetWidgetList::Create(this, eventParam, InEventParamImpl, bWaitPendingEventAction);
+		AddDialogueEvent(pResult);</span>
+
+
+<span style = "background-color:#dfd">	} while (0);</span>
+
+<span style = "background-color:#fdd">	ensureMsgf(pResult, TEXT("Failed to create DialogueEvent"));</span>
+
+<span style = "background-color:#dfd">	return pResult;
+}</span>
+
+void UHorizonDialogueEngine::InitDefaultValueForWidgetImplementParam(FHorizonDialogueEventWidgetImplementParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{
+	auto pDialogueScene = Cast&lt;AHorizonDialogueScene&gt;(GetOwner());</span>
+	if (pDialogueScene)
+	{
+<span style = "background-color:#fdd">		if (nullptr == ParamImpl.UserWidgetClass)</span>
+		{
+<span style = "background-color:#fdd">			ParamImpl.UserWidgetClass = pDialogueScene-&gt;GetWidgetClass();</span>
+		}
+
+<span style = "background-color:#fdd">		if (nullptr == ParamImpl.UserWidget)</span>
+		{
+<span style = "background-color:#fdd">			ParamImpl.UserWidget = pDialogueScene-&gt;GetUserWidgetObject();</span>
+		}
+	}
+<span style = "background-color:#fdd">}</span>
+
+#endif //Event Widget
+
+
+
+#if 1 // Event Action
+UHorizonDialogueEventWaitPendingAction* UHorizonDialogueEngine::CreateDialogueWaitPendingAction(
+	FHorizonDialogueEventWaitPendingActionParameters&amp; InEventParamImpl)
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueWaitPendingAction)
+	FHorizonDialogueEventParameters InEventParam;// TODO: move all event's common parameter here
+	auto pEvent = UHorizonDialogueEventWaitPendingAction::Create(this, InEventParam, InEventParamImpl, true);
+	AddDialogueEvent(pEvent);
+	return pEvent;
+}</span>
+
+UHorizonDialogueEventWaitDuration* UHorizonDialogueEngine::CreateDialogueWaitDuration(FHorizonDialogueEventWaitDurationParameters&amp; InEventParamImpl)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueWaitDuration)
+	FHorizonDialogueEventParameters InEventParam;// TODO: move all event's common parameter here
+	auto pEvent = UHorizonDialogueEventWaitDuration::Create(this, InEventParam, InEventParamImpl, true);
+	AddDialogueEvent(pEvent);
+	return pEvent;
+}</span>
+
+UHorizonDialogueEventWaitClick* UHorizonDialogueEngine::CreateDialogueWaitClick(FHorizonDialogueEventWaitClickParameters&amp; InEventParamImpl)
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueWaitClick)
+	UHorizonDialogueEventWaitClick* pResult = nullptr;</span>
+
+<span style = "background-color:#fdd">	auto pDialogueScene = Cast&lt;AHorizonDialogueScene&gt;(GetOwner());</span>
+	do
+	{
+		if (nullptr == pDialogueScene) { break; }
+
+<span style = "background-color:#fdd">		InitDefaultValueForWidgetImplementParam(InEventParamImpl);</span>
+
+<span style = "background-color:#fdd">		if (nullptr == InEventParamImpl.UserWidget) { break; }
+		if (InEventParamImpl.UserWidget-&gt;GetClass() != InEventParamImpl.UserWidgetClass) { break; }</span>
+
+	
+<span style = "background-color:#fdd">		FHorizonDialogueEventParameters eventParam;// TODO: event's common parameter?
+		pResult = UHorizonDialogueEventWaitClick::Create(this, eventParam, InEventParamImpl, true);
+		AddDialogueEvent(pResult);</span>
+
+<span style = "background-color:#fdd">	} while (0);</span>
+
+<span style = "background-color:#fdd">	ensureMsgf(pResult, TEXT("Failed to create DialogueEvent"));</span>
+
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+UHorizonDialogueEventPlayLevelSequence* UHorizonDialogueEngine::CreateDialoguePlayLevelSequence(FHorizonDialogueEventPlayLevelSequenceParameters&amp; InEventParamImpl, bool bWaitPendingEventAction)
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialoguePlayLevelSequence)
+	FHorizonDialogueEventParameters InEventParam;// TODO: move all event's common parameter here
+	auto pEvent = UHorizonDialogueEventPlayLevelSequence::Create(this, InEventParam, InEventParamImpl, bWaitPendingEventAction);
+	AddDialogueEvent(pEvent);
+	return pEvent;
+}</span>
+
+#endif // Event Action
+
+
+
+#if 1 // Event Scene
+
+UHorizonDialogueEventChangeScene* UHorizonDialogueEngine::CreateDialogueChangeScene(
+	FHorizonDialogueEventChangeSceneParameters&amp; EventParamImpl,
+	bool bWaitPendingEventAction)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueChangeScene)
+	FHorizonDialogueEventParameters EventParam;// TODO: move all event's common parameter here
+	auto pEvent = UHorizonDialogueEventChangeScene::Create(this, EventParam, EventParamImpl, bWaitPendingEventAction);
+	AddDialogueEvent(pEvent);
+	return pEvent;
+}</span>
+
+
+UHorizonDialogueEventPopScene* UHorizonDialogueEngine::CreateDialoguePopScene(
+	FHorizonDialogueEventPopSceneParameters&amp; EventParamImpl,
+	bool bWaitPendingEventAction)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialoguePopScene)
+	FHorizonDialogueEventParameters EventParam;// TODO: move all event's common parameter here
+	auto pEvent = UHorizonDialogueEventPopScene::Create(this, EventParam, EventParamImpl, bWaitPendingEventAction);
+	AddDialogueEvent(pEvent);
+	return pEvent;
+}</span>
+
+
+UHorizonDialogueEventPushScene* UHorizonDialogueEngine::CreateDialoguePushScene(
+	FHorizonDialogueEventPushSceneParameters&amp; EventParamImpl,
+	bool bWaitPendingEventAction)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialoguePushScene)
+	FHorizonDialogueEventParameters EventParam;// TODO: move all event's common parameter here
+	auto pEvent = UHorizonDialogueEventPushScene::Create(this, EventParam, EventParamImpl, bWaitPendingEventAction);
+	AddDialogueEvent(pEvent);
+	return pEvent;</span>
+
+<span style = "background-color:#dfd">}</span>
+
+
+#endif // Event Scene
+
+
+UHorizonDialogueEventSound* UHorizonDialogueEngine::CreateDialogueSound(FHorizonDialogueEventSoundParameters&amp; EventParamImpl, bool bWaitPendingEventAction /*= false*/)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueSound)
+	FHorizonDialogueEventParameters EventParam;// TODO: move all event's common parameter here
+	auto pEvent = UHorizonDialogueEventSound::Create(this, EventParam, EventParamImpl, bWaitPendingEventAction);
+	AddDialogueEvent(pEvent);
+	return pEvent;
+}</span>
+
+#if 1 // Event Actor
+
+UHorizonDialogueEventDisplayPaperFlipbookActor* UHorizonDialogueEngine::CreateDialogueFlipbookActor(FHorizonDialogueEventPaperFlipbookActorParameters&amp; InEventParamImpl, bool bWaitPendingEventAction /*= true*/)
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueFlipbookActor)
+	FHorizonDialogueEventParameters EventParam;// TODO: move all event's common parameter here
+	auto pEvent = UHorizonDialogueEventDisplayPaperFlipbookActor::Create(this, EventParam, InEventParamImpl, bWaitPendingEventAction);
+	AddDialogueEvent(pEvent);
+	return pEvent;
+}</span>
+
+UHorizonDialogueEventDisplayPaperSpriteActor* UHorizonDialogueEngine::CreateDialogueSpriteActor(FHorizonDialogueEventPaperSpriteActorParameters&amp; InEventParamImpl, bool bWaitPendingEventAction /*= true*/)
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueSpriteActor)
+	FHorizonDialogueEventParameters EventParam;// TODO: move all event's common parameter here
+	auto pEvent = UHorizonDialogueEventDisplayPaperSpriteActor::Create(this, EventParam, InEventParamImpl, bWaitPendingEventAction);
+	AddDialogueEvent(pEvent);
+	return pEvent;
+}</span>
+
+UHorizonDialogueEventSetActorList* UHorizonDialogueEngine::CreateDialogueSetActorList(FHorizonDialogueEventSetActorListParameters&amp; InEventParamImpl, bool bWaitPendingEventAction /*= true*/)
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueSetActorList)
+	FHorizonDialogueEventParameters EventParam;// TODO: move all event's common parameter here
+	auto pEvent = UHorizonDialogueEventSetActorList::Create(this, EventParam, InEventParamImpl, bWaitPendingEventAction);
+	AddDialogueEvent(pEvent);
+	return pEvent;
+}</span>
+
+UHorizonDialogueEventDisplaySkeletalMeshActor* UHorizonDialogueEngine::CreateDialogueSkeletalMeshActor(FHorizonDialogueEventSkeletalMeshActorParameters&amp; InEventParamImpl, bool bWaitPendingEventAction /*= true*/)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, CreateDialogueSkeletalMeshActor)
+	FHorizonDialogueEventParameters EventParam;// TODO: move all event's common parameter here
+	auto pEvent = UHorizonDialogueEventDisplaySkeletalMeshActor::Create(this, EventParam, InEventParamImpl, bWaitPendingEventAction);
+	AddDialogueEvent(pEvent);
+	return pEvent;
+}</span>
+
+#endif // Event Actor
+
+#if 1 // Pending Action Event
+void UHorizonDialogueEngine::OnPendingActionEventFinished(const FHorizonDialogueEventWaitPendingActionParameters&amp; param)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, OnPendingActionEventFinished)
+	for (auto&amp; it : PendingActionDialogueEventList)</span>
+	{
+<span style = "background-color:#fdd">		it-&gt;OnPendingActionEventFinished(param);</span>
+	}
+<span style = "background-color:#dfd">	PendingActionDialogueEventList.Empty();
+};</span>
+
+#endif // Pending Action Event
+
+
+#if 1 // DialogueEvent
+
+void UHorizonDialogueEngine::GoToEventIndex(int32 InEventIndex, bool bReplayEventFromStart /*= true*/)
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEngine, GoToEventIndex)
+	if(InEventIndex &gt;= 0 &amp;&amp; InEventIndex &lt; DialogueEventList.Num())</span>
+	{
+<span style = "background-color:#fdd">		for (int32 i = 0; i &lt; DialogueEventList.Num(); ++i)</span>
+		{
+<span style = "background-color:#fdd">			DialogueEventList[i]-&gt;Init(this);</span>
+		}
+<span style = "background-color:#fdd">		if(bReplayEventFromStart)</span>
+		{ 
+			// Replay events from start to InEventIndex
+<span style = "background-color:#fdd">			for(int32 i = 0 ; i &lt; InEventIndex; ++i)</span>
+			{			
+<span style = "background-color:#fdd">				DialogueEventList[i]-&gt;Processing(0.0f);
+				DialogueEventList[i]-&gt;FinishEvent(true);</span>
+			}
+		}
+<span style = "background-color:#fdd">		DialogueEventList[InEventIndex]-&gt;Processing(0.0f);
+		CurrentEventIndex = InEventIndex;
+		SetComponentTickEnabled(true);
+	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Can't find InEventIndex %d"), InEventIndex);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+bool UHorizonDialogueEngine::IsDialogueFinished()
+<span style = "background-color:#dfd">{</span>
+	bool bResult = false;
+<span style = "background-color:#dfd">	if (DialogueEventList.Num() &gt; 0)</span>
+	{
+<span style = "background-color:#dfd">		if(DialogueEventList.Last()-&gt;IsFinished())</span>
+		{
+<span style = "background-color:#dfd">			bResult = true;</span>
+		}
+	}
+	
+
+<span style = "background-color:#dfd">	return bResult;
+}</span>
+
+void UHorizonDialogueEngine::GoToEventByTag(FName InEventTagName, bool bReplayEventFromStart /*= true*/)
+<span style = "background-color:#fdd">{</span>
+	int32 iEventIndex = -1;
+<span style = "background-color:#fdd">	for (int32 i = 0; i &lt; DialogueEventList.Num(); ++i)</span>
+	{
+<span style = "background-color:#fdd">		if(DialogueEventList[i]-&gt;HasTag(InEventTagName))</span>
+		{
+			iEventIndex = i;
+			break;
+		}
+	}
+<span style = "background-color:#fdd">	if(iEventIndex != -1)</span>
+	{
+<span style = "background-color:#fdd">		GoToEventIndex(iEventIndex, bReplayEventFromStart);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+UHorizonDialogueEvent* UHorizonDialogueEngine::GetCurrentEvent()
+<span style = "background-color:#dfd">{</span>
+	UHorizonDialogueEvent* pResult = nullptr;
+
+<span style = "background-color:#dfd">	if(CurrentEventIndex &lt; DialogueEventList.Num())</span>
+	{
+<span style = "background-color:#dfd">		pResult = DialogueEventList[CurrentEventIndex];</span>
+	}
+<span style = "background-color:#dfd">	return pResult;
+}</span>
+
+void  UHorizonDialogueEngine::AddDialogueEvent(UHorizonDialogueEvent* InEvent)
+<span style = "background-color:#dfd">{</span>
+	//AHorizonDialogueScene* pDialogueScene = Cast&lt;AHorizonDialogueScene&gt;(GetOwner());
+	// move to Add Pending list
+<span style = "background-color:#dfd">	DialogueEventList.Add(InEvent);
+	InEvent-&gt;Init(this);
+	SetComponentTickEnabled(true);
+}</span>
+
+#endif //DialogueEvent
+
+
+
+#if 1 //Touch
+
+//void UHorizonDialogueEngine::TouchPressed(ETouchIndex::Type FingerIndex, FVector Location)
+//{
+//	ClickButtonPressed();
+//}
+//
+//void UHorizonDialogueEngine::TouchReleased(ETouchIndex::Type FingerIndex, FVector Location)
+//{
+//	ClickButtonReleased();
+//}
+#endif //Touch</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

@@ -1,0 +1,433 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueEvent.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved. 
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#include "Event/HorizonDialogueEvent.h"
+#include "HorizonDialoguePrivate.h"
+#include "Actor/Scene/HorizonDialogueScene.h"
+#include "HorizonDialogueDelegates.h"
+#include "HorizonDialogueFunctionLibrary.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonDialogueEvent)
+
+void UHorizonDialogueEvent::Init(UHorizonDialogueEngine* InDialogueEngine)
+<span style = "background-color:#dfd">{
+	ClearAction();
+	DialogueEngineWeakPtr = InDialogueEngine;</span>
+	StatusEnum = EStatusEnum::InitProcess;
+
+<span style = "background-color:#dfd">}</span>
+
+
+void UHorizonDialogueEvent::Processing(float InDeltaSeconds) 
+<span style = "background-color:#fdd">{</span>
+	
+<span style = "background-color:#fdd">}</span>
+
+bool UHorizonDialogueEvent::HasTag(FName InTag) const
+<span style = "background-color:#fdd">{
+	return (InTag != NAME_None) &amp;&amp; Tags.Contains(InTag);
+}</span>
+
+void UHorizonDialogueEvent::AddTagUnique(FName InTag)
+<span style = "background-color:#fdd">{
+	if(!Tags.Contains(InTag))</span>
+	{	
+<span style = "background-color:#fdd">		AddTag(InTag);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonDialogueEvent::AddTag(FName InTag)
+<span style = "background-color:#dfd">{
+	Tags.Add(InTag);
+}</span>
+
+void UHorizonDialogueEvent::FinishEvent(bool bClearAction)
+<span style = "background-color:#dfd">{	
+	auto pDialogueEngine = GetDialogueEngine();
+	if (pDialogueEngine)</span>
+	{
+<span style = "background-color:#dfd">		pDialogueEngine-&gt;MarkAsPendingActionEvent(this);</span>
+	}
+
+<span style = "background-color:#dfd">	if (bClearAction)</span>
+	{
+<span style = "background-color:#dfd">		ClearAction();</span>
+	}
+
+	StatusEnum = EStatusEnum::Finished;
+
+<span style = "background-color:#dfd">	FHorizonDialogueDelegates::OnDialogueEventFinished.Broadcast(this);
+}</span>
+
+void UHorizonDialogueEvent::ClearAction()
+<span style = "background-color:#dfd">{
+	for (auto&amp; it : TweenEventList)</span>
+	{
+<span style = "background-color:#dfd">		if (it.IsValid())</span>
+		{
+<span style = "background-color:#dfd">			auto pTweenSystem = it-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#dfd">				it-&gt;Finish(true);</span>
+				//pTweenSystem-&gt;RemoveTweenEventByName(it-&gt;GetFName());
+			}
+		}
+	}
+<span style = "background-color:#dfd">	TweenEventList.Empty();
+}</span>
+bool UHorizonDialogueEvent::IsActionRepeatForever()
+<span style = "background-color:#dfd">{</span>
+	bool bResult = false;
+
+<span style = "background-color:#dfd">	for (auto&amp; it : TweenEventList)</span>
+	{
+<span style = "background-color:#fdd">		if (it.IsValid())</span>
+		{
+<span style = "background-color:#fdd">			if ( it-&gt;GetTweenEventParam().NumOfLoop &lt;= 0)</span>
+			{
+				bResult = true;
+				break;
+			}
+		}
+	}
+<span style = "background-color:#dfd">	return bResult;
+}</span>
+bool UHorizonDialogueEvent::IsActionFinished()
+<span style = "background-color:#dfd">{
+	bool bTweenEventFinished = true;
+	for (auto&amp; it : TweenEventList)</span>
+	{
+<span style = "background-color:#dfd">		if (it.IsValid())</span>
+		{
+			// skip check looping tween(cause it never finish)
+<span style = "background-color:#dfd">			if (!it-&gt;IsFinished() &amp;&amp; it-&gt;GetTweenEventParam().NumOfLoop &gt; 0)</span>
+			{
+<span style = "background-color:#dfd">				bTweenEventFinished = false;</span>
+				break;
+			}
+		}
+	}
+
+<span style = "background-color:#dfd">	bool bExternalEventFinished = true;
+	if (IsActionFinishedDelegate.IsBound())</span>
+	{
+<span style = "background-color:#fdd">		 IsActionFinishedDelegate.Execute(bExternalEventFinished);</span>
+	}
+
+	bool bExternalEventFinishedNative = true;
+<span style = "background-color:#dfd">	if (IsActionFinishedDelegateNative.IsBound())</span>
+	{
+<span style = "background-color:#dfd">		 IsActionFinishedDelegateNative.Execute(bExternalEventFinishedNative);</span>
+	}
+
+<span style = "background-color:#dfd">	return bTweenEventFinished &amp;&amp; bExternalEventFinished &amp;&amp; bExternalEventFinishedNative;
+}</span>
+
+bool UHorizonDialogueEvent::ProcessWaitAction()
+<span style = "background-color:#dfd">{</span>
+	bool bResult = false;
+<span style = "background-color:#dfd">	if (bWaitPendingEventAction) {
+		bool bActionFinished = IsActionFinished();
+		if (bActionFinished) </span>
+		{			
+<span style = "background-color:#dfd">			if (IsActionRepeatForever())</span>
+			{
+<span style = "background-color:#fdd">				FinishEvent(false);</span>
+			}
+			else
+			{
+<span style = "background-color:#dfd">				FinishEvent(true);</span>
+			}
+		
+			bResult = true;
+		}
+	}
+	else {
+		//finish this event but continue tick action
+<span style = "background-color:#fdd">		FinishEvent(false);</span>
+		bResult = true;
+	}
+<span style = "background-color:#dfd">	return bResult;
+}</span>
+
+<span style = "background-color:#dfd">bool UHorizonDialogueEvent::IsFinished() {
+	return (StatusEnum == EStatusEnum::Finished);
+}</span>
+
+
+<span style = "background-color:#fdd">const UHorizonDialogueEvent::EStatusEnum&amp; UHorizonDialogueEvent::GetEventStatus() { return StatusEnum; }</span>
+
+<span style = "background-color:#dfd">void UHorizonDialogueEvent::SetEventStatus(EStatusEnum eStatus) { StatusEnum = eStatus; };</span>
+
+
+AHorizonDialogueScene* UHorizonDialogueEvent::GetDialogueScene()
+<span style = "background-color:#dfd">{
+	if (DialogueEngineWeakPtr.IsValid())</span>
+	{
+<span style = "background-color:#dfd">		return Cast&lt;AHorizonDialogueScene&gt;(DialogueEngineWeakPtr-&gt;GetOwner());</span>
+	}
+	else
+	{
+<span style = "background-color:#dfd">		return nullptr;</span>
+	}
+	
+<span style = "background-color:#dfd">}</span>
+
+AHorizonTweenSystem* UHorizonDialogueEvent::GetTweenSystem()
+<span style = "background-color:#fdd">{
+	if (GetDialogueScene())</span>
+	{
+<span style = "background-color:#fdd">		return GetDialogueScene()-&gt;GetTweenSystem();</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonDialogueEngine* UHorizonDialogueEvent::GetDialogueEngine()
+<span style = "background-color:#dfd">{
+	if (DialogueEngineWeakPtr.IsValid())</span>
+	{
+<span style = "background-color:#dfd">		return DialogueEngineWeakPtr.Get();</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#dfd">}</span>
+
+UUserWidget* UHorizonDialogueEvent::GetUserWidgetObject()
+<span style = "background-color:#fdd">{
+	auto pDialogueScene = GetDialogueScene();
+	if (pDialogueScene)</span>
+	{
+<span style = "background-color:#fdd">		return pDialogueScene-&gt;GetUserWidgetObject();</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonDialogueEvent::SetWidgetVisibility(UWidget* Widget, ESlateVisibility Visibility)
+<span style = "background-color:#fdd">{
+	if (Widget)</span>
+	{
+<span style = "background-color:#fdd">		auto pUserWidget = Cast&lt;UUserWidget&gt;(Widget-&gt;GetOuter()-&gt;GetOuter());</span>
+		// Set UserWidget's visibility if the Widget in sub user widget
+<span style = "background-color:#fdd">		if (pUserWidget &amp;&amp; GetUserWidgetObject() != pUserWidget)</span>
+		{
+<span style = "background-color:#fdd">			pUserWidget-&gt;SetVisibility(Visibility);
+		}</span>
+		else
+		{
+<span style = "background-color:#fdd">			Widget-&gt;SetVisibility(Visibility);</span>
+		}
+
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonDialogueEvent::AddTweenEvent(UHorizonTweenEvent* InTweenEvent)
+<span style = "background-color:#dfd">{
+	if (InTweenEvent)</span>
+	{
+<span style = "background-color:#dfd">		TweenEventList.Add(InTweenEvent);</span>
+	}
+<span style = "background-color:#dfd">}</span>
+
+
+void UHorizonDialogueEvent::OnPendingActionEventFinished(
+	const FHorizonDialogueEventWaitPendingActionParameters&amp; waitParam) 
+<span style = "background-color:#dfd">{
+	OnWaitPendingActionFinished.Broadcast(waitParam);
+	OnWaitPendingActionFinishedNative.Broadcast(waitParam);
+};</span>
+
+UWidget* UHorizonDialogueEvent::GetWidgetFromName(UUserWidget* InUserWidget, const FName&amp; InWidgetName)
+<span style = "background-color:#dfd">{
+	if (InUserWidget)</span>
+	{
+<span style = "background-color:#dfd">		return UHorizonWidgetFunctionLibrary::GetWidgetFromNameRecursively(InUserWidget, InWidgetName);</span>
+	}
+<span style = "background-color:#fdd">	return nullptr;
+}</span>
+
+void UHorizonDialogueEvent::SetupDialogueEventParam(bool bVisibility)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEvent, SetupDialogueEventParam)</span>
+	auto&amp; param = GetDialogueEventParam();
+<span style = "background-color:#dfd">	for (auto&amp; paramImpl : param.DialogueEventTextBlockList)</span>
+	{
+<span style = "background-color:#fdd">		auto pTarget = Cast&lt;UTextBlock&gt;(GetWidgetFromName(paramImpl.UserWidget, paramImpl.WidgetName));</span>
+		if (pTarget)
+		{
+<span style = "background-color:#fdd">			if (bVisibility)</span>
+			{
+<span style = "background-color:#fdd">				UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+					pTarget, ESlateVisibility::HitTestInvisible, paramImpl);
+<span style = "background-color:#fdd">				UHorizonDialogueFunctionLibrary::SetTextBlock(pTarget, paramImpl);
+			}</span>
+			else
+			{
+<span style = "background-color:#fdd">				UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+					pTarget, ESlateVisibility::Hidden, paramImpl);
+			}
+			
+<span style = "background-color:#fdd">		}</span>
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("oops! can't find UTextBlock, WidgetName: %s"), *paramImpl.WidgetName.ToString());</span>
+		}
+	}
+
+
+<span style = "background-color:#dfd">	for (auto&amp; paramImpl : param.DialogueEventImageList)</span>
+	{
+<span style = "background-color:#fdd">		auto pTarget = Cast&lt;UImage&gt;(GetWidgetFromName(paramImpl.UserWidget, paramImpl.WidgetName));</span>
+		if (pTarget)
+		{
+<span style = "background-color:#fdd">			if (bVisibility)</span>
+			{
+<span style = "background-color:#fdd">				UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+					pTarget, ESlateVisibility::HitTestInvisible, paramImpl);
+<span style = "background-color:#fdd">				UHorizonDialogueFunctionLibrary::SetImage(pTarget, paramImpl);
+			}</span>
+			else
+			{
+<span style = "background-color:#fdd">				UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+					pTarget, ESlateVisibility::Hidden, paramImpl);
+			}
+
+<span style = "background-color:#fdd">		}</span>
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("oops! can't find UImage, WidgetName: %s"), *paramImpl.WidgetName.ToString());</span>
+		}
+	}
+
+
+<span style = "background-color:#dfd">	for (auto&amp; paramImpl : param.DialogueEventFlipbookList)</span>
+	{
+<span style = "background-color:#fdd">		auto pTarget = Cast&lt;UHorizonFlipbookWidget&gt;(GetWidgetFromName(paramImpl.UserWidget, paramImpl.WidgetName));</span>
+		if (pTarget)
+		{
+<span style = "background-color:#fdd">			if (bVisibility)</span>
+			{
+<span style = "background-color:#fdd">				UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+					pTarget, ESlateVisibility::HitTestInvisible, paramImpl);
+<span style = "background-color:#fdd">				UHorizonDialogueFunctionLibrary::SetFlipbook(pTarget, paramImpl);
+			}</span>
+			else
+			{
+<span style = "background-color:#fdd">				UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+					pTarget, ESlateVisibility::Hidden, paramImpl);
+			}
+
+<span style = "background-color:#fdd">		}</span>
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("oops! can't find UHorizonFlipbookWidget, WidgetName: %s"), *paramImpl.WidgetName.ToString());</span>
+		}
+		
+	}
+	
+<span style = "background-color:#dfd">	for (auto&amp; paramImpl : param.DialogueEventSound2DList)</span>
+	{
+<span style = "background-color:#fdd">		auto pSound = paramImpl.Sound.LoadSynchronous();</span>
+		if (pSound)
+		{
+<span style = "background-color:#fdd">			UGameplayStatics::PlaySound2D(this, paramImpl.Sound.LoadSynchronous(),</span>
+				paramImpl.VolumeMultiplier,
+				paramImpl.PitchMultiplier, paramImpl.StartTime);
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("oops! can't Load Sound, LongPackageName: %s"), *paramImpl.Sound.GetLongPackageName());</span>
+		}
+	}
+	
+
+
+<span style = "background-color:#dfd">	for (auto&amp; paramImpl : param.DialogueEventUserWidgetList)</span>
+	{
+<span style = "background-color:#dfd">		if(paramImpl.bUseRootUserWidget)</span>
+		{
+<span style = "background-color:#dfd">			if (paramImpl.bPlayUserWidgetAnimation)</span>
+			{
+<span style = "background-color:#dfd">				auto pDialogueScene = GetDialogueScene();
+				if(pDialogueScene)</span>
+				{ 
+<span style = "background-color:#dfd">					pDialogueScene-&gt;PlayUserWidgetAnimation(paramImpl.UserWidgetAnimeName,</span>
+						paramImpl.StartAtTime, paramImpl.NumLoopsToPlay, paramImpl.PlayMode, paramImpl.PlaybackSpeed);
+				}
+			}
+		}
+		else
+		{ 
+<span style = "background-color:#dfd">			auto pTarget = Cast&lt;UUserWidget&gt;(GetWidgetFromName(paramImpl.UserWidget, paramImpl.WidgetName));</span>
+			if (pTarget)
+			{
+<span style = "background-color:#dfd">				if(paramImpl.bPlayUserWidgetAnimation)</span>
+				{
+<span style = "background-color:#dfd">					if(paramImpl.UserWidgetAnimeName != NAME_None)</span>
+					{ 
+<span style = "background-color:#dfd">						UWidgetAnimation* pAnimation = UHorizonFrameworkFunctionLibrary::GetUserWidgetAnimation(pTarget, </span>
+														paramImpl.UserWidgetAnimeName);
+<span style = "background-color:#dfd">						if(pAnimation)</span>
+						{ 
+<span style = "background-color:#dfd">							pTarget-&gt;PlayAnimation(pAnimation, paramImpl.StartAtTime,</span>
+								paramImpl.NumLoopsToPlay, paramImpl.PlayMode, paramImpl.PlaybackSpeed);
+						}
+					}
+
+				}
+<span style = "background-color:#dfd">				if (bVisibility)</span>
+				{
+<span style = "background-color:#dfd">					UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+						pTarget, ESlateVisibility::HitTestInvisible, paramImpl);
+<span style = "background-color:#dfd">				}</span>
+				else
+				{
+<span style = "background-color:#fdd">					UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+						pTarget, ESlateVisibility::Hidden, paramImpl);
+				}
+
+<span style = "background-color:#fdd">			}</span>
+			else
+			{
+<span style = "background-color:#dfd">				ensureMsgf(false, TEXT("oops! can't find UUserWidget, WidgetName: %s"), *paramImpl.WidgetName.ToString());</span>
+			}
+		}
+	}
+
+<span style = "background-color:#dfd">}</span></pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

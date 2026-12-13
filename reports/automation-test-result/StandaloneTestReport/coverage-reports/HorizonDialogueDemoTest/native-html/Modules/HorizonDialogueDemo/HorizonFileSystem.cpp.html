@@ -1,0 +1,277 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonFileSystem.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#include "FileSystem/HorizonFileSystem.h"
+#include "HorizonUIPrivate.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonFileSystem)
+
+// singleton stuff
+UHorizonFileSystem* UHorizonFileSystem::Instance = nullptr;
+
+static EImageFormat GetImageFormat(const FString&amp; InFileName)
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">	if (InFileName.EndsWith(".jpg") || InFileName.EndsWith(".JPG")) </span>
+	{
+<span style = "background-color:#fdd">		return EImageFormat::JPEG;</span>
+	}
+<span style = "background-color:#fdd">	else if (InFileName.EndsWith(".png") || InFileName.EndsWith(".PNG"))</span>
+	{
+		return EImageFormat::PNG;
+	}
+<span style = "background-color:#fdd">	else if (InFileName.EndsWith(".bmp") || InFileName.EndsWith(".BMP"))</span>
+	{
+<span style = "background-color:#fdd">		return EImageFormat::BMP;</span>
+	}
+<span style = "background-color:#fdd">	else if (InFileName.EndsWith(".ico") || InFileName.EndsWith(".ICO")) </span>
+	{
+<span style = "background-color:#fdd">		return EImageFormat::ICO;</span>
+	}
+<span style = "background-color:#fdd">	else if (InFileName.EndsWith(".exr") || InFileName.EndsWith(".EXR"))</span>
+	{
+<span style = "background-color:#fdd">		return EImageFormat::EXR;</span>
+	}
+<span style = "background-color:#fdd">	else if (InFileName.EndsWith(".icns") || InFileName.EndsWith(".ICNS"))</span>
+	{
+<span style = "background-color:#fdd">		return EImageFormat::ICNS;</span>
+	}
+<span style = "background-color:#fdd">	return EImageFormat::PNG;
+}</span>
+
+UHorizonFileSystem* UHorizonFileSystem::GetInstance() 
+<span style = "background-color:#fdd">{
+	if (!Instance)</span>
+	{
+<span style = "background-color:#fdd">		Instance = NewObject&lt;UHorizonFileSystem&gt;();</span>
+		//s_instance = new UHorizonFileSystem();
+<span style = "background-color:#fdd">		Instance-&gt;AddToRoot();</span>
+		//s_instance-&gt;SetFlags(EObjectFlags::RF_MarkAsRootSet);
+	}
+
+<span style = "background-color:#fdd">	return Instance;
+}</span>
+
+void UHorizonFileSystem::DestroyInstance() 
+<span style = "background-color:#fdd">{
+	if (Instance) </span>
+	{
+<span style = "background-color:#fdd">		Instance-&gt;RemoveFromRoot();</span>
+		//Instance-&gt;ConditionalBeginDestroy();
+<span style = "background-color:#fdd">		Instance = nullptr;</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+void UHorizonFileSystem::CreateDirectoryRecursively(FString InFolderToMake)
+<span style = "background-color:#fdd">{</span>
+	//Loop Proteciton
+	const int32 MAX_LOOP_ITR = 3000;
+<span style = "background-color:#fdd">	FPaths::NormalizeDirectoryName(InFolderToMake);</span>
+
+	//Normalize removes the last "/", but my algorithm wants it
+<span style = "background-color:#fdd">	InFolderToMake += "/";</span>
+
+<span style = "background-color:#fdd">	FString base;
+	FString left;
+	FString remaining;</span>
+
+	//Split off the Root
+<span style = "background-color:#fdd">	InFolderToMake.Split(TEXT("/"), &amp;base, &amp;remaining);
+	base += "/"; //add root text to Base</span>
+
+<span style = "background-color:#fdd">	int32 loopCount = 0;
+	while (remaining != "" &amp;&amp; loopCount &lt; MAX_LOOP_ITR)</span>
+	{
+<span style = "background-color:#fdd">		remaining.Split(TEXT("/"), &amp;left, &amp;remaining);
+		base += left + FString("/"); 
+		FPlatformFileManager::Get().GetPlatformFile().CreateDirectory(*base);
+		loopCount++;
+	}
+}</span>
+
+
+UObject* UHorizonFileSystem::LoadUAsset(const FString&amp; packageFilePath)
+<span style = "background-color:#fdd">{
+	FSoftObjectPath assetRef = packageFilePath;
+	UObject* pRet = assetRef.TryLoad();
+	if (nullptr == pRet) {
+		FString inPath;</span>
+		//filePath
+<span style = "background-color:#fdd">		if (packageFilePath.StartsWith(TEXT("/"), ESearchCase::CaseSensitive))</span>
+		{
+			// overwrite trailing slash with terminator
+<span style = "background-color:#fdd">			inPath = packageFilePath.Mid(1, packageFilePath.Len());
+		}</span>
+		else {
+<span style = "background-color:#fdd">			inPath = packageFilePath;</span>
+		}
+		// try search file from search path
+<span style = "background-color:#fdd">		FString LongPackageName;
+		if (SearchPathList.Num() &gt; 0) {</span>
+			//use GameContentDir as default File path
+<span style = "background-color:#fdd">			LongPackageName = "/Game/" + inPath;
+			assetRef = LongPackageName;
+			pRet = assetRef.TryLoad();</span>
+		}
+		else {
+<span style = "background-color:#fdd">			for (auto&amp; it : SearchPathList) {
+				FPaths::NormalizeDirectoryName(it);
+				LongPackageName = it + "/" + inPath;
+				assetRef = LongPackageName;
+				pRet = assetRef.TryLoad();
+				if (pRet) {</span>
+					break;
+				}
+			}
+		}
+<span style = "background-color:#fdd">	}</span>
+
+<span style = "background-color:#fdd">	return pRet;
+}</span>
+
+UPaperFlipbook* UHorizonFileSystem::LoadPaperFlipbook(const FString&amp; packageFilePath)
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">	UPaperFlipbook* pRet = Cast&lt;UPaperFlipbook&gt;(LoadUAsset(packageFilePath));
+	return pRet;
+}</span>
+
+UMaterial* UHorizonFileSystem::LoadMaterial(const FString&amp; packageFilePath)
+<span style = "background-color:#fdd">{
+	UMaterial* pRet = Cast&lt;UMaterial&gt;(LoadUAsset(packageFilePath));
+	return pRet;
+}</span>
+
+
+
+UFont* UHorizonFileSystem::LoadFont(const FString&amp; packageFilePath) 
+<span style = "background-color:#fdd">{
+	UFont* pRet = Cast&lt;UFont&gt;(LoadUAsset(packageFilePath));
+	return pRet;
+}</span>
+
+USoundBase* UHorizonFileSystem::LoadSound(const FString&amp; packageFilePath)
+<span style = "background-color:#fdd">{
+	auto pRet = Cast&lt;USoundBase&gt;(LoadUAsset(packageFilePath));
+	return pRet;
+}</span>
+
+
+UTexture2D* UHorizonFileSystem::LoadTexture2D(const FString&amp; packageFilePath, int32&amp; OutWidth, int32&amp; OutHeight) 
+<span style = "background-color:#fdd">{</span>
+
+	//try load uassets
+<span style = "background-color:#fdd">	UTexture2D* pResult = Cast&lt;UTexture2D&gt;(LoadUAsset(packageFilePath));</span>
+	//try loading Rawdata
+	if (nullptr == pResult) 
+	{
+<span style = "background-color:#fdd">		FString realFilePath;
+		FPackageName::TryConvertLongPackageNameToFilename(packageFilePath, realFilePath, TEXT(""));</span>
+
+		bool isValid = false;
+		// Full path, so we can load texture directly
+<span style = "background-color:#fdd">		if (FPaths::FileExists(realFilePath)) </span>
+		{
+			pResult = LoadTexture2DImplement(realFilePath, isValid, OutWidth, OutHeight);
+		}
+		else
+		{
+			// try search file from search path
+<span style = "background-color:#fdd">			if (SearchPathList.Num() &gt; 0) </span>
+			{
+
+<span style = "background-color:#fdd">				for (auto&amp; it : SearchPathList) </span>
+				{
+<span style = "background-color:#fdd">					FPaths::NormalizeDirectoryName(it);
+					FString longPackageName = it + "/" + packageFilePath;
+					FPackageName::TryConvertLongPackageNameToFilename(longPackageName, realFilePath, TEXT(""));
+					if (FPaths::FileExists(realFilePath)) </span>
+					{
+						//find file, break
+<span style = "background-color:#fdd">						break;</span>
+					}
+<span style = "background-color:#fdd">				}</span>
+			}
+
+			pResult = LoadTexture2DImplement(realFilePath, isValid, OutWidth, OutHeight);
+		}
+<span style = "background-color:#fdd">	}</span>
+	return pResult;
+
+<span style = "background-color:#fdd">}</span>
+
+UTexture2D* UHorizonFileSystem::LoadTexture2DImplement(const FString&amp; InFullFilePath, bool&amp; OutIsValid, int32&amp; OutWidth, int32&amp; OutHeight)
+<span style = "background-color:#fdd">{
+	OutIsValid = false;</span>
+	UTexture2D* pResult = nullptr;
+
+	do 
+	{
+<span style = "background-color:#fdd">		IImageWrapperModule&amp; imageWrapperModule = FModuleManager::LoadModuleChecked&lt;IImageWrapperModule&gt;(FName("ImageWrapper"));
+		TSharedPtr&lt;IImageWrapper&gt; imageWrapperPtr = imageWrapperModule.CreateImageWrapper(GetImageFormat(InFullFilePath));
+		TArray&lt;uint8&gt; rawFileData;
+		if (!FFileHelper::LoadFileToArray(rawFileData, *InFullFilePath)) break;
+		if(!imageWrapperPtr.IsValid()) break;
+		if(!imageWrapperPtr-&gt;SetCompressed(rawFileData.GetData(), rawFileData.Num())) break;</span>
+
+<span style = "background-color:#fdd">		TArray&lt;uint8&gt; uncompressedBGRA;
+		if (!imageWrapperPtr-&gt;GetRaw(ERGBFormat::BGRA, 8, uncompressedBGRA)) break;</span>
+
+
+<span style = "background-color:#fdd">		pResult = UTexture2D::CreateTransient(imageWrapperPtr-&gt;GetWidth(), imageWrapperPtr-&gt;GetHeight(), PF_B8G8R8A8);
+		if (!pResult) break;</span>
+
+
+<span style = "background-color:#fdd">		OutWidth = imageWrapperPtr-&gt;GetWidth();
+		OutHeight = imageWrapperPtr-&gt;GetHeight();</span>
+
+#if UE_VERSION_OLDER_THAN(5,0,0)
+		void* textureData = pResult-&gt;PlatformData-&gt;Mips[0].BulkData.Lock(LOCK_READ_WRITE);
+		FMemory::Memcpy(textureData, uncompressedBGRA.GetData(), uncompressedBGRA.Num());
+		pResult-&gt;PlatformData-&gt;Mips[0].BulkData.Unlock();
+#else
+<span style = "background-color:#fdd">		void* textureData = pResult-&gt;GetPlatformData()-&gt;Mips[0].BulkData.Lock(LOCK_READ_WRITE);
+		FMemory::Memcpy(textureData, uncompressedBGRA.GetData(), uncompressedBGRA.Num());
+		pResult-&gt;GetPlatformData()-&gt;Mips[0].BulkData.Unlock();</span>
+#endif
+<span style = "background-color:#fdd">		pResult-&gt;UpdateResource();</span>
+		
+<span style = "background-color:#fdd">		OutIsValid = true;</span>
+
+<span style = "background-color:#fdd">	} while (0);</span>
+
+	return pResult;
+
+<span style = "background-color:#fdd">}</span>
+
+</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

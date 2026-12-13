@@ -1,0 +1,340 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTileView.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by horizon-studio, All Right Reserved
+
+
+#include "Widget/Components/HorizonTileView.h"
+#include "HorizonUIPrivate.h"
+#include "Widget/Blueprint/HorizonListViewItemWidget.h"
+
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonTileView)
+
+
+UHorizonTileView::UHorizonTileView(const FObjectInitializer&amp; ObjectInitializer)
+	: Super(ObjectInitializer)
+    , FTickableGameObject(ETickableTickType::Never)
+<span style = "background-color:#dfd">{
+	bIsFocusable = false;
+}</span>
+
+void UHorizonTileView::SynchronizeProperties()
+<span style = "background-color:#fdd">{
+	Super::SynchronizeProperties();
+	RequestRefresh();
+	ScrollToBottom();
+}</span>
+
+
+
+
+bool UHorizonTileView::IsTickable() const
+<span style = "background-color:#fdd">{
+	return RequestedItemSelectionIndex &gt;= 0;
+}</span>
+
+bool UHorizonTileView::IsTickableInEditor() const
+<span style = "background-color:#fdd">{
+	return RequestedItemSelectionIndex &gt;= 0;
+}</span>
+
+void UHorizonTileView::Tick(float DeltaTime)
+<span style = "background-color:#fdd">{
+	if(RequestedItemSelectionIndex &gt;= 0)</span>
+	{
+<span style = "background-color:#fdd">		auto pEntryWidget = GetEntryWidgetFromItem&lt;UUserWidget&gt;(GetItemAt(RequestedItemSelectionIndex));
+		if(pEntryWidget)</span>
+		{ 
+<span style = "background-color:#fdd">			SetSelectedIndex(RequestedItemSelectionIndex);
+			RequestedItemSelectionIndex = -1;</span>
+		}
+	}
+	
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTileView::OnWidgetRebuilt()
+<span style = "background-color:#fdd">{
+	Super::OnWidgetRebuilt();
+    SetTickableTickType(ETickableTickType::Conditional);
+	InitListItem();
+	switch (RefreshBehavior)</span>
+	{
+	case EHorizonTileViewRefreshBehavior::ScrollToTop:
+<span style = "background-color:#fdd">		ScrollToTop();</span>
+		break;
+	case EHorizonTileViewRefreshBehavior::ScrollToBottom:
+<span style = "background-color:#fdd">		ScrollToBottom();</span>
+		break;
+	default:
+		break;
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+void UHorizonTileView::OnSelectionChangedInternal(UObject* InFirstSelectedItem)
+<span style = "background-color:#fdd">{
+	Super::OnSelectionChangedInternal(InFirstSelectedItem);</span>
+
+<span style = "background-color:#fdd">	if (PreviousSelectedItem.IsValid())</span>
+	{
+<span style = "background-color:#fdd">		if (PreviousSelectedItem != InFirstSelectedItem)</span>
+		{
+<span style = "background-color:#fdd">			RerouteItemUnhovered(PreviousSelectedItem.Get());</span>
+		}
+	}
+<span style = "background-color:#fdd">	RerouteItemHovered(InFirstSelectedItem);
+	PreviousSelectedItem = InFirstSelectedItem;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+void UHorizonTileView::HandleListEntryHovered(UUserWidget&amp; EntryWidget)
+<span style = "background-color:#fdd">{
+	Super::HandleListEntryHovered(EntryWidget);
+	EntryWidget.SetFocus();
+}</span>
+
+
+
+void UHorizonTileView::NavigateToAndSelectIndex(int32 InIndex)
+<span style = "background-color:#fdd">{
+	ScrollIndexIntoView(InIndex);
+	NavigateToIndex(InIndex);
+	RequestedItemSelectionIndex = InIndex;
+	if(RequestedItemSelectionIndex &lt; 0)</span>
+	{
+		// Remove PreviousSelectedItem from selection
+<span style = "background-color:#fdd">		SetItemSelection(PreviousSelectedItem.Get(), false);</span>
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+bool UHorizonTileView::IsFocusable()
+<span style = "background-color:#fdd">{
+	return bIsFocusable;
+}</span>
+
+bool UHorizonTileView::IsPendingRefresh()
+<span style = "background-color:#fdd">{</span>
+	bool bResult = false;
+<span style = "background-color:#fdd">	TSharedPtr&lt;STileView&lt;UObject*&gt;&gt; listViewPtr = StaticCastSharedPtr&lt;STileView&lt;UObject*&gt;&gt;(GetCachedWidget());
+	if(listViewPtr.IsValid())</span>
+	{
+<span style = "background-color:#fdd">		bResult = listViewPtr-&gt;IsPendingRefresh();</span>
+	}
+<span style = "background-color:#fdd">	return bResult;
+}</span>
+
+int32 UHorizonTileView::GetNumGeneratedChildren()
+<span style = "background-color:#fdd">{
+	TSharedPtr&lt;SListView&lt;UObject*&gt;&gt; listViewPtr = StaticCastSharedPtr&lt;SListView&lt;UObject*&gt;&gt;(GetCachedWidget());
+	return listViewPtr-&gt;GetNumGeneratedChildren();
+}</span>
+
+
+
+void UHorizonTileView::OnItemClickedInternal(UObject* InItem)
+<span style = "background-color:#fdd">{
+	SetSelectedItem(InItem);
+	Super::OnItemClickedInternal(InItem);
+}</span>
+
+UUserWidget&amp; UHorizonTileView::OnGenerateEntryWidgetInternal(UObject* InItem,
+	TSubclassOf&lt;UUserWidget&gt; InDesiredEntryClass,
+	const TSharedRef&lt;STableViewBase&gt;&amp; InOwnerTable)
+<span style = "background-color:#fdd">{
+	auto&amp; entryWidget = Super::OnGenerateEntryWidgetInternal(InItem, InDesiredEntryClass, InOwnerTable);</span>
+
+#if WITH_EDITOR
+	if (IsDesignTime())
+	{
+		UHorizonListViewItemWidget* pItemWidget = Cast&lt;UHorizonListViewItemWidget&gt;(&amp;entryWidget);
+		if (pItemWidget)
+		{
+			pItemWidget-&gt;NativeOnListItemObjectSet(InItem);
+		}
+	}
+#endif
+	return entryWidget;
+}
+
+
+
+void UHorizonTileView::RerouteItemPressed(UObject* InItem)
+<span style = "background-color:#fdd">{
+	auto pItemWidget = GetEntryWidgetFromItem&lt;UHorizonListViewItemWidget&gt;(InItem);
+	if (pItemWidget)</span>
+	{
+<span style = "background-color:#fdd">		pItemWidget-&gt;OnListItemObjectPressed();
+		OnItemPressedEvent.Broadcast(InItem);
+		OnItemPressedEventNative.Broadcast(InItem);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+void UHorizonTileView::RerouteItemReleased(UObject* InItem)
+<span style = "background-color:#fdd">{
+	auto pItemWidget = GetEntryWidgetFromItem&lt;UHorizonListViewItemWidget&gt;(InItem);
+	if (pItemWidget)</span>
+	{
+<span style = "background-color:#fdd">		pItemWidget-&gt;OnListItemObjectReleased();
+		OnItemReleasedEvent.Broadcast(InItem);
+		OnItemReleasedEventNative.Broadcast(InItem);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTileView::RerouteItemHovered(UObject* InItem)
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">	auto pItemWidget = GetEntryWidgetFromItem&lt;UHorizonListViewItemWidget&gt;(InItem);
+	if (pItemWidget)</span>
+	{
+<span style = "background-color:#fdd">		pItemWidget-&gt;SetFocus();
+		pItemWidget-&gt;OnListItemObjectHovered();
+		OnItemHoveredEvent.Broadcast(InItem);
+		OnItemHoveredEventNative.Broadcast(InItem);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTileView::RerouteItemUnhovered(UObject* InItem)
+<span style = "background-color:#fdd">{
+	auto pItemWidget = GetEntryWidgetFromItem&lt;UHorizonListViewItemWidget&gt;(InItem);
+	if (pItemWidget)</span>
+	{
+<span style = "background-color:#fdd">		pItemWidget-&gt;OnListItemObjectUnhovered();
+		OnItemUnhoveredEvent.Broadcast(InItem);
+		OnItemUnhoveredEventNative.Broadcast(InItem);</span>
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTileView::RerouteItemClicked(UObject* InItem)
+<span style = "background-color:#fdd">{
+	OnItemClickedInternal(InItem);
+	auto pItemWidget = GetEntryWidgetFromItem&lt;UHorizonListViewItemWidget&gt;(InItem);
+	if (pItemWidget)</span>
+	{
+<span style = "background-color:#fdd">		pItemWidget-&gt;SetFocus();
+		pItemWidget-&gt;OnListItemObjectClicked();
+		OnItemClickedEvent.Broadcast(InItem);
+		OnItemClickedEventNative.Broadcast(InItem);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+void UHorizonTileView::RequestListRefresh()
+<span style = "background-color:#fdd">{
+	InitListItem();
+	RequestRefresh();
+}</span>
+
+void UHorizonTileView::InitListItem()
+<span style = "background-color:#fdd">{
+	OnInitListItemEvent.Broadcast(this);
+	OnInitListItemEventNative.Broadcast(this);
+}</span>
+
+UHorizonListViewItemWidget* UHorizonTileView::BP_GetEntryWidgetFromItem(UObject* InItem)
+<span style = "background-color:#fdd">{
+	return GetEntryWidgetFromItem&lt;UHorizonListViewItemWidget&gt;(InItem);</span>
+}
+
+
+void UHorizonTileView::RemoveItemAndKeepSelectedIndex(UObject* InItem)
+<span style = "background-color:#fdd">{
+	int32 currentSelectedIndex = GetIndexForItem(GetSelectedItem());
+	RemoveItem(InItem);
+	if (currentSelectedIndex &gt;= GetNumItems())</span>
+	{
+<span style = "background-color:#fdd">		currentSelectedIndex = GetNumItems() - 1;</span>
+	}
+<span style = "background-color:#fdd">	SetSelectedIndex(currentSelectedIndex);
+}</span>
+
+
+#if WITH_EDITOR
+
+
+void UHorizonTileView::PostEditChangeProperty(FPropertyChangedEvent&amp; PropertyChangedEvent)
+{
+	Super::PostEditChangeProperty(PropertyChangedEvent);
+	FName PropertyName = (PropertyChangedEvent.Property != nullptr) ? PropertyChangedEvent.Property-&gt;GetFName() : NAME_None;
+	//if ((PropertyName == GET_MEMBER_NAME_CHECKED(UListViewBase, EntryWidgetClass)))
+	if (PropertyName == TEXT("EntryWidgetClass"))
+	{
+		CalculateItemSize();
+	}
+}
+
+void UHorizonTileView::PostEditChangeChainProperty(struct FPropertyChangedChainEvent&amp; PropertyChangedEvent)
+{
+	Super::PostEditChangeChainProperty(PropertyChangedEvent);
+
+}
+
+void UHorizonTileView::CalculateItemSize()
+{
+	auto entryWidgetClass = GetEntryWidgetClass();
+	if (entryWidgetClass)
+	{
+		auto defaultItem = Cast&lt;UUserWidget&gt;(entryWidgetClass-&gt;GetDefaultObject());
+		if (defaultItem)
+		{
+			SetEntryWidth(defaultItem-&gt;DesignTimeSize.X);
+			SetEntryHeight(defaultItem-&gt;DesignTimeSize.Y);
+
+		}
+	}
+
+
+}
+
+
+void UHorizonTileView::OnRefreshDesignerItems()
+{
+#if UE_VERSION_OLDER_THAN(5,4,0)
+	RefreshDesignerItems&lt;UObject*&gt;(ListItems, [this]() {
+		UObject* pObj = NewObject&lt;UHorizonListViewItemObject&gt;(this);
+		return pObj;
+	});
+#else
+	RefreshDesignerItems&lt;TObjectPtr&lt;UObject&gt;&gt;(ListItems, [this]() {
+		UObject* pObj = NewObject&lt;UHorizonListViewItemObject&gt;(this);
+		return pObj;
+	});
+#endif
+
+
+}
+
+#endif</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

@@ -1,0 +1,1457 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenSystemLibrary.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#include "FunctionLibrary/HorizonTweenSystemLibrary.h"
+#include "HorizonTweenPrivate.h"
+#include "HorizonTweenSubsystem.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonTweenSystemLibrary)
+
+AHorizonTweenSystem* UHorizonTweenSystemLibrary::GetDefaultTweenSystem(UObject* WorldContextObject)
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();</span>
+	AHorizonTweenSystem* pResult = nullptr;
+<span style = "background-color:#fdd">	auto pWorld = WorldContextObject-&gt;GetWorld();
+	if (pWorld)</span>
+	{
+<span style = "background-color:#fdd">		auto pSystem = pWorld-&gt;GetSubsystem&lt;UHorizonTweenSubsystem&gt;();
+		if (pSystem)</span>
+		{
+<span style = "background-color:#fdd">			pResult = pSystem-&gt;GetOrCreateDefaultTweenSystem();</span>
+		}
+}
+
+<span style = "background-color:#fdd">	ensureMsgf(pResult, TEXT("oops! something error"));</span>
+
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+
+
+AHorizonTweenSystem* UHorizonTweenSystemLibrary::GetTweenSystemWithName(UObject* WorldContextObject, FName SystemName)
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();</span>
+	AHorizonTweenSystem* pResult = nullptr;
+<span style = "background-color:#fdd">	auto pWorld = WorldContextObject-&gt;GetWorld();
+	if (pWorld)</span>
+	{
+<span style = "background-color:#fdd">		auto pSystem = pWorld-&gt;GetSubsystem&lt;UHorizonTweenSubsystem&gt;();
+		if (pSystem)</span>
+		{
+<span style = "background-color:#fdd">			pResult = pSystem-&gt;GetOrCreateTweenSystemWithName(SystemName);</span>
+		}
+	}
+
+<span style = "background-color:#fdd">	ensureMsgf(pResult, TEXT("oops! something error"));</span>
+
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+
+
+
+
+
+
+
+UHorizonTweenEvent* UHorizonTweenSystemLibrary::CreateTweenEventWithParameter(
+	UObject* InWorldContextObject,
+	 const FHorizonTweenEventParameters&amp; InParam)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenEventWithParameter(InParam);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+
+#if 1 // CreateTweenActor
+
+
+UHorizonTweenActorMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorMoveFromToEventWithParam(
+	UObject* InWorldContextObject,
+	AActor* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventActorMoveFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorMoveFromToEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenActorRotatorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorRotatorFromToEventWithParam(
+	UObject* InWorldContextObject,
+	AActor* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	UPARAM(ref) FHorizonTweenEventActorRotatorFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorRotatorFromToEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+UHorizonTweenActorScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorScaleFromToEventWithParam(
+	UObject* InWorldContextObject,
+	AActor* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventActorScaleFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorScaleFromToEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+UHorizonTweenActorColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorColorFromToEventWithParam(
+	UObject* InWorldContextObject,
+	AActor* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventActorColorFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorColorFromToEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenActorMoveSplinePathEvent* UHorizonTweenSystemLibrary::CreateTweenActorMoveSplinePathEventWithParam(
+	UObject* InWorldContextObject,
+	AActor* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventActorMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorMoveSplinePathEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+
+<span style = "background-color:#fdd">}</span>
+UHorizonTweenActorMoveSplinePathEvent* UHorizonTweenSystemLibrary::CreateTweenActorMoveSplinePathEventWithSplineActorAndParam(
+	UObject* InWorldContextObject,
+	AActor* InTweenTarget,
+	AActor* InActorWithSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventActorMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorMoveSplinePathEventWithSplineActorAndParam(InTweenTarget, InActorWithSplineComponent, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+UHorizonTweenActorMoveSplinePathEvent* UHorizonTweenSystemLibrary::CreateTweenActorMoveSplinePathEventWithSplineComponentAndParam(
+	UObject* InWorldContextObject,
+	AActor* InTweenTarget,
+	USplineComponent* InSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventActorMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorMoveSplinePathEventWithSplineComponentAndParam(</span>
+			InTweenTarget, InSplineComponent, InParam, InParamImpl);
+	}
+	else {
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorShake(
+	UObject* InWorldContextObject,
+	AActor* InTweenTarget,
+	float InDuration /*= 0.1f*/, int32 InNumOfLoop /*= 0*/,
+	FVector InShakeDelta /*= FVector(10.0f, 10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorShake(InTweenTarget, InDuration, InNumOfLoop, InShakeDelta);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorShakeWithParam(
+	UObject* InWorldContextObject,
+	AActor* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, FVector InShakeDelta /*= FVector(10.0f, 10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorShakeWithParam(InTweenTarget, InParam, InShakeDelta);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorScaleIn(
+	UObject* InWorldContextObject,
+	
+	AActor* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorScaleIn(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorScaleOut(UObject* InWorldContextObject,
+	 AActor* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorScaleOut(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorScaleInOut(UObject* InWorldContextObject,
+	 AActor* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorScaleInOut(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorScaleFromToWithParam(UObject* InWorldContextObject,
+	 AActor* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam,
+	FVector InScaleFrom /*= FVector::ZeroVector*/, FVector InScaleTo /*= FVector(1.0f, 1.0f, 1.0f)*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorScaleFromToWithParam(InTweenTarget, InParam, InScaleFrom, InScaleTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorRotatorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorRotatorFromToWithParam(
+	UObject* InWorldContextObject,
+	 AActor* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam,
+	FRotator InRotateFrom /*= FRotator::ZeroRotator*/, FRotator InRotateTo /*= FRotator(0.0f, 360.0f, 0.0f)*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorRotatorFromToWithParam(InTweenTarget, InParam, InRotateFrom, InRotateTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorMoveFromTo(
+	UObject* InWorldContextObject,
+	
+	AActor* InTweenTarget, FVector InMoveFrom,
+	FVector InMoveTo, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorMoveFromTo(InTweenTarget, InMoveFrom, InMoveTo, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorMoveFromToWithParam(
+	UObject* InWorldContextObject,
+	 AActor* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, FVector InMoveFrom, FVector InMoveTo)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorMoveFromToWithParam(InTweenTarget, InParam, InMoveFrom, InMoveTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorColorFromToWithParam(UObject* InWorldContextObject,
+	 AActor* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, FLinearColor InColorFrom, FLinearColor InColorTo)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorColorFromToWithParam(InTweenTarget, InParam, InColorFrom, InColorTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorFadeFromToWithParam(
+	UObject* InWorldContextObject,
+	AActor* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, float InAlphaFrom /*= 0.0f*/, float InAlphaTo /*= 1.0f*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorFadeFromToWithParam(InTweenTarget, InParam, InAlphaFrom, InAlphaTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorFadeIn(
+	UObject* InWorldContextObject,
+	AActor* InTweenTarget,
+	float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorFadeIn(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+UHorizonTweenActorColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorFadeOut(
+	UObject* InWorldContextObject,
+	AActor* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorFadeOut(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenActorColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenActorFadeInOut(
+	UObject* InWorldContextObject,	
+	AActor* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenActorFadeInOut(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+#endif // CreateTweenActor
+
+
+#if 1 // CreateTweenSceneComponent
+
+UHorizonTweenSceneComponentMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentMoveFromToEventWithParam(
+	UObject* InWorldContextObject,	
+	USceneComponent* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventSceneComponentMoveFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentMoveFromToEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentRotatorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentRotatorFromToEventWithParam(
+	UObject* InWorldContextObject,	
+	USceneComponent* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventSceneComponentRotatorFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentRotatorFromToEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentScaleFromToEventWithParam(
+	UObject* InWorldContextObject,	
+	USceneComponent* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventSceneComponentScaleFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentScaleFromToEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenSceneComponentColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentColorFromToEventWithParam(
+	UObject* InWorldContextObject,
+	USceneComponent* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventSceneComponentColorFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentColorFromToEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenSceneComponentMoveSplinePathEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentMoveSplinePathEventWithParam(
+	UObject* InWorldContextObject,
+	USceneComponent* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventSceneComponentMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentMoveSplinePathEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentMoveSplinePathEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentMoveSplinePathEventWithSplineActorAndParam(
+	UObject* InWorldContextObject,
+	USceneComponent* InTweenTarget,
+	AActor* InActorWithSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventSceneComponentMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentMoveSplinePathEventWithSplineActorAndParam(InTweenTarget, InActorWithSplineComponent, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+UHorizonTweenSceneComponentMoveSplinePathEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentMoveSplinePathEventWithSplineComponentAndParam(
+	UObject* InWorldContextObject,	
+	USceneComponent* InTweenTarget,
+	USplineComponent* InSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventSceneComponentMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentMoveSplinePathEventWithSplineComponentAndParam(</span>
+			InTweenTarget, InSplineComponent, InParam, InParamImpl);
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+
+UHorizonTweenSceneComponentMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentShake(UObject* InWorldContextObject,
+	 USceneComponent* InTweenTarget,
+	float InDuration /*= 0.1f*/, int32 InNumOfLoop /*= 0*/, FVector InShakeDelta /*= FVector(10.0f, 10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentShake(InTweenTarget, InDuration, InNumOfLoop, InShakeDelta);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentShakeWithParam(UObject* InWorldContextObject,
+	 USceneComponent* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, FVector InShakeDelta /*= FVector(10.0f, 10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentShakeWithParam(InTweenTarget, InParam, InShakeDelta);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentScaleIn(UObject* InWorldContextObject,
+	 USceneComponent* InTweenTarget,
+	float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentScaleIn(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentScaleOut(UObject* InWorldContextObject,
+	 USceneComponent* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentScaleOut(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentScaleInOut(UObject* InWorldContextObject,
+	 USceneComponent* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentScaleInOut(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentScaleFromToWithParam(UObject* InWorldContextObject,
+	 USceneComponent* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam,
+	FVector InScaleFrom /*= FVector::ZeroVector*/, FVector InScaleTo /*= FVector(1.0f, 1.0f, 1.0f)*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentScaleFromToWithParam(InTweenTarget, InParam, InScaleFrom, InScaleTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentRotatorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentRotatorFromToWithParam(UObject* InWorldContextObject,
+	 USceneComponent* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam,
+	FRotator InRotateFrom /*= FRotator::ZeroRotator*/, FRotator InRotateTo /*= FRotator(0.0f, 360.0f, 0.0f)*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentRotatorFromToWithParam(InTweenTarget, InParam, InRotateFrom, InRotateTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentMoveFromTo(UObject* InWorldContextObject,
+	 USceneComponent* InTweenTarget, FVector InMoveFrom, FVector InMoveTo, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentMoveFromTo(InTweenTarget, InMoveFrom, InMoveTo, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentMoveFromToWithParam(UObject* InWorldContextObject,
+	 USceneComponent* InTweenTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, FVector InMoveFrom, FVector InMoveTo)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentMoveFromToWithParam(InTweenTarget, InParam, InMoveFrom, InMoveTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentColorFromToWithParam(UObject* InWorldContextObject,
+	 USceneComponent* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, FLinearColor InColorFrom, FLinearColor InColorTo)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentColorFromToWithParam(InTweenTarget, InParam, InColorFrom, InColorTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentFadeFromToWithParam(
+	UObject* InWorldContextObject,
+	USceneComponent* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, float InAlphaFrom /*= 0.0f*/, float InAlphaTo /*= 1.0f*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentFadeFromToWithParam(InTweenTarget,</span>
+			InParam, InAlphaFrom, InAlphaTo);
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentFadeIn(UObject* InWorldContextObject,
+	 USceneComponent* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentFadeIn(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+UHorizonTweenSceneComponentColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentFadeOut(UObject* InWorldContextObject,
+	 USceneComponent* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentFadeOut(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenSceneComponentFadeInOut(UObject* InWorldContextObject,
+	 USceneComponent* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSceneComponentFadeInOut(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+#endif // CreateTweenSceneComponent
+
+#if 1 // CreateTweenWidget
+
+
+UHorizonTweenWidgetMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetMoveFromToEventWithParam(
+	UObject* InWorldContextObject,
+	UWidget* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventWidgetMoveFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetMoveFromToEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenWidgetRotatorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetRotatorFromToEventWithParam(
+	UObject* InWorldContextObject,
+	UWidget* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventWidgetRotatorFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetRotatorFromToEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetScaleFromToEventWithParam(
+	UObject* InWorldContextObject,
+	UWidget* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventWidgetScaleFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetScaleFromToEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenWidgetSheerFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetSheerFromToEventWithParam(
+	UObject* InWorldContextObject,
+	UWidget* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventWidgetSheerFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetSheerFromToEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenWidgetColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetColorFromToEventWithParam(
+	UObject* InWorldContextObject,
+	UWidget* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventWidgetColorFromToParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetColorFromToEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenWidgetMoveSplinePathEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetMoveSplinePathEventWithParam(
+	UObject* InWorldContextObject,
+	UWidget* InTweenTarget,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventWidgetMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetMoveSplinePathEventWithParam(InTweenTarget, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+UHorizonTweenWidgetMoveSplinePathEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetMoveSplinePathEventWithSplineActorAndParam(
+	UObject* InWorldContextObject,
+	UWidget* InTweenTarget,
+	AActor* pWidgetWithSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventWidgetMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetMoveSplinePathEventWithSplineActorAndParam(InTweenTarget, pWidgetWithSplineComponent, InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+UHorizonTweenWidgetMoveSplinePathEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetMoveSplinePathEventWithSplineComponentAndParam(
+	UObject* InWorldContextObject,	
+	UWidget* InTweenTarget,
+	USplineComponent* InSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventWidgetMoveSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetMoveSplinePathEventWithSplineComponentAndParam(InTweenTarget,</span>
+			InSplineComponent, InParam, InParamImpl);
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetShake(UObject* InWorldContextObject,
+	 UWidget* InTweenTarget,
+	float InDuration /*= 0.1f*/, int32 InNumOfLoop /*= 0*/, FVector2D InShakeDelta /*= FVector2D(10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetShake(InTweenTarget, InDuration, InNumOfLoop, InShakeDelta);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetShakeWithParam(UObject* InWorldContextObject,
+	 UWidget* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, FVector2D InShakeDelta /*= FVector2D(10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetShakeWithParam(InTweenTarget, InParam, InShakeDelta);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetScaleIn(UObject* InWorldContextObject,
+	 UWidget* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetScaleIn(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetScaleOut(UObject* InWorldContextObject,
+	 UWidget* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetScaleOut(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetScaleInOut(UObject* InWorldContextObject,
+	 UWidget* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetScaleInOut(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetScaleFromToWithParam(UObject* InWorldContextObject,
+	 UWidget* InTweenTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, FVector2D ScaleFrom /*= FVector2D::ZeroVector*/, FVector2D ScaleTo /*= FVector2D(1.0f, 1.0f)*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetScaleFromToWithParam(InTweenTarget, InParam, ScaleFrom, ScaleTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetRotatorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetRotatorFromToWithParam(UObject* InWorldContextObject,
+	 UWidget* InTweenTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, float InRotateFrom /*= 0.0f*/, float InRotateTo /*= 360.0f*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetRotatorFromToWithParam(InTweenTarget, InParam, InRotateFrom, InRotateTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetMoveFromTo(UObject* InWorldContextObject,
+	 UWidget* InTweenTarget, FVector2D InMoveFrom, FVector2D InMoveTo, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetMoveFromTo(InTweenTarget, InMoveFrom, InMoveTo, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetMoveFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetMoveFromToWithParam(UObject* InWorldContextObject,
+	 UWidget* InTweenTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, FVector2D InMoveFrom, FVector2D InMoveTo)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetMoveFromToWithParam(InTweenTarget, InParam, InMoveFrom, InMoveTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetSheerFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetSheerFromToWithParam(
+	UObject* InWorldContextObject,
+	 UWidget* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, FVector2D InSheerFrom, FVector2D InSheerTo)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetSheerFromToWithParam(InTweenTarget,</span>
+			InParam, InSheerFrom, InSheerTo);
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetColorFromToWithParam(
+	UObject* InWorldContextObject,
+	 UWidget* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, FLinearColor InColorFrom, FLinearColor InColorTo)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetColorFromToWithParam(InTweenTarget, InParam, InColorFrom, InColorTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetFadeFromToWithParam(
+	UObject* InWorldContextObject,
+	 UWidget* InTweenTarget,
+	UPARAM(ref) FHorizonTweenEventParameters&amp; InParam, float InAlphaFrom /*= 0.0f*/, float InAlphaTo /*= 1.0f*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetFadeFromToWithParam(InTweenTarget, InParam, InAlphaFrom, InAlphaTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetFadeIn(
+	UObject* InWorldContextObject,
+	 UWidget* InTweenTarget,
+	float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetFadeIn(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetFadeOut(
+	UObject* InWorldContextObject,
+	 UWidget* InTweenTarget,
+	float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetFadeOut(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenWidgetColorFromToEvent* UHorizonTweenSystemLibrary::CreateTweenWidgetFadeInOut(UObject* InWorldContextObject,
+	 UWidget* InTweenTarget, float InDuration /*= 1.0f*/, int32 InNumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenWidgetFadeInOut(InTweenTarget, InDuration, InNumOfLoop);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+#endif // CreateTweenWidget
+
+#if 1 // CreateTweenBaseType
+
+
+UHorizonTweenFloatEvent* UHorizonTweenSystemLibrary::CreateTweenFloatEventWithParam(UObject* InWorldContextObject,
+	 const FHorizonTweenEventParameters&amp; InParam, UPARAM(ref) FHorizonTweenEventFloatParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenFloatEventWithParam(InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+UHorizonTweenFloatEvent* UHorizonTweenSystemLibrary::CreateTweenFloatFromToWithParam(
+	UObject* InWorldContextObject,
+	const FHorizonTweenEventParameters&amp; InParam, float InTweenFrom, float InTweenTo)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenFloatFromToWithParam(InParam, InTweenFrom, InTweenTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenVectorEvent* UHorizonTweenSystemLibrary::CreateTweenVectorEventWithParam(
+	UObject* InWorldContextObject,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventVectorParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenVectorEventWithParam(InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenVectorEvent* UHorizonTweenSystemLibrary::CreateTweenVectorFromToWithParam(
+	UObject* InWorldContextObject,
+	const FHorizonTweenEventParameters&amp; InParam, FVector InTweenFrom, FVector InTweenTo)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenVectorFromToWithParam(InParam, InTweenFrom, InTweenTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+UHorizonTweenVector2DEvent* UHorizonTweenSystemLibrary::CreateTweenVector2DEventWithParam(
+	UObject* InWorldContextObject,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventWidgetVector2DParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenVector2DEventWithParam(InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenVector2DEvent* UHorizonTweenSystemLibrary::CreateTweenVector2DFromToWithParam(
+	UObject* InWorldContextObject,
+	const FHorizonTweenEventParameters&amp; InParam, FVector2D InTweenFrom, FVector2D InTweenTo)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenVector2DFromToWithParam(InParam, InTweenFrom, InTweenTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+UHorizonTweenLinearColorEvent* UHorizonTweenSystemLibrary::CreateTweenLinearColorEventWithParam(
+	UObject* InWorldContextObject,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventLinearColorParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenLinearColorEventWithParam(InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+UHorizonTweenLinearColorEvent* UHorizonTweenSystemLibrary::CreateTweenLinearColorFromToWithParam(
+	UObject* InWorldContextObject,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FLinearColor InTweenFrom /*= FLinearColor::White*/, FLinearColor InTweenTo /*= FLinearColor::Black*/)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenLinearColorFromToWithParam(InParam, InTweenFrom, InTweenTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenRotatorEvent* UHorizonTweenSystemLibrary::CreateTweenRotatorEventWithParam(
+	UObject* InWorldContextObject,	
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventRotatorParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenRotatorEventWithParam(InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenRotatorEvent* UHorizonTweenSystemLibrary::CreateTweenRotatorFromToWithParam(
+	UObject* InWorldContextObject,
+	const FHorizonTweenEventParameters&amp; InParam, FRotator InTweenFrom, FRotator InTweenTo)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenRotatorFromToWithParam(InParam, InTweenFrom, InTweenTo);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#fdd">}</span>
+
+UHorizonTweenSplinePathEvent* UHorizonTweenSystemLibrary::CreateTweenSplinePathEventWithParam(
+	UObject* InWorldContextObject,	
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSplinePathEventWithParam(InParam, InParamImpl);</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenSplinePathEvent* UHorizonTweenSystemLibrary::CreateTweenSplinePathEventWithParamWithSplineActorAndParam(
+	UObject* InWorldContextObject,
+	AActor* InActorWithSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSplinePathEventWithParamWithSplineActorAndParam(</span>
+			InActorWithSplineComponent, InParam, InParamImpl);
+	}
+	else
+	{
+		return nullptr;
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+UHorizonTweenSplinePathEvent* UHorizonTweenSystemLibrary::CreateTweenSplinePathEventWithParamWithSplineComponentAndParam(
+	UObject* InWorldContextObject,
+	USplineComponent* InSplineComponent,
+	const FHorizonTweenEventParameters&amp; InParam,
+	FHorizonTweenEventSplinePathParameters&amp; InParamImpl)
+<span style = "background-color:#fdd">{
+	AHorizonTweenSystem* pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(InWorldContextObject);
+	if (pTweenSystem)</span>
+	{
+<span style = "background-color:#fdd">		return pTweenSystem-&gt;CreateTweenSplinePathEventWithParamWithSplineComponentAndParam(</span>
+			InSplineComponent, InParam, InParamImpl);
+	}
+	else
+	{
+		return nullptr;
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+#endif // CreateTweenBaseType
+</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

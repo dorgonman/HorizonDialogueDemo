@@ -1,0 +1,292 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueScene.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved. 
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#include "Actor/Scene/HorizonDialogueScene.h"
+#include "HorizonDialoguePrivate.h"
+#include "Settings/HorizonDialogueRuntimeSettings.h"
+#include "Component/HorizonDialogueEngine.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonDialogueScene)
+
+AHorizonDialogueScene::AHorizonDialogueScene()
+<span style = "background-color:#dfd">{</span>
+
+<span style = "background-color:#dfd">	DialogueEngineComponent = CreateDefaultSubobject&lt;UHorizonDialogueEngine&gt;(TEXT("DialogueEngine"));</span>
+
+<span style = "background-color:#dfd">	TweenSystemActor = CreateDefaultSubobject&lt;UChildActorComponent&gt;(TEXT("TweenSystem"));
+	TweenSystemActor-&gt;SetupAttachment(RootComponent);
+	TweenSystemClass = AHorizonTweenSystem::StaticClass();</span>
+	AutoReceiveInput = EAutoReceiveInput::Player0;
+
+<span style = "background-color:#dfd">}</span>
+
+
+
+#if !UE_BUILD_SHIPPING
+void AHorizonDialogueScene::Init(AHorizonSceneManager* InSceneManager)
+<span style = "background-color:#dfd">{
+	Super::Init(InSceneManager);
+	++ObservationGeneration;
+}</span>
+#endif
+
+void AHorizonDialogueScene::PostInitializeComponents()
+<span style = "background-color:#dfd">{
+	Super::PostInitializeComponents();
+	if (TweenSystemActor &amp;&amp; TweenSystemClass)</span>
+	{
+<span style = "background-color:#fdd">		TweenSystemActor-&gt;SetChildActorClass(TweenSystemClass);</span>
+	}
+
+<span style = "background-color:#dfd">}</span>
+
+void AHorizonDialogueScene::BeginPlay()
+<span style = "background-color:#dfd">{
+	Super::BeginPlay();
+	auto pWorld = GetWorld();
+	if (pWorld &amp;&amp; EWorldType::EditorPreview == pWorld-&gt;WorldType)</span>
+	{
+<span style = "background-color:#fdd">		Enter();</span>
+	}
+
+<span style = "background-color:#dfd">}</span>
+
+
+void AHorizonDialogueScene::ClickButtonPressed()
+<span style = "background-color:#dfd">{</span>
+	//OnClickButtonPressedEvent.Broadcast();
+<span style = "background-color:#dfd">	OnClickButtonPressedEventNative.Broadcast();</span>
+}
+
+void AHorizonDialogueScene::ClickButtonReleased()
+<span style = "background-color:#dfd">{</span>
+	//OnClickButtonReleasedEvent.Broadcast();
+<span style = "background-color:#dfd">	OnClickButtonReleasedEventNative.Broadcast();
+	if (GetDefault&lt;UHorizonDialogueRuntimeSettings&gt;()-&gt;bClickShouldSkipTweenEvent)</span>
+	{
+<span style = "background-color:#dfd">		if (AHorizonTweenSystem* TweenSystem = GetTweenSystem())</span>
+		{
+<span style = "background-color:#dfd">			TweenSystem-&gt;FinishAllTweenEvent(true);</span>
+		}
+	}
+<span style = "background-color:#dfd">}</span>
+
+
+int32 AHorizonDialogueScene::GetCurrentEventIndex()
+<span style = "background-color:#fdd">{
+	if(DialogueEngineComponent)</span>
+	{ 
+		return DialogueEngineComponent-&gt;GetCurrentEventIndex();
+	}
+	else
+	{
+		return -1;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+void AHorizonDialogueScene::GoToEventByTag(FName InEventTagName, bool bReplayEventFromStart /*= true*/)
+<span style = "background-color:#fdd">{
+	if (DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		DialogueEngineComponent-&gt;GoToEventByTag(InEventTagName, bReplayEventFromStart);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+void AHorizonDialogueScene::SetDialogueContext(UObject* InContext)
+<span style = "background-color:#dfd">{
+	++DialogueContextAssociationId;
+	DialogueContextWeakPtr = InContext;</span>
+}
+
+void AHorizonDialogueScene::ClearDialogueContextAssociation(uint64 AssociationId)
+<span style = "background-color:#fdd">{
+	if (DialogueContextAssociationId == AssociationId)</span>
+	{
+<span style = "background-color:#fdd">		++DialogueContextAssociationId;
+		DialogueContextWeakPtr.Reset();</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+UObject* AHorizonDialogueScene::GetDialogueContext()
+<span style = "background-color:#dfd">{
+	return DialogueContextWeakPtr.Get();</span>
+}
+
+
+void AHorizonDialogueScene::OnEnter() 
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(AHorizonDialogueScene, OnEnter)
+	Super::OnEnter();
+	InitDialogueEvent();</span>
+
+<span style = "background-color:#dfd">	DialogueEngineComponent-&gt;OnDialogueEventListFinishedNative.RemoveAll(this);
+	DialogueEngineComponent-&gt;OnDialogueEventListFinishedNative.AddUObject(this,</span>
+		&amp;AHorizonDialogueScene::DialogueEventListFinished);
+
+<span style = "background-color:#dfd">	auto pUserWidget = GetUserWidgetObject();
+	if (pUserWidget)</span>
+	{	
+<span style = "background-color:#fdd">		WaitClickWidgetWeakPtr = Cast&lt;UHorizonFlipbookWidget&gt;(UHorizonWidgetFunctionLibrary::GetWidgetFromNameRecursively(pUserWidget, WaitClickWidgetName));
+		if (WaitClickWidgetWeakPtr.IsValid())</span>
+		{
+<span style = "background-color:#fdd">			WaitClickWidgetWeakPtr-&gt;SetVisibility(ESlateVisibility::Hidden);</span>
+		}
+	}
+
+
+<span style = "background-color:#dfd">}</span>
+
+void AHorizonDialogueScene::OnExit()
+<span style = "background-color:#fdd">{
+	DialogueEngineComponent-&gt;OnDialogueEventListFinishedNative.RemoveAll(this);
+	Super::OnExit();
+}</span>
+
+
+
+
+
+
+
+
+
+void AHorizonDialogueScene::InitDialogueEvent()
+<span style = "background-color:#fdd">{
+	DialogueEngineComponent-&gt;ClearDialogueEvent();
+	AddDialogueEvent();</span>
+	
+<span style = "background-color:#fdd">}</span>
+
+void AHorizonDialogueScene::AddDialogueEvent_Implementation() 
+<span style = "background-color:#dfd">{</span>
+
+<span style = "background-color:#dfd">}</span>
+
+UWidget* AHorizonDialogueScene::SetWidgetVisibilityByName(UUserWidget* UserWidget, const FHorizonDialogueWidgetName&amp; Name, ESlateVisibility SlateVisibility)
+<span style = "background-color:#fdd">{</span>
+	auto pUserWidget = UserWidget;
+<span style = "background-color:#fdd">	if (nullptr == pUserWidget)</span>
+	{
+<span style = "background-color:#fdd">		pUserWidget = GetUserWidgetObject();</span>
+	}
+
+<span style = "background-color:#fdd">	if (pUserWidget)</span>
+	{
+<span style = "background-color:#fdd">		ensureMsgf(pUserWidget-&gt;GetClass() == Name.UserWidgetClass, </span>
+					TEXT("oops! %s's UserWidgetClass didn't match current UserWidgetClass"), 
+					*Name.StaticStruct()-&gt;GetName());
+		
+	}
+<span style = "background-color:#fdd">	return UHorizonWidgetFunctionLibrary::SetWidgetVisibility(pUserWidget, Name.WidgetName, SlateVisibility);</span>
+
+<span style = "background-color:#fdd">}</span>
+
+void AHorizonDialogueScene::SetWidgetVisibilityByNameList(UUserWidget* UserWidget, const TArray&lt;FHorizonDialogueWidgetName&gt;&amp; NameList, ESlateVisibility SlateVisibility)
+<span style = "background-color:#fdd">{
+	for (auto&amp; it : NameList)</span>
+	{
+<span style = "background-color:#fdd">		SetWidgetVisibilityByName(UserWidget, it, SlateVisibility);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+UWidget* AHorizonDialogueScene::GetWidgetByName(UUserWidget* UserWidget, const FHorizonDialogueWidgetName&amp; Name)
+<span style = "background-color:#fdd">{</span>
+	auto pUserWidget = UserWidget;
+<span style = "background-color:#fdd">	if (nullptr == pUserWidget)</span>
+	{
+<span style = "background-color:#fdd">		pUserWidget = GetUserWidgetObject();</span>
+	}
+<span style = "background-color:#fdd">	return UHorizonWidgetFunctionLibrary::GetWidgetFromNameRecursively(pUserWidget, Name.WidgetName);
+}</span>
+
+
+void AHorizonDialogueScene::SetImageByName(UUserWidget* InUserWidget, FHorizonDialogueWidgetName Name, const FSlateBrush&amp; Brush, ESlateVisibility SlateVisibility /*= ESlateVisibility::Visible*/)
+<span style = "background-color:#fdd">{
+	auto pImage = Cast&lt;UImage&gt;(GetWidgetByName(InUserWidget, Name));</span>
+	if (pImage)
+	{
+<span style = "background-color:#fdd">		pImage-&gt;SetBrush(Brush);
+		SetWidgetVisibilityByName(InUserWidget, Name, SlateVisibility);
+	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Widget %s should be UImage"), *Name.WidgetName.ToString());</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+AHorizonTweenSystem* AHorizonDialogueScene::GetTweenSystem()
+<span style = "background-color:#dfd">{</span>
+
+<span style = "background-color:#dfd">	if (TweenSystemActor &amp;&amp; TweenSystemActor-&gt;GetChildActorClass())</span>
+	{
+<span style = "background-color:#dfd">		return Cast&lt;AHorizonTweenSystem&gt;(TweenSystemActor-&gt;GetChildActor());</span>
+	}
+	else
+	{
+		return nullptr;
+	}
+<span style = "background-color:#dfd">}</span>
+
+void AHorizonDialogueScene::DialogueEventListFinished()
+<span style = "background-color:#dfd">{</span>
+
+<span style = "background-color:#dfd">	auto pSceneManager = GetSceneManager();
+	if (pSceneManager)</span>
+	{
+<span style = "background-color:#dfd">		pSceneManager-&gt;RemoveScene(this);</span>
+	}
+
+<span style = "background-color:#dfd">	OnDialogueEventListFinished.Broadcast();
+	OnDialogueEventListFinishedNative.Broadcast();
+	ReceiveDialogueEventListFinished();
+}</span>
+
+
+#if WITH_EDITOR
+void AHorizonDialogueScene::PostEditChangeProperty(FPropertyChangedEvent&amp; PropertyChangedEvent)
+{
+	Super::PostEditChangeProperty(PropertyChangedEvent);
+
+
+}
+
+
+void AHorizonDialogueScene::PostEditChangeChainProperty(FPropertyChangedChainEvent&amp; PropertyChangedEvent)
+{
+	Super::PostEditChangeChainProperty(PropertyChangedEvent);
+
+}
+#endif</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

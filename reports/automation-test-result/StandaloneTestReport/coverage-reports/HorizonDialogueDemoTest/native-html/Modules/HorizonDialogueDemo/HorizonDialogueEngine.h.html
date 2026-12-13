@@ -1,0 +1,273 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueEngine.h</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved. 
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#pragma once
+
+// Engine: Core
+#include "CoreMinimal.h"
+
+// Engine
+#include "Components/ActorComponent.h"
+
+
+// HorizonDialogue
+#include "HorizonDialogueModule.h"
+#include "Delegates/DelegateCombinations.h"
+
+#include "HorizonDialogueEngine.generated.h"
+
+
+
+
+class UHorizonDialogueEvent;
+
+class UHorizonDialogueEventWaitPendingAction;
+class UHorizonDialogueEventWaitDuration;
+class UHorizonDialogueEventWaitClick;
+class UHorizonDialogueEventPlayLevelSequence;
+
+class UHorizonDialogueEventDisplayImage2D;
+class UHorizonDialogueEventDisplayUserWidget;
+class UHorizonDialogueEventDisplayTextBlock;
+class UHorizonDialogueEventDisplayDialogueMsgTextBlock;
+class UHorizonDialogueEventDisplayFlipbook;
+class UHorizonDialogueEventDisplayChoice;
+class UHorizonDialogueEventSetWidgetList;
+
+
+class UHorizonDialogueEventChangeScene;
+class UHorizonDialogueEventPopScene;
+class UHorizonDialogueEventPushScene;
+
+
+class UHorizonDialogueEventSound;
+
+class UHorizonDialogueEventDisplaySkeletalMeshActor;
+class UHorizonDialogueEventDisplayPaperFlipbookActor;
+class UHorizonDialogueEventDisplayPaperSpriteActor;
+class UHorizonDialogueEventSetActorList;
+
+
+UCLASS( ClassGroup=(HorizonPlugin), meta=(BlueprintSpawnableComponent) )
+class HORIZONDIALOGUE_API UHorizonDialogueEngine : public UActorComponent
+{
+	GENERATED_BODY()
+#if !UE_BUILD_SHIPPING
+	friend class FHorizonDialogueObservation;
+#endif
+
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnHorizonDialogueEvent);
+	DECLARE_MULTICAST_DELEGATE(FOnHorizonDialogueEventNative);
+
+#if 1 // override
+public:	
+	// Sets default values for this component's properties
+	UHorizonDialogueEngine();
+
+public:
+	// Called when the game starts
+	virtual void BeginPlay() override;
+	virtual void DestroyComponent(bool bPromoteChildren = false) override;
+	virtual void OnUnregister() override;
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+	virtual void PostInitProperties() override;
+	virtual void SetComponentTickEnabled(bool bEnabled) override;
+	// Called every frame
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+private:
+	void ProcessAutoOrSkipEvent(float DeltaTime, UHorizonDialogueEvent* InEvent);
+#endif // override
+
+public:
+	void InitDialogueEvent();
+	void FinishDialogueEvent();
+	void ClearDialogueEvent();
+
+#if 1 //Event Widget
+public:
+	virtual UHorizonDialogueEventDisplayImage2D* CreateDialogueImage2D(
+			UPARAM(ref) FHorizonDialogueEventImageParameters&amp; InEventParamImpl, bool bWaitPendingEventAction);
+
+
+	virtual	UHorizonDialogueEventDisplayDialogueMsgTextBlock* CreateDialogueMsgWithParam(
+		FHorizonDialogueEventParameters&amp; InEventParam,
+		FHorizonDialogueEventDialogueMsgTextParameters&amp; InEventParamImpl, 
+		bool bWaitPendingEventAction = true);
+
+	virtual	UHorizonDialogueEventDisplayTextBlock* CreateDialogueTextBlock(
+		FHorizonDialogueEventTextBlockParameters&amp; InEventParamImpl,
+		bool bWaitPendingEventAction = true);
+
+	virtual UHorizonDialogueEventDisplayUserWidget* CreateDialogueUserWidget(
+			FHorizonDialogueEventUserWidgetParameters&amp; InEventParamImpl, bool bWaitPendingEventAction = true);
+
+	virtual UHorizonDialogueEventDisplayFlipbook* CreateDialogueFlipbook(
+			FHorizonDialogueEventFlipbookParameters&amp; InEventParamImpl, bool bWaitPendingEventAction = true);
+
+
+	virtual UHorizonDialogueEventDisplayChoice* CreateDialogueChoice(
+			FHorizonDialogueEventChoiceParameters&amp; InEventParamImpl, bool bWaitPendingEventAction = true);
+
+	virtual UHorizonDialogueEventSetWidgetList* CreateDialogueSetWidgetList(
+		FHorizonDialogueEventSetWidgetListParameters&amp; InEventParamImpl, 
+		bool bWaitPendingEventAction = true);
+
+public:
+
+	void InitDefaultValueForWidgetImplementParam(FHorizonDialogueEventWidgetImplementParameters&amp; ParamImpl);
+
+#endif //Event Widget
+
+#if 1 // Event Action
+public: 
+	virtual UHorizonDialogueEventWaitPendingAction* CreateDialogueWaitPendingAction(
+			FHorizonDialogueEventWaitPendingActionParameters&amp; InEventParamImpl);
+
+
+	virtual UHorizonDialogueEventWaitDuration* CreateDialogueWaitDuration(
+		FHorizonDialogueEventWaitDurationParameters&amp; InEventParamImpl);
+
+
+	virtual UHorizonDialogueEventWaitClick* CreateDialogueWaitClick(
+		FHorizonDialogueEventWaitClickParameters&amp; InEventParamImpl);
+
+
+	virtual UHorizonDialogueEventPlayLevelSequence* CreateDialoguePlayLevelSequence(
+		FHorizonDialogueEventPlayLevelSequenceParameters&amp; InEventParamImpl, bool bWaitPendingEventAction = true);
+#endif // Event Action
+
+
+#if 1 // Event Scene
+public: 
+
+	UHorizonDialogueEventChangeScene* CreateDialogueChangeScene(
+			UPARAM(ref) FHorizonDialogueEventChangeSceneParameters&amp; EventParamImpl,
+			bool bWaitPendingEventAction = true);
+
+
+	UHorizonDialogueEventPopScene* CreateDialoguePopScene(
+			FHorizonDialogueEventPopSceneParameters&amp; EventParamImpl,
+			bool bWaitPendingEventAction = true);
+
+	UHorizonDialogueEventPushScene* CreateDialoguePushScene(
+			FHorizonDialogueEventPushSceneParameters&amp; EventParamImpl,
+			bool bWaitPendingEventAction = true);
+#endif // Event Scene
+#if 1 // Event Sound
+	UHorizonDialogueEventSound* CreateDialogueSound(
+		FHorizonDialogueEventSoundParameters&amp; EventParamImpl,
+		bool bWaitPendingEventAction = false);
+#endif // Event Sound
+
+
+#if 1 // Event Actor 
+	virtual UHorizonDialogueEventDisplayPaperFlipbookActor* CreateDialogueFlipbookActor(
+		FHorizonDialogueEventPaperFlipbookActorParameters&amp; InEventParamImpl, bool bWaitPendingEventAction = true);
+
+
+	virtual UHorizonDialogueEventDisplayPaperSpriteActor* CreateDialogueSpriteActor(
+		FHorizonDialogueEventPaperSpriteActorParameters&amp; InEventParamImpl, bool bWaitPendingEventAction = true);
+
+	virtual UHorizonDialogueEventSetActorList* CreateDialogueSetActorList(
+		FHorizonDialogueEventSetActorListParameters&amp; InEventParamImpl,
+		bool bWaitPendingEventAction = true);
+
+
+	virtual UHorizonDialogueEventDisplaySkeletalMeshActor* CreateDialogueSkeletalMeshActor(
+		FHorizonDialogueEventSkeletalMeshActorParameters&amp; InEventParamImpl, bool bWaitPendingEventAction = true);
+
+
+#endif // Event Actor
+
+
+#if 1 // Pending Action Event
+public:
+
+	FORCEINLINE void MarkAsPendingActionEvent(UHorizonDialogueEvent* pEvent) { PendingActionDialogueEventList.Add(pEvent);}
+	virtual void OnPendingActionEventFinished(const FHorizonDialogueEventWaitPendingActionParameters&amp; param);
+	FORCEINLINE const TArray&lt; UHorizonDialogueEvent* &gt;&amp; GetPendingActionDialogueEventList(){return PendingActionDialogueEventList;};
+private:
+	UPROPERTY(Transient)
+	TArray&lt; TObjectPtr&lt;UHorizonDialogueEvent&gt; &gt; PendingActionDialogueEventList;
+#endif // Pending Action Event
+
+
+
+
+#if 1 // DialogueEvent
+public:
+
+	FORCEINLINE int32 GetCurrentEventIndex(){return CurrentEventIndex;};
+
+	// TODO: Currently this function not fully tested
+	void GoToEventIndex(int32 InEventIndex, bool bReplayEventFromStart = true);
+
+	void GoToEventByTag(FName InEventTagName, bool bReplayEventFromStart = true);
+
+
+	UHorizonDialogueEvent* GetCurrentEvent();
+
+	UFUNCTION(BlueprintPure, Category="HorizonPlugin|Dialogue|Engine")
+	virtual bool IsDialogueFinished();
+
+
+	virtual void AddDialogueEvent(UHorizonDialogueEvent* InEvent);
+public:
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|Dialogue|Engine")
+	FOnHorizonDialogueEvent OnDialogueEventListFinished;
+	FOnHorizonDialogueEventNative OnDialogueEventListFinishedNative;
+private:
+	UPROPERTY(Transient)
+	TArray&lt; TObjectPtr&lt;UHorizonDialogueEvent&gt;&gt; DialogueEventList;
+	UPROPERTY(VisibleAnywhere, Category = "Event")
+<span style = "background-color:#fdd">	int32 CurrentEventIndex = 0;</span>
+#endif //DialogueEvent
+
+
+#if 1 //Touch
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+<span style = "background-color:#fdd">	bool UseTouchClick = true;</span>
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Input")
+	TArray&lt;FKey&gt; InputClickBindKeyList;
+
+#endif //Touch
+private:
+	TOptional&lt;float&gt; AutoMsgEventTime;
+<span style = "background-color:#fdd">	float AutoEventDeltaTime = 0.0f;</span>
+
+
+
+
+
+};</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

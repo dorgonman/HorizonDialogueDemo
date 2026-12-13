@@ -1,0 +1,460 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueEventDisplayDialogueMsgTextBlock.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved. 
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#include "Event/Widget/HorizonDialogueEventDisplayDialogueMsgTextBlock.h"
+#include "HorizonDialoguePrivate.h"
+#include "Actor/Scene/HorizonDialogueScene.h"
+#include "HorizonDialogueDelegates.h"
+#include "HorizonDialogueFunctionLibrary.h"
+#include "Interface/HorizonDialogueAudioInterface.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonDialogueEventDisplayDialogueMsgTextBlock)
+
+
+void UHorizonDialogueEventDisplayDialogueMsgTextBlock::DialogueEventStart()
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEventDisplayDialogueMsgTextBlock, DialogueEventStart)
+	OnDialogueEventPreStart.Broadcast(this, TargetWeakPtr.Get(), GetEventParamImpl().EventName);
+	OnDialogueEventPreStartNative.Broadcast(this, TargetWeakPtr.Get(), GetEventParamImpl().EventName);
+	FHorizonDialogueDelegates::OnDialogueEventPreStartNative.Broadcast(this);
+	bIsDialogueFinished = false;
+	AutoMsgEventTime.Reset();</span>
+	AutoEventDeltaTime = 0.0f;
+<span style = "background-color:#dfd">	SetupDialogueWidget();
+	SetupTalkerName();
+	SetupMsgText();
+	SetupSound();
+	SetWaitClickWidgetVisibility(false);
+	SetupDialogueEventParam(true);</span>
+
+<span style = "background-color:#dfd">	OnDialogueEventStart.Broadcast(this, TargetWeakPtr.Get(), GetEventParamImpl().EventName);
+	OnDialogueEventStartNative.Broadcast(this, TargetWeakPtr.Get(), GetEventParamImpl().EventName);
+	FHorizonDialogueDelegates::OnDialogueEventStartNative.Broadcast(this);
+}</span>
+
+
+void UHorizonDialogueEventDisplayDialogueMsgTextBlock::ProcessAutoEvent(float DeltaTime)
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEventDisplayDialogueMsgTextBlock, ProcessAutoEvent)
+	if (IsMsgEnd())</span>
+	{
+<span style = "background-color:#fdd">		AutoEventDeltaTime += DeltaTime;
+		if (AutoEventDeltaTime &gt;= AutoMsgEventTime.GetValue())</span>
+		{
+<span style = "background-color:#fdd">			SkipOrFinishDialogueEvent();
+			if (IsActionFinished())</span>
+			{
+<span style = "background-color:#fdd">				AutoMsgEventTime.Reset();
+				AutoEventDeltaTime = 0.0f;</span>
+			}
+		}
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonDialogueEventDisplayDialogueMsgTextBlock::Processing(float DeltaSeconds)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEventDisplayDialogueMsgTextBlock, Processing)</span>
+	Super::Processing(DeltaSeconds);
+<span style = "background-color:#dfd">	auto&amp; paramImpl = GetEventParam_Implementation();
+	ProcessingWidget(TargetWeakPtr, paramImpl);</span>
+
+<span style = "background-color:#dfd">	if(paramImpl.bIsAutoEvent)</span>
+	{ 
+		bool bNeedRebuildDialogueText = false;
+<span style = "background-color:#fdd">		if (TargetWeakPtr.IsValid())</span>
+		{
+<span style = "background-color:#fdd">			bNeedRebuildDialogueText = TargetWeakPtr-&gt;IsNeedRebuildDialogueMsgText();</span>
+		}
+<span style = "background-color:#fdd">		if (!bNeedRebuildDialogueText)</span>
+		{
+<span style = "background-color:#fdd">			switch (GetEventStatus())</span>
+			{
+			case EStatusEnum::Processing:
+			{
+<span style = "background-color:#fdd">				if (!AutoMsgEventTime.IsSet())</span>
+				{
+<span style = "background-color:#fdd">					AutoMsgEventTime = paramImpl.AutoMsgEventIntervalRate *</span>
+						(float)GetTextLength();
+				}
+<span style = "background-color:#fdd">				ProcessAutoEvent(DeltaSeconds);</span>
+
+				break;
+			}
+			default:
+				break;
+			}
+		}
+	}
+<span style = "background-color:#dfd">}</span>
+
+
+void UHorizonDialogueEventDisplayDialogueMsgTextBlock::SetWaitClickWidgetVisibility(bool b)
+<span style = "background-color:#fdd">{
+	auto pDislogueScene = GetDialogueScene();
+	if (pDislogueScene &amp;&amp; pDislogueScene-&gt;WaitClickWidgetWeakPtr.IsValid())</span>
+	{
+<span style = "background-color:#fdd">		auto waitClickWidgetWeakPtr = pDislogueScene-&gt;WaitClickWidgetWeakPtr;
+		if (b)</span>
+		{
+<span style = "background-color:#fdd">			waitClickWidgetWeakPtr-&gt;SetVisibility(ESlateVisibility::SelfHitTestInvisible);</span>
+		}
+		else
+		{
+<span style = "background-color:#fdd">			waitClickWidgetWeakPtr-&gt;SetVisibility(ESlateVisibility::Hidden);</span>
+		}
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+void UHorizonDialogueEventDisplayDialogueMsgTextBlock::FinishDialogueEvent()
+<span style = "background-color:#dfd">{
+	bIsDialogueFinished = true;</span>
+	bIsAudioPlaying = false;
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#dfd">	GetDialogueScene()-&gt;OnClickButtonReleasedEventNative.RemoveAll(this);
+	TargetWeakPtr-&gt;OnDialoguePageEndFunctionNative.RemoveAll(this);
+}</span>
+
+
+
+
+
+
+void UHorizonDialogueEventDisplayDialogueMsgTextBlock::FinishEvent(bool bClearAction)
+<span style = "background-color:#dfd">{
+	Super::FinishEvent(bClearAction);</span>
+
+<span style = "background-color:#dfd">	OnDialogueEventFinished.Broadcast(this, TargetWeakPtr.Get(), GetEventParamImpl().EventName);
+	OnDialogueEventFinishedNative.Broadcast(this, TargetWeakPtr.Get(), GetEventParamImpl().EventName);
+}</span>
+
+
+
+
+bool UHorizonDialogueEventDisplayDialogueMsgTextBlock::IsActionFinished()
+<span style = "background-color:#dfd">{
+	if (AudioComponent)</span>
+	{
+<span style = "background-color:#fdd">		bIsAudioPlaying = AudioComponent-&gt;IsPlaying();
+	}</span>
+	else
+	{
+<span style = "background-color:#dfd">		bIsAudioPlaying = false;</span>
+	}
+	
+<span style = "background-color:#dfd">	return Super::IsActionFinished() &amp;&amp; bIsDialogueFinished &amp;&amp; !bIsAudioPlaying;
+}</span>
+
+
+int32 UHorizonDialogueEventDisplayDialogueMsgTextBlock::GetTextLength()
+<span style = "background-color:#dfd">{</span>
+	int32 result = 0;
+<span style = "background-color:#dfd">	if (TargetWeakPtr.IsValid())</span>
+	{
+<span style = "background-color:#dfd">		result = TargetWeakPtr-&gt;GetCurrentPageTextLength();</span>
+	}
+<span style = "background-color:#fdd">	return result;</span>
+<span style = "background-color:#dfd">}</span>
+
+bool UHorizonDialogueEventDisplayDialogueMsgTextBlock::IsMsgEnd()
+<span style = "background-color:#dfd">{</span>
+	bool bResult = false;
+<span style = "background-color:#dfd">	if (TargetWeakPtr.IsValid())</span>
+	{
+<span style = "background-color:#dfd">		bResult = TargetWeakPtr-&gt;IsDialogueMsgCompleted() || TargetWeakPtr-&gt;IsDialogueMsgPageEnd();</span>
+	}
+<span style = "background-color:#dfd">	return bResult;
+}</span>
+
+bool UHorizonDialogueEventDisplayDialogueMsgTextBlock::IsAudioPlaying()
+<span style = "background-color:#fdd">{
+	return bIsAudioPlaying;
+}</span>
+
+
+void UHorizonDialogueEventDisplayDialogueMsgTextBlock::SkipOrFinishDialogueEvent()
+<span style = "background-color:#dfd">{
+	SetWaitClickWidgetVisibility(false);
+	if (TargetWeakPtr.IsValid())</span>
+	{
+<span style = "background-color:#dfd">		if (TargetWeakPtr-&gt;IsDialogueMsgPageEnd())</span>
+		{
+
+<span style = "background-color:#dfd">			if (TargetWeakPtr-&gt;IsDialogueMsgCompleted())</span>
+			{
+<span style = "background-color:#dfd">				FinishDialogueEvent();</span>
+			}
+			else
+			{
+<span style = "background-color:#fdd">				TargetWeakPtr-&gt;NextDialogueMsgPage();</span>
+
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			TargetWeakPtr-&gt;SkipCurrentDialoguePage();</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("oops! something error"));</span>
+	}
+<span style = "background-color:#dfd">}</span>
+void UHorizonDialogueEventDisplayDialogueMsgTextBlock::OnClickButtonReleased()
+<span style = "background-color:#dfd">{</span>
+	// Click and SkipOrFinishDialogueEvent if this is not Auto Event
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#dfd">	if (!paramImpl.bIsAutoEvent)</span>
+	{
+		SkipOrFinishDialogueEvent();
+	}
+	
+<span style = "background-color:#fdd">}</span>
+
+
+void UHorizonDialogueEventDisplayDialogueMsgTextBlock::OnDialoguePageEnd(const FHorizonDialogueDialoguePageResult&amp; InResult)
+<span style = "background-color:#fdd">{</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#fdd">	if(!paramImpl.bIsAutoEvent)</span>
+	{ 
+<span style = "background-color:#fdd">		SetWaitClickWidgetVisibility(true);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonDialogueEventDisplayDialogueMsgTextBlock::SetupDialogueWidget()
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEventDisplayDialogueMsgTextBlock, SetupDialogueWidget)</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#dfd">	UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+		TargetWeakPtr.Get(), ESlateVisibility::SelfHitTestInvisible, paramImpl);
+<span style = "background-color:#dfd">	TargetWeakPtr-&gt;SetIsDialogueMsgText(paramImpl.bIsDialogueMsgText);
+	TargetWeakPtr-&gt;SetIsStartTickDialogueMsg(true);
+	TargetWeakPtr-&gt;SetIsRichText(paramImpl.bIsRichText);
+	TargetWeakPtr-&gt;SetIsRepeatDialogueMsg(paramImpl.bIsRepeatDialogueMsg);
+	TargetWeakPtr-&gt;SetDialogueMsgSpeed(paramImpl.DialogueMsgSpeed);
+	TargetWeakPtr-&gt;SetIsAutoNextDialogueMsgPage(paramImpl.bIsAutoNextDialogueMsgPage);
+	GetDialogueScene()-&gt;OnClickButtonReleasedEventNative.RemoveAll(this);
+	GetDialogueScene()-&gt;OnClickButtonReleasedEventNative.AddUObject(this,</span>
+		&amp;ThisClass::OnClickButtonReleased);
+<span style = "background-color:#dfd">	TargetWeakPtr-&gt;AutoNextDialogueMsgPageIntervalRate = paramImpl.AutoNextDialogueMsgPageIntervalRate;</span>
+
+<span style = "background-color:#dfd">	if (TargetWeakPtr-&gt;IsDialogueMsgText())</span>
+	{
+		// Only Wait DialogueMsg if dialogs is not repeat
+<span style = "background-color:#dfd">		if (!paramImpl.bIsRepeatDialogueMsg)</span>
+		{
+<span style = "background-color:#dfd">			TargetWeakPtr-&gt;OnDialoguePageEndFunctionNative.AddUObject(this,</span>
+				&amp;ThisClass::OnDialoguePageEnd);
+
+			//DialogueTextWeakPtr-&gt;OnDialogueMsgCompleteFunctionNative.AddUObject(this,
+			//	&amp;UHorizonDialogueEventDisplayDialogueMsgTextBlock::OnDialogueMsgComplete);
+
+<span style = "background-color:#dfd">		}</span>
+		else
+		{
+<span style = "background-color:#fdd">			FinishDialogueEvent();</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		if (!paramImpl.bIsAutoEvent)</span>
+		{
+<span style = "background-color:#fdd">			SetWaitClickWidgetVisibility(true);</span>
+		}
+	}
+<span style = "background-color:#dfd">	if (paramImpl.bRenderTransform)</span>
+	{
+<span style = "background-color:#fdd">		TargetWeakPtr-&gt;SetRenderTransform(paramImpl.RenderTransform);</span>
+	}
+<span style = "background-color:#dfd">	if (paramImpl.bRenderTransformPivot)</span>
+	{
+<span style = "background-color:#fdd">		TargetWeakPtr-&gt;SetRenderTransformPivot(paramImpl.RenderTransformPivot);</span>
+	}
+
+
+<span style = "background-color:#dfd">	if (paramImpl.bColorAndOpacity)</span>
+	{
+<span style = "background-color:#fdd">		TargetWeakPtr-&gt;SetColorAndOpacity(paramImpl.ColorAndOpacity);</span>
+	}
+
+<span style = "background-color:#dfd">}</span>
+
+void UHorizonDialogueEventDisplayDialogueMsgTextBlock::SetupTalkerName()
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEventDisplayDialogueMsgTextBlock, SetupTalkerName)</span>
+	// copy paramImpl for TalkerName widget Setup
+<span style = "background-color:#dfd">	auto paramImpl = GetEventParam_Implementation();
+	auto pDialogueScene = GetDialogueScene();
+	auto talkerWidgetName = paramImpl.DialogueTalkerWidgetName;
+	if (talkerWidgetName.IsNone())</span>
+	{
+<span style = "background-color:#dfd">		if (pDialogueScene)</span>
+		{
+<span style = "background-color:#dfd">			talkerWidgetName = pDialogueScene-&gt;DefaultDialogueTalkerWidgetName;</span>
+		}
+	}
+
+	
+<span style = "background-color:#dfd">	auto pDialogueTalkerWidget = Cast&lt;UTextBlock&gt;(GetWidgetFromName(paramImpl.UserWidget, talkerWidgetName));
+	if (TargetWeakPtr.IsValid() &amp;&amp; pDialogueTalkerWidget)</span>
+	{
+		// if TargetWidget and pDialogueTalkerWidget has same parent, TalkerWidget setup should not control visibility
+<span style = "background-color:#fdd">		if (TargetWeakPtr-&gt;GetParent() == pDialogueTalkerWidget-&gt;GetParent())</span>
+		{
+			paramImpl.bControlParentVisibility = false;
+
+		}
+		// if TargetWidget and pDialogueTalkerWidge has same UserWidget, TalkerWidget setup should not control visibility
+<span style = "background-color:#fdd">		if (TargetWeakPtr-&gt;GetOuter()-&gt;GetOuter() == pDialogueTalkerWidget-&gt;GetOuter()-&gt;GetOuter())</span>
+		{
+			paramImpl.bControlOuterUserWidgetVisibility = false;
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#dfd">		paramImpl.bControlParentVisibility = false;</span>
+		paramImpl.bControlOuterUserWidgetVisibility = false;
+	}
+
+
+<span style = "background-color:#dfd">	if (paramImpl.bShowTalkerName)</span>
+	{
+<span style = "background-color:#fdd">		FHorizonDialogueEventTextBlockParameters talkerParam;
+		talkerParam.MsgText = paramImpl.TalkerNameText;
+		talkerParam.WidgetName = talkerWidgetName;</span>
+
+
+	
+<span style = "background-color:#fdd">		if (!talkerParam.MsgText.IsEmpty())</span>
+		{			
+			
+<span style = "background-color:#fdd">			UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+				pDialogueTalkerWidget, ESlateVisibility::SelfHitTestInvisible, paramImpl);
+<span style = "background-color:#fdd">			UHorizonDialogueFunctionLibrary::SetTextBlock(pDialogueTalkerWidget, talkerParam);
+		}</span>
+		else
+		{
+<span style = "background-color:#fdd">			UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+				pDialogueTalkerWidget, ESlateVisibility::Hidden, paramImpl);
+		}
+
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#dfd">		if (nullptr == pDialogueTalkerWidget)</span>
+		{
+<span style = "background-color:#dfd">			if (pDialogueScene)</span>
+			{
+<span style = "background-color:#dfd">				pDialogueTalkerWidget = Cast&lt;UTextBlock&gt;(GetWidgetFromName(paramImpl.UserWidget, pDialogueScene-&gt;DefaultDialogueTalkerWidgetName));</span>
+			}
+		}
+<span style = "background-color:#fdd">		UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+			pDialogueTalkerWidget, ESlateVisibility::Hidden, paramImpl);
+	}
+<span style = "background-color:#dfd">}</span>
+
+
+void UHorizonDialogueEventDisplayDialogueMsgTextBlock::SetupMsgText()
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEventDisplayDialogueMsgTextBlock, SetupMsgText)</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#dfd">	TargetWeakPtr-&gt;SetTextAndRebuildDialogue(paramImpl.MsgText);</span>
+	
+
+<span style = "background-color:#dfd">}</span>
+
+
+void UHorizonDialogueEventDisplayDialogueMsgTextBlock::SetupSound()
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEventDisplayDialogueMsgTextBlock, SetupSound)</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+
+<span style = "background-color:#dfd">	if (!paramImpl.SoundParameter.Sound.IsNull())</span>
+	{
+<span style = "background-color:#fdd">		auto pPlayerController = UGameplayStatics::GetPlayerControllerFromID(this, paramImpl.SoundParameter.ControllerID);
+		if(pPlayerController &amp;&amp; pPlayerController-&gt;Implements&lt;UHorizonDialogueAudioInterface&gt;())</span>
+		{
+<span style = "background-color:#fdd">			AudioComponent = IHorizonDialogueAudioInterface::Execute_GetDialogueAudioComponent(pPlayerController);
+			if (AudioComponent)</span>
+			{
+<span style = "background-color:#fdd">				AudioComponent-&gt;SetSound(paramImpl.SoundParameter.Sound.LoadSynchronous());
+				AudioComponent-&gt;Play(paramImpl.SoundParameter.StartTime);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			if (paramImpl.SoundParameter.ConcurrencySetting.Num() &gt; 0)</span>
+			{
+<span style = "background-color:#fdd">				Concurrency = NewObject&lt;USoundConcurrency&gt;(this);
+				Concurrency-&gt;Concurrency = paramImpl.SoundParameter.ConcurrencySetting.Last();</span>
+			}
+
+<span style = "background-color:#fdd">			if (paramImpl.SoundParameter.ConcurrencySetting.Num() &gt; 0)</span>
+			{
+<span style = "background-color:#fdd">				Attenuation = NewObject&lt;USoundAttenuation&gt;(this);
+				Attenuation-&gt;Attenuation = paramImpl.SoundParameter.AttenuationSetting.Last();</span>
+			}
+<span style = "background-color:#fdd">			AudioComponent = UHorizonDialogueFunctionLibrary::SpawnSound(this, paramImpl.SoundParameter, Concurrency, Attenuation);</span>
+		}
+
+		if (AudioComponent)
+		{
+			bIsAudioPlaying = true;
+		}
+		else
+		{
+			bIsAudioPlaying = false;
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#dfd">		bIsAudioPlaying = false;</span>
+	}
+<span style = "background-color:#dfd">}</span>
+
+void UHorizonDialogueEventDisplayDialogueMsgTextBlock::OnPendingActionEventFinished(const FHorizonDialogueEventWaitPendingActionParameters&amp; WaitPendingActionParam)
+<span style = "background-color:#dfd">{</span>
+
+<span style = "background-color:#dfd">	if (WaitPendingActionParam.bHideDialogueObject)</span>
+	{
+<span style = "background-color:#dfd">		auto&amp; paramImpl = GetEventParam_Implementation();
+		UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+			TargetWeakPtr.Get(), ESlateVisibility::HitTestInvisible, paramImpl);
+
+<span style = "background-color:#dfd">		SetupDialogueEventParam(false);</span>
+
+	}
+<span style = "background-color:#dfd">	if (AudioComponent)</span>
+	{
+<span style = "background-color:#fdd">		AudioComponent-&gt;Stop();</span>
+	}
+<span style = "background-color:#dfd">	Super::OnPendingActionEventFinished(WaitPendingActionParam);
+}</span></pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

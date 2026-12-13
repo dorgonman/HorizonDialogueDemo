@@ -1,0 +1,333 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenBaseTypeEvent.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+
+#include "Event/HorizonTweenBaseTypeEvent.h"
+#include "FunctionLibrary/HorizonTweenFunctionLibrary.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonTweenBaseTypeEvent)
+
+//============================UHorizonTweenFloatEvent==================
+
+
+float UHorizonTweenFloatEvent::GetCurrentLerp()
+<span style = "background-color:#fdd">{</span>
+	
+<span style = "background-color:#fdd">	auto&amp; paramImpl = GetEventParam_Implementation();</span>
+
+	auto getDefaultValue = [this]() -&gt; float
+	{
+		return DefaultValue.GetValue();
+	};
+<span style = "background-color:#fdd">	auto result = GetTweenLerpValue&lt;decltype(paramImpl), float&gt;(paramImpl, getDefaultValue);</span>
+	
+	
+	return result;
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenFloatEvent::TweenStart()
+<span style = "background-color:#fdd">{
+	Super::TweenStart();	</span>
+
+<span style = "background-color:#fdd">	if (!DefaultValue.IsSet()) {
+		DefaultValue = 0.0f;</span>
+	}
+<span style = "background-color:#fdd">}</span>
+void UHorizonTweenFloatEvent::TweenUpdate()
+<span style = "background-color:#dfd">{
+	Super::TweenUpdate();</span>
+
+	//auto&amp; paramImpl = GetEventParam_Implementation();
+}
+
+
+//============================UHorizonTweenVectorEvent==================
+
+
+FVector UHorizonTweenVectorEvent::GetCurrentLerp()
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">	auto&amp; paramImpl = GetEventParam_Implementation();</span>
+	auto getDefaultValue = [this, &amp;paramImpl]() -&gt; FVector {
+		return DefaultValue.GetValue();
+	};
+<span style = "background-color:#fdd">	auto result = GetTweenLerpValue&lt;decltype(paramImpl), FVector&gt;(paramImpl, getDefaultValue);
+	UHorizonTweenFunctionLibrary::ConstrainsVector(paramImpl.ConstraintType,</span>
+		getDefaultValue(), result);
+	return result;
+<span style = "background-color:#fdd">}</span>
+
+
+void UHorizonTweenVectorEvent::TweenStart()
+<span style = "background-color:#fdd">{
+	Super::TweenStart();
+	if (!DefaultValue.IsSet()) {
+		DefaultValue = FVector();</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenVectorEvent::TweenUpdate()
+<span style = "background-color:#fdd">{
+	Super::TweenUpdate();</span>
+}
+
+//============================UHorizonTweenVector2DEvent==================
+
+FVector2D UHorizonTweenVector2DEvent::GetCurrentLerp()
+<span style = "background-color:#fdd">{</span>
+	
+<span style = "background-color:#fdd">	auto&amp; paramImpl = GetEventParam_Implementation();</span>
+	auto getDefaultValue = [this, &amp;paramImpl]() -&gt; FVector2D {
+		return DefaultValue.GetValue();
+	};
+<span style = "background-color:#fdd">	auto result = GetTweenLerpValue&lt;decltype(paramImpl), FVector2D&gt;(paramImpl, getDefaultValue);</span>
+
+
+<span style = "background-color:#fdd">	UHorizonTweenFunctionLibrary::ConstrainsVector2D(paramImpl.ConstraintType,</span>
+		getDefaultValue(), result);
+	
+	
+	return result;
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenVector2DEvent::TweenStart()
+<span style = "background-color:#fdd">{
+	Super::TweenStart();</span>
+
+<span style = "background-color:#fdd">	if (!DefaultValue.IsSet()) {
+		DefaultValue = FVector2D(0.0f, 0.0f);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenVector2DEvent::TweenUpdate()
+<span style = "background-color:#fdd">{
+	Super::TweenUpdate();</span>
+}
+
+
+
+
+
+
+
+//============================UHorizonTweenLinearColorEvent==================
+
+FLinearColor UHorizonTweenLinearColorEvent::GetCurrentLerp()
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">	auto&amp; paramImpl = GetEventParam_Implementation();</span>
+	FLinearColor result;
+<span style = "background-color:#fdd">	if (paramImpl.bUseCustomCurve)</span>
+	{
+<span style = "background-color:#fdd">		result = paramImpl.CustomTweenCurve.GetLinearColorValue(GetCurrentAlpha());</span>
+	}
+	else {
+
+		auto getDefaultValue = [this, &amp;paramImpl]() -&gt; FLinearColor {
+			return DefaultValue.GetValue();
+
+		};
+<span style = "background-color:#fdd">		result = GetTweenLerpValue&lt;decltype(paramImpl), FLinearColor&gt;(paramImpl, getDefaultValue);</span>
+	}
+	return result;
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenLinearColorEvent::TweenStart()
+<span style = "background-color:#fdd">{
+	Super::TweenStart();
+	if (!DefaultValue.IsSet()) {
+		DefaultValue = FLinearColor(0.0f, 0.0f, 0.0f);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenLinearColorEvent::TweenUpdate()
+<span style = "background-color:#fdd">{
+	Super::TweenUpdate();</span>
+}
+
+
+
+
+
+
+
+
+//============================UHorizonTweenRotatorEvent==================
+
+FRotator UHorizonTweenRotatorEvent::GetCurrentLerp()
+<span style = "background-color:#fdd">{
+	auto&amp; paramImpl = GetEventParam_Implementation();</span>
+	auto getDefaultValue = [this, &amp;paramImpl]() -&gt; FRotator {
+		return DefaultValue.GetValue();
+	};
+<span style = "background-color:#fdd">	auto result = GetTweenLerpValue&lt;decltype(paramImpl), FRotator&gt;(paramImpl, getDefaultValue);</span>
+
+<span style = "background-color:#fdd">	UHorizonTweenFunctionLibrary::ConstrainsRotator(paramImpl.ConstraintType,</span>
+		getDefaultValue(), result);
+
+	return result;
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenRotatorEvent::TweenStart()
+<span style = "background-color:#fdd">{
+	Super::TweenStart();</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#fdd">	if (!DefaultValue.IsSet()) {
+		DefaultValue = FRotator();
+		if (paramImpl.bUseShortestPath) {
+			for (auto&amp; it : paramImpl.TweenStartList) {
+				it.Normalize();</span>
+			}
+<span style = "background-color:#fdd">			for (auto&amp; it : paramImpl.TweenEndList) {
+				it.Normalize();</span>
+			}
+		}
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenRotatorEvent::TweenUpdate()
+<span style = "background-color:#fdd">{
+	Super::TweenUpdate();</span>
+	//auto&amp; param = GetEventParam_Implementation();
+	//if (param.TweenTargetWeakPtr.IsValid()) {
+	//	auto componentList = param.TweenTargetWeakPtr-&gt;GetComponents();
+	//	for (auto&amp; it : componentList) {
+	//		auto textComponent = Cast&lt;UTextRenderComponent&gt;(it);
+	//		if (textComponent) {
+	//			auto currentColor = GetCurrentLerp();
+	//			textComponent-&gt;SetTextRenderColor(currentColor.ToFColor(param.bSRGB));
+	//		}
+	//	}
+	//}
+}
+
+
+
+
+//============================UHorizonTweenSplinePathEvent==================
+
+//calculate spline's alpha, lerp from 0 ~ 1
+float UHorizonTweenSplinePathEvent::GetCurrentLerp()
+<span style = "background-color:#fdd">{</span>
+	auto&amp; param = GetTweenEventParam();
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#fdd">	float currentAlpha = GetCurrentAlpha();
+	if (paramImpl.bUseCustomCurve)</span>
+	{
+<span style = "background-color:#fdd">		currentAlpha = paramImpl.CustomTweenCurve.Eval(GetCurrentAlpha());</span>
+	}
+<span style = "background-color:#fdd">	float result = UHorizonTweenFunctionLibrary::FloatLerp(param.LerpMode,</span>
+		0.0f, 1.0f, currentAlpha, param.LerpModeExtraParameterList);
+
+	return result;
+<span style = "background-color:#fdd">}</span>
+
+
+FVector UHorizonTweenSplinePathEvent::GetCurrentLocation()
+<span style = "background-color:#fdd">{</span>
+	FVector result;
+	auto&amp; paramImpl = GetEventParam_Implementation();
+	ESplineCoordinateSpace::Type splineCoordinateSpaceType;
+	if (paramImpl.TransformParam.CoordinateSpaceType == EHorizonTweenCoordinateSpace::Local) {
+		splineCoordinateSpaceType = ESplineCoordinateSpace::Local;
+	}
+	else {
+		splineCoordinateSpaceType = ESplineCoordinateSpace::World;
+	}
+
+<span style = "background-color:#fdd">	auto pSplineComponent = paramImpl.SplineComponent;</span>
+
+<span style = "background-color:#fdd">	if (pSplineComponent) {
+		float time = GetCurrentLerp() * GetTweenEventParam().Duration;</span>
+
+
+<span style = "background-color:#fdd">		result = pSplineComponent-&gt;GetLocationAtTime(time, splineCoordinateSpaceType, paramImpl.bUseConstantVelocity);</span>
+			
+		
+	}
+<span style = "background-color:#fdd">	return result;
+}</span>
+
+FRotator UHorizonTweenSplinePathEvent::GetCurrentRotation()
+<span style = "background-color:#fdd">{</span>
+	FRotator result;
+	auto&amp; paramImpl = GetEventParam_Implementation();
+	ESplineCoordinateSpace::Type splineCoordinateSpaceType;
+	if (paramImpl.TransformParam.CoordinateSpaceType == EHorizonTweenCoordinateSpace::Local) {
+		splineCoordinateSpaceType = ESplineCoordinateSpace::Local;
+	}
+	else {
+		splineCoordinateSpaceType = ESplineCoordinateSpace::World;
+	}
+
+<span style = "background-color:#fdd">	auto pSplineComponent = paramImpl.SplineComponent;
+	if (pSplineComponent) {
+		float time = GetCurrentLerp() * GetTweenEventParam().Duration;</span>
+
+
+<span style = "background-color:#fdd">		result = pSplineComponent-&gt;GetRotationAtTime(time, splineCoordinateSpaceType, paramImpl.bUseConstantVelocity);</span>
+
+
+	}
+<span style = "background-color:#fdd">	return result;
+}</span>
+
+FVector UHorizonTweenSplinePathEvent::GetCurrentScale()
+<span style = "background-color:#fdd">{</span>
+	FVector result;
+	auto&amp; paramImpl = GetEventParam_Implementation();
+
+<span style = "background-color:#fdd">	auto pSplineComponent = paramImpl.SplineComponent;
+	if (pSplineComponent) </span>
+	{
+<span style = "background-color:#fdd">		float time = GetCurrentLerp() * GetTweenEventParam().Duration;
+		result = pSplineComponent-&gt;GetScaleAtTime(time, paramImpl.bUseConstantVelocity);</span>
+	}
+<span style = "background-color:#fdd">	return result;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+void UHorizonTweenSplinePathEvent::TweenStart()
+<span style = "background-color:#fdd">{
+	Super::TweenStart();</span>
+	//auto&amp; paramImpl = GetEventParam_Implementation();
+	
+}
+
+void UHorizonTweenSplinePathEvent::TweenUpdate()
+<span style = "background-color:#fdd">{
+	Super::TweenUpdate();</span>
+	//auto&amp; paramImpl = GetEventParam_Implementation();
+
+}</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

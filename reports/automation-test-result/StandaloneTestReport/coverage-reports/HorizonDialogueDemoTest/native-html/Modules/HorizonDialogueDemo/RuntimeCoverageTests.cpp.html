@@ -1,0 +1,330 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>RuntimeCoverageTests.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+#include "Misc/AutomationTest.h"
+#include "Misc/EngineVersionComparison.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+#include "CoreMinimal.h"
+#include "Decorator/HorizonDialogueMsgSpaceDecorator.h"
+#include "UObject/StrongObjectPtr.h"
+#include "Widget/Blueprint/HorizonMultiToggleButtonWidget.h"
+#include "Widget/Components/HorizonDialogueMsgTextBlock.h"
+#include "Widget/HorizonWidgetFunctionLibrary.h"
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+#define HORIZONUI_RUNTIME_TEST_FLAGS EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter
+#else
+#define HORIZONUI_RUNTIME_TEST_FLAGS EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter
+#endif
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonUIStringSearchTest,
+	"Plugin.UnitTests.HorizonUI.Runtime.StringSearch",
+<span style = "background-color:#dfd">	HORIZONUI_RUNTIME_TEST_FLAGS)</span>
+
+bool FHorizonUIStringSearchTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	const FString Source(TEXT("Alpha Beta,Gamma"));
+	const TArray&lt;TCHAR&gt; Delimiters = { TEXT(' '), TEXT(',') };</span>
+
+<span style = "background-color:#fdd">	TestEqual(TEXT("The single-character overload should find a delimiter"),</span>
+		UHorizonWidgetFunctionLibrary::FindCharIndexFromStr(0, TEXT(','), Source), 10);
+<span style = "background-color:#fdd">	TestEqual(TEXT("A missing character should return the string length"),</span>
+		UHorizonWidgetFunctionLibrary::FindCharIndexFromStr(0, TEXT(':'), Source), Source.Len());
+<span style = "background-color:#fdd">	TestEqual(TEXT("The delimiter-list overload should return the earliest match"),</span>
+		UHorizonWidgetFunctionLibrary::FindCharIndexFromStr(0, Delimiters, Source), 5);
+<span style = "background-color:#fdd">	TestEqual(TEXT("A non-zero start index should skip earlier delimiters"),</span>
+		UHorizonWidgetFunctionLibrary::FindCharIndexFromStr(6, Delimiters, Source), 10);
+
+<span style = "background-color:#fdd">	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonUIBlueprintClassPathTest,
+	"Plugin.UnitTests.HorizonUI.Runtime.BlueprintClassPath",
+<span style = "background-color:#dfd">	HORIZONUI_RUNTIME_TEST_FLAGS)</span>
+
+bool FHorizonUIBlueprintClassPathTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	TestEqual(TEXT("A Blueprint object reference should normalize to a generated class path"),</span>
+		UHorizonWidgetFunctionLibrary::NormalizeBlueprintClassFilePath(
+			TEXT("Blueprint'/Game/UI/WBP_Menu.WBP_Menu'")),
+		FString(TEXT("/Game/UI/WBP_Menu.WBP_Menu_C")));
+<span style = "background-color:#fdd">	TestEqual(TEXT("A package path should gain its object and generated-class suffix"),</span>
+		UHorizonWidgetFunctionLibrary::NormalizeBlueprintClassFilePath(TEXT("/Game/UI/WBP_Menu")),
+		FString(TEXT("/Game/UI/WBP_Menu.WBP_Menu_C")));
+<span style = "background-color:#fdd">	TestEqual(TEXT("An existing generated-class path should remain canonical"),</span>
+		UHorizonWidgetFunctionLibrary::NormalizeBlueprintClassFilePath(
+			TEXT("/Game/UI/WBP_Menu.WBP_Menu_C")),
+		FString(TEXT("/Game/UI/WBP_Menu.WBP_Menu_C")));
+
+	return true;
+<span style = "background-color:#fdd">}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonUIWrapClassificationTest,
+	"Plugin.UnitTests.HorizonUI.Runtime.WrapClassification",
+<span style = "background-color:#dfd">	HORIZONUI_RUNTIME_TEST_FLAGS)</span>
+
+bool FHorizonUIWrapClassificationTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	TestTrue(TEXT("Basic Latin should use alphabetic wrapping"),</span>
+		UHorizonWidgetFunctionLibrary::IsAlphabetic(TEXT('A')));
+<span style = "background-color:#fdd">	TestTrue(TEXT("Cyrillic should use alphabetic wrapping"),</span>
+		UHorizonWidgetFunctionLibrary::IsAlphabetic(0x0416));
+<span style = "background-color:#fdd">	TestFalse(TEXT("CJK unified ideographs should not use alphabetic wrapping"),</span>
+		UHorizonWidgetFunctionLibrary::IsAlphabetic(0x4E2D));
+<span style = "background-color:#fdd">	TestTrue(TEXT("CJK unified ideographs should use ideographic wrapping"),</span>
+		UHorizonWidgetFunctionLibrary::IsIdeographic(0x4E2D));
+
+<span style = "background-color:#fdd">	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonUIDialogueSpaceDecoratorTest,
+	"Plugin.UnitTests.HorizonUI.Runtime.DialogueSpaceDecorator",
+<span style = "background-color:#dfd">	HORIZONUI_RUNTIME_TEST_FLAGS)</span>
+
+bool FHorizonUIDialogueSpaceDecoratorTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	TStrongObjectPtr&lt;UHorizonDialogueMsgSpaceDecorator&gt; Decorator(</span>
+		NewObject&lt;UHorizonDialogueMsgSpaceDecorator&gt;(GetTransientPackage(), NAME_None, RF_Transient));
+<span style = "background-color:#fdd">	TestNotNull(TEXT("A transient dialogue space decorator should be created"), Decorator.Get());</span>
+	if (!Decorator.IsValid())
+	{
+		return false;
+	}
+
+<span style = "background-color:#fdd">	TArray&lt;FHorizonDialogueSegmentInfo&gt; SegmentContext;
+	SegmentContext.SetNum(2);</span>
+
+<span style = "background-color:#fdd">	FHorizonDialogueSegmentInfo AlphabeticSegment;
+	AlphabeticSegment.Text = TEXT("Alpha");
+	TestTrue(TEXT("A non-initial alphabetic segment should gain a leading space"),</span>
+		Decorator-&gt;BuildSegment(nullptr, 1, AlphabeticSegment, SegmentContext));
+<span style = "background-color:#fdd">	TestEqual(TEXT("The alphabetic segment should contain one leading space"),</span>
+		AlphabeticSegment.Text, FString(TEXT(" Alpha")));
+
+<span style = "background-color:#fdd">	FHorizonDialogueSegmentInfo IdeographicSegment;
+	IdeographicSegment.Text = TEXT("\u4E2D");
+	TestFalse(TEXT("A non-initial ideographic segment should remain unchanged by default"),</span>
+		Decorator-&gt;BuildSegment(nullptr, 1, IdeographicSegment, SegmentContext));
+<span style = "background-color:#fdd">	TestEqual(TEXT("The ideographic segment should not gain a leading space"),</span>
+		IdeographicSegment.Text, FString(TEXT("\u4E2D")));
+
+<span style = "background-color:#fdd">	FHorizonDialogueSegmentInfo WithSpaceSegment;
+	WithSpaceSegment.Text = TEXT("Alpha");
+	WithSpaceSegment.Tags.Add(TEXT("WithSpace"));
+	TestTrue(TEXT("WithSpace should request both leading and trailing spaces"),</span>
+		Decorator-&gt;BuildSegment(nullptr, 1, WithSpaceSegment, SegmentContext));
+<span style = "background-color:#fdd">	TestEqual(TEXT("WithSpace should add both spaces"),</span>
+		WithSpaceSegment.Text, FString(TEXT(" Alpha ")));
+
+<span style = "background-color:#fdd">	FHorizonDialogueSegmentInfo NoSpaceSegment;
+	NoSpaceSegment.Text = TEXT("Alpha");
+	NoSpaceSegment.Tags.Add(TEXT("NoSpace"));
+	TestFalse(TEXT("NoSpace should suppress all automatic spacing"),</span>
+		Decorator-&gt;BuildSegment(nullptr, 1, NoSpaceSegment, SegmentContext));
+<span style = "background-color:#fdd">	TestEqual(TEXT("NoSpace should leave the text unchanged"),</span>
+		NoSpaceSegment.Text, FString(TEXT("Alpha")));
+
+<span style = "background-color:#fdd">	FHorizonDialogueSegmentInfo FirstSegment;
+	FirstSegment.Text = TEXT("Alpha");
+	FirstSegment.Tags.Add(TEXT("WithSpace"));
+	TestTrue(TEXT("WithSpace on the first segment should use first-line indentation and a trailing space"),</span>
+		Decorator-&gt;BuildSegment(nullptr, 0, FirstSegment, SegmentContext));
+<span style = "background-color:#fdd">	TestEqual(TEXT("The first segment should use the configured two-character indentation"),</span>
+		FirstSegment.Text, FString(TEXT("  Alpha ")));
+
+<span style = "background-color:#fdd">	FHorizonDialogueSegmentInfo RightSpaceOnlySegment;
+	RightSpaceOnlySegment.Text = TEXT("Alpha");
+	RightSpaceOnlySegment.Tags = { TEXT("NoSpaceL"), TEXT("WithSpaceR") };
+	TestTrue(TEXT("Per-side tags should allow only a trailing space"),</span>
+		Decorator-&gt;BuildSegment(nullptr, 1, RightSpaceOnlySegment, SegmentContext));
+<span style = "background-color:#fdd">	TestEqual(TEXT("NoSpaceL and WithSpaceR should preserve the left edge and append one space"),</span>
+		RightSpaceOnlySegment.Text, FString(TEXT("Alpha ")));
+
+<span style = "background-color:#fdd">	FHorizonDialogueSegmentInfo EmptyFirstSegment;
+	TestFalse(TEXT("An empty first segment should not add default spacing"),</span>
+		Decorator-&gt;BuildSegment(nullptr, 0, EmptyFirstSegment, SegmentContext));
+<span style = "background-color:#fdd">	TestTrue(TEXT("The empty first segment should remain empty"), EmptyFirstSegment.Text.IsEmpty());</span>
+
+<span style = "background-color:#fdd">	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonUIDialogueTagQueryTest,
+	"Plugin.UnitTests.HorizonUI.Runtime.DialogueTagQuery",
+<span style = "background-color:#dfd">	HORIZONUI_RUNTIME_TEST_FLAGS)</span>
+
+bool FHorizonUIDialogueTagQueryTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	TStrongObjectPtr&lt;UHorizonDialogueMsgTextBlock&gt; TextBlock(</span>
+		NewObject&lt;UHorizonDialogueMsgTextBlock&gt;(GetTransientPackage(), NAME_None, RF_Transient));
+<span style = "background-color:#fdd">	TestNotNull(TEXT("A transient dialogue text block should be created"), TextBlock.Get());</span>
+	if (!TextBlock.IsValid())
+	{
+		return false;
+	}
+
+<span style = "background-color:#fdd">	TArray&lt;FHorizonDialogueSegmentInfo&gt;&amp; Segments = TextBlock-&gt;GetDialogueSegmentInfoList();
+	Segments.SetNum(3);
+	Segments[0].Text = TEXT("Primary quest");
+	Segments[0].Tags = { TEXT("Quest"), TEXT("Primary") };
+	Segments[1].Text = TEXT("Optional hint");
+	Segments[1].Tags = { TEXT("Optional") };
+	Segments[2].Text = TEXT("Quest update");
+	Segments[2].Tags = { TEXT("Quest") };</span>
+
+<span style = "background-color:#fdd">	const TArray&lt;int32&gt; QuestIndices = TextBlock-&gt;GetSegmentIndicesByTag(TEXT("Quest"));
+	TestEqual(TEXT("The query should return both tagged segments"), QuestIndices.Num(), 2);
+	if (QuestIndices.Num() == 2)</span>
+	{
+<span style = "background-color:#fdd">		TestEqual(TEXT("The first matching segment index should preserve source order"), QuestIndices[0], 0);
+		TestEqual(TEXT("The second matching segment index should preserve source order"), QuestIndices[1], 2);</span>
+	}
+
+<span style = "background-color:#fdd">	TestTrue(TEXT("A valid segment should report its tag"),</span>
+		TextBlock-&gt;DoesSegmentHaveTag(0, TEXT("Primary")));
+<span style = "background-color:#fdd">	TestFalse(TEXT("A valid segment should reject an absent tag"),</span>
+		TextBlock-&gt;DoesSegmentHaveTag(1, TEXT("Quest")));
+<span style = "background-color:#fdd">	TestFalse(TEXT("A negative segment index should not match a tag"),</span>
+		TextBlock-&gt;DoesSegmentHaveTag(-1, TEXT("Quest")));
+<span style = "background-color:#fdd">	TestFalse(TEXT("An upper-bound segment index should not match a tag"),</span>
+		TextBlock-&gt;DoesSegmentHaveTag(Segments.Num(), TEXT("Quest")));
+
+<span style = "background-color:#fdd">	FHorizonDialogueSegmentInfo SegmentCopy;
+	TestTrue(TEXT("A valid segment index should return segment info"),</span>
+		TextBlock-&gt;GetSegmentInfo(2, SegmentCopy));
+<span style = "background-color:#fdd">	TestEqual(TEXT("The returned segment info should preserve text"),</span>
+		SegmentCopy.Text, FString(TEXT("Quest update")));
+<span style = "background-color:#fdd">	TestFalse(TEXT("An invalid segment index should not return segment info"),</span>
+		TextBlock-&gt;GetSegmentInfo(Segments.Num(), SegmentCopy));
+
+<span style = "background-color:#fdd">	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonUIMultiToggleStateTest,
+	"Plugin.UnitTests.HorizonUI.Runtime.MultiToggleState",
+<span style = "background-color:#dfd">	HORIZONUI_RUNTIME_TEST_FLAGS)</span>
+
+bool FHorizonUIMultiToggleStateTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	TStrongObjectPtr&lt;UHorizonMultiToggleButtonWidget&gt; Toggle(</span>
+		NewObject&lt;UHorizonMultiToggleButtonWidget&gt;(GetTransientPackage(), NAME_None, RF_Transient));
+<span style = "background-color:#fdd">	TestNotNull(TEXT("A transient multi-toggle widget should be created"), Toggle.Get());</span>
+	if (!Toggle.IsValid())
+	{
+		return false;
+	}
+
+<span style = "background-color:#fdd">	TestEqual(TEXT("A new toggle should preserve the system-default state"),</span>
+		Toggle-&gt;GetCurrentStateIndex(), -1);
+<span style = "background-color:#fdd">	TestFalse(TEXT("Looping should be disabled by default"), Toggle-&gt;GetLoopToggleState());
+	TestEqual(TEXT("An empty toggle should not have a previous state"),</span>
+		Toggle-&gt;GetToggleState_PrevIndex(), -1);
+<span style = "background-color:#fdd">	TestEqual(TEXT("An empty toggle should not have a next state"),</span>
+		Toggle-&gt;GetToggleState_NextIndex(), -1);
+
+<span style = "background-color:#fdd">	Toggle-&gt;StateList.SetNum(3);
+	Toggle-&gt;StateList[0].Text = FText::FromString(TEXT("Low"));
+	Toggle-&gt;StateList[1].Text = FText::FromString(TEXT("Medium"));
+	Toggle-&gt;StateList[2].Text = FText::FromString(TEXT("High"));
+	TestEqual(TEXT("The default state should resolve forward to the first option"),</span>
+		Toggle-&gt;GetToggleState_NextIndex(), 0);
+<span style = "background-color:#fdd">	TestEqual(TEXT("The default state should resolve backward to the first option"),</span>
+		Toggle-&gt;GetToggleState_PrevIndex(), 0);
+<span style = "background-color:#fdd">	TestEqual(TEXT("A valid state query should return its configured content"),</span>
+		Toggle-&gt;GetState(1).Text.ToString(), FString(TEXT("Medium")));
+<span style = "background-color:#fdd">	TestTrue(TEXT("An invalid state query should return the empty fallback"),</span>
+		Toggle-&gt;GetState(3).Text.IsEmpty());
+
+<span style = "background-color:#fdd">	int32 SyncCount = 0;
+	int32 LastSyncedIndex = INDEX_NONE;</span>
+	int32 ChangeCount = 0;
+	int32 LastFromIndex = INDEX_NONE;
+	int32 LastToIndex = INDEX_NONE;
+<span style = "background-color:#fdd">	const FDelegateHandle SyncHandle = Toggle-&gt;OnStateSyncDelegateNative.AddLambda(</span>
+		[&amp;SyncCount, &amp;LastSyncedIndex](int32 StateIndex)
+		{
+			++SyncCount;
+			LastSyncedIndex = StateIndex;
+		});
+<span style = "background-color:#fdd">	const FDelegateHandle ChangeHandle = Toggle-&gt;OnStateChangedDelegateNative.AddLambda(</span>
+		[&amp;ChangeCount, &amp;LastFromIndex, &amp;LastToIndex](int32 FromIndex, int32 ToIndex)
+		{
+			++ChangeCount;
+			LastFromIndex = FromIndex;
+			LastToIndex = ToIndex;
+		});
+
+<span style = "background-color:#fdd">	Toggle-&gt;SetCurrentStateIndex(0);
+	TestEqual(TEXT("Selecting a valid state should update the index"),</span>
+		Toggle-&gt;GetCurrentStateIndex(), 0);
+<span style = "background-color:#fdd">	TestEqual(TEXT("Selecting a state should synchronize once"), SyncCount, 1);
+	TestEqual(TEXT("Synchronization should report the selected state"), LastSyncedIndex, 0);
+	TestEqual(TEXT("Selecting a state should emit one change"), ChangeCount, 1);
+	TestEqual(TEXT("The first change should preserve the system-default origin"), LastFromIndex, -1);
+	TestEqual(TEXT("The first change should target the selected state"), LastToIndex, 0);</span>
+
+<span style = "background-color:#fdd">	Toggle-&gt;SetCurrentStateIndex(0);
+	Toggle-&gt;ToggleState_Prev();
+	TestEqual(TEXT("Selecting the current state and clamped previous should not rebroadcast"),</span>
+		ChangeCount, 1);
+
+<span style = "background-color:#fdd">	Toggle-&gt;ToggleState_Next();
+	TestEqual(TEXT("Next should advance to the following option"),</span>
+		Toggle-&gt;GetCurrentStateIndex(), 1);
+<span style = "background-color:#fdd">	TestEqual(TEXT("Advancing should synchronize and emit a change"), ChangeCount, 2);
+	TestEqual(TEXT("Advancing should report its origin"), LastFromIndex, 0);
+	TestEqual(TEXT("Advancing should report its destination"), LastToIndex, 1);</span>
+
+<span style = "background-color:#fdd">	Toggle-&gt;SetCurrentStateIndex(2);
+	Toggle-&gt;ToggleState_Next();
+	TestEqual(TEXT("Non-looping next should clamp at the final option"),</span>
+		Toggle-&gt;GetCurrentStateIndex(), 2);
+<span style = "background-color:#fdd">	TestEqual(TEXT("A clamped next should not rebroadcast"), ChangeCount, 3);</span>
+
+<span style = "background-color:#fdd">	Toggle-&gt;SetLoopToggleState(true);
+	TestTrue(TEXT("The loop setting should round-trip"), Toggle-&gt;GetLoopToggleState());
+	Toggle-&gt;ToggleState_Next();
+	TestEqual(TEXT("Looping next should wrap to the first option"),</span>
+		Toggle-&gt;GetCurrentStateIndex(), 0);
+<span style = "background-color:#fdd">	Toggle-&gt;ToggleState_Prev();
+	TestEqual(TEXT("Looping previous should wrap to the final option"),</span>
+		Toggle-&gt;GetCurrentStateIndex(), 2);
+<span style = "background-color:#fdd">	TestEqual(TEXT("Both wrapped transitions should emit changes"), ChangeCount, 5);
+	TestEqual(TEXT("Every accepted transition should synchronize"), SyncCount, 5);</span>
+
+<span style = "background-color:#fdd">	Toggle-&gt;OnStateSyncDelegateNative.Remove(SyncHandle);
+	Toggle-&gt;OnStateChangedDelegateNative.Remove(ChangeHandle);
+	return true;
+}</span>
+
+#undef HORIZONUI_RUNTIME_TEST_FLAGS
+#endif // WITH_DEV_AUTOMATION_TESTS</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

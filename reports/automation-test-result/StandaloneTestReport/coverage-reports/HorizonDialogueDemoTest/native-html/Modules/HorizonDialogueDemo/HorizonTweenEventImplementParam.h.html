@@ -1,0 +1,365 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenEventImplementParam.h</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#pragma once
+
+#include "Curves/CurveFloat.h"
+#include "Curves/CurveLinearColor.h"
+#include "Components/SplineComponent.h"
+
+#include "Param/HorizonTweenEventParamEnum.h"
+#include "HorizonTweenEventImplementParam.generated.h"
+
+
+
+
+USTRUCT(BlueprintType)
+struct HORIZONTWEEN_API FHorizonTweenEventCustomCurve
+{
+	GENERATED_BODY()
+public:
+	float Eval(float time, float defaultValue = 0.0f) {
+
+		if (CustomTweenCurve.ExternalCurve) {
+			return CustomTweenCurve.ExternalCurve-&gt;GetFloatValue(time);
+		}
+		else {
+			return CustomTweenCurve.GetRichCurve()-&gt;Eval(time, defaultValue);
+		}
+
+
+	};
+
+
+	void GetTimeRange(float&amp; OutMinTime, float&amp; OutMaxTime)
+	{
+		if (CustomTweenCurve.ExternalCurve)
+		{
+			CustomTweenCurve.ExternalCurve-&gt;GetTimeRange(OutMinTime, OutMaxTime);
+
+		}
+		else
+		{
+			CustomTweenCurve.GetRichCurve()-&gt;GetTimeRange(OutMinTime, OutMaxTime);
+		}
+	}
+
+
+	UPROPERTY(config, EditAnywhere, Category = "Param", meta = (
+		DisplayName = "Custom Tween Curve",
+		XAxisName = "Alpha", YAxisName = "Value"))
+	FRuntimeFloatCurve CustomTweenCurve;
+};
+
+
+USTRUCT(BlueprintType)
+struct HORIZONTWEEN_API FHorizonTweenEventCustomColorCurve
+{
+	GENERATED_BODY()
+public:
+
+	FLinearColor GetLinearColorValue(float time) {
+		if (CustomTweenCurve.ExternalCurve) {
+			return CustomTweenCurve.ExternalCurve-&gt;GetLinearColorValue(time);
+		}
+		else {
+			return CustomTweenCurve.GetLinearColorValue(time);
+		}
+
+
+	}
+	float Eval(float time, float defaultValue = 0.0f) {
+		if (CustomTweenCurve.ExternalCurve) {
+			return CustomTweenCurve.ExternalCurve-&gt;FloatCurves-&gt;Eval(time);
+		}
+		else {
+			return CustomTweenCurve.ColorCurves-&gt;Eval(time);
+		}
+	}
+	UPROPERTY(config, EditAnywhere, Category = "Param", meta = (
+		DisplayName = "Custom Tween Color Curve",
+		XAxisName = "Alpha", YAxisName = "Value"))
+	FRuntimeCurveLinearColor CustomTweenCurve;
+
+
+
+	void GetTimeRange(float&amp; OutMinTime, float&amp; OutMaxTime)
+	{
+		if (CustomTweenCurve.ExternalCurve)
+		{
+			GetTimeRange(CustomTweenCurve.ExternalCurve-&gt;FloatCurves, OutMinTime, OutMaxTime);
+		}
+		else
+		{
+			GetTimeRange(CustomTweenCurve.ColorCurves, OutMinTime, OutMaxTime);
+		}
+	}
+
+private:
+	void GetTimeRange(FRichCurve InCurve[4], float&amp; OutMinTime, float&amp; OutMaxTime)
+	{
+
+		float min0, max0 = 0.0f;
+		InCurve[0].GetTimeRange(min0, max0);
+		OutMinTime = FMath::Min(OutMinTime, min0);
+		OutMaxTime = FMath::Max(OutMinTime, max0);
+
+		float min1, max1 = 0.0f;
+		InCurve[1].GetTimeRange(min1, max1);
+		OutMinTime = FMath::Min(OutMinTime, min1);
+		OutMaxTime = FMath::Max(OutMinTime, max1);
+
+		float min2, max2 = 0.0f;
+		InCurve[2].GetTimeRange(min2, max2);
+		OutMinTime = FMath::Min(OutMinTime, min2);
+		OutMaxTime = FMath::Max(OutMinTime, max2);
+
+	}
+
+
+
+};
+
+USTRUCT(BlueprintType)
+struct HORIZONTWEEN_API FHorizonTweenEventTransformParam
+{
+	GENERATED_BODY()
+public:
+	// enable sweep test for detect collision.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	bool bSweep = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	bool bTeleport = false;
+
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	bool bCollideAndFinishEvent = false;
+
+	// Has meaning only if bCollideAndFinishEvent is true
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	bool bCollideAndFinishEventTweenToEnd = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TEnumAsByte&lt;EHorizonTweenCoordinateSpace::Type&gt; CoordinateSpaceType = EHorizonTweenCoordinateSpace::Local;
+
+	UPROPERTY(BlueprintReadOnly, Category = "Param")
+	FHitResult SweepHitResult;
+
+};
+
+
+USTRUCT(BlueprintType)
+struct HORIZONTWEEN_API FHorizonTweenEventImplementParameters
+{
+	GENERATED_BODY()
+public:
+	// if true, tween will use CustomTweenLinearColorCurve for color, CustomTweenCurve for others.
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	bool bUseCustomCurve = false;
+};
+
+
+USTRUCT()
+struct HORIZONTWEEN_API FHorizonTweenEventTweenListImplementParameters
+	: public FHorizonTweenEventImplementParameters
+{
+	GENERATED_BODY()
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	bool bLoopTweenList = true;
+};
+
+
+USTRUCT()
+struct HORIZONTWEEN_API FHorizonTweenEventVectorParameters 
+	: public FHorizonTweenEventTweenListImplementParameters
+{
+	GENERATED_BODY()
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TArray&lt;FVector&gt; TweenStartList;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TArray&lt;FVector&gt; TweenEndList;
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TEnumAsByte&lt;EHorizonTweenVectorConstraints::Type&gt; ConstraintType = EHorizonTweenVectorConstraints::None;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	FHorizonTweenEventTransformParam TransformParam;
+
+
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param", meta = (EditCondition = "bUseCustomCurve"))
+	FHorizonTweenEventCustomCurve CustomTweenCurve;
+};
+
+
+
+
+USTRUCT(BlueprintType)
+struct HORIZONTWEEN_API FHorizonTweenEventWidgetVector2DParameters
+	: public FHorizonTweenEventTweenListImplementParameters
+{
+	GENERATED_BODY()
+public:
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TArray&lt;FVector2D&gt; TweenStartList;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TArray&lt;FVector2D&gt; TweenEndList;
+
+
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TEnumAsByte&lt;EHorizonTweenVector2DConstraints::Type&gt; ConstraintType = EHorizonTweenVector2DConstraints::None;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TEnumAsByte&lt;EHorizonTweenCoordinateSpace::Type&gt; CoordinateSpaceType = EHorizonTweenCoordinateSpace::Local;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param", meta = (EditCondition = "bUseCustomCurve"))
+	FHorizonTweenEventCustomCurve CustomTweenCurve;
+};
+
+
+USTRUCT()
+struct HORIZONTWEEN_API FHorizonTweenEventRotatorParameters 
+	: public FHorizonTweenEventTweenListImplementParameters
+{
+	GENERATED_BODY()
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+		TArray&lt;FRotator&gt; TweenStartList;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+		TArray&lt;FRotator&gt; TweenEndList;
+
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TEnumAsByte&lt;EHorizonTweenRotatorConstraints::Type&gt; ConstraintType = EHorizonTweenRotatorConstraints::None;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	FHorizonTweenEventTransformParam TransformParam;
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param", meta = (EditCondition = "bUseCustomCurve"))
+	FHorizonTweenEventCustomCurve CustomTweenCurve;
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	bool bUseShortestPath = false;
+};
+
+
+
+
+
+USTRUCT()
+struct HORIZONTWEEN_API FHorizonTweenEventLinearColorParameters 
+	: public FHorizonTweenEventTweenListImplementParameters
+{
+	GENERATED_BODY()
+public:
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TArray&lt;FLinearColor&gt; TweenStartList;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TArray&lt;FLinearColor&gt; TweenEndList;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	bool bSRGB = false;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param", meta = (EditCondition = "bUseCustomCurve"))
+	FHorizonTweenEventCustomColorCurve CustomTweenCurve;
+
+};
+
+
+USTRUCT(BlueprintType)
+struct HORIZONTWEEN_API FHorizonTweenEventFloatParameters
+	: public FHorizonTweenEventTweenListImplementParameters
+{
+<span style = "background-color:#fdd">	GENERATED_BODY()</span>
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TArray&lt;float&gt; TweenStartList;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TArray&lt;float&gt; TweenEndList;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param", meta = (EditCondition = "bUseCustomCurve"))
+	FHorizonTweenEventCustomCurve CustomTweenCurve;
+
+
+};
+
+
+
+
+
+USTRUCT(BlueprintType)
+struct HORIZONTWEEN_API FHorizonTweenEventSplinePathParameters :
+	public FHorizonTweenEventImplementParameters
+{
+	GENERATED_BODY()
+public:
+
+
+	//Use UHorizonTweenFunctionLibrary::SetSplineComponentByActor or UHorizonTweenFunctionLibrary::SetSplineComponentByComponent to setup SplineComponent
+	//Or Use HorizonTweenSystem::CreateTweenActorMoveSplinePathEventWithSplineActorAndParam, HorizonTweenSystem::CreateTweenActorMoveSplinePathEventWithSplineComponentAndParam
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Param")
+	USplineComponent* SplineComponent = nullptr;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	bool bUseConstantVelocity = false;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	bool bTweenLocation = true;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	bool bTweenRotation = true;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	bool bTweenScale = true;
+
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TEnumAsByte&lt;EHorizonTweenVectorConstraints::Type&gt; LocationConstraintType = EHorizonTweenVectorConstraints::None;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TEnumAsByte&lt;EHorizonTweenRotatorConstraints::Type&gt; RotatorConstraintType = EHorizonTweenRotatorConstraints::None;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	TEnumAsByte&lt;EHorizonTweenVectorConstraints::Type&gt; ScaleConstraintType = EHorizonTweenVectorConstraints::None;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param")
+	FHorizonTweenEventTransformParam TransformParam;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Param", meta = (EditCondition = "bUseCustomCurve"))
+	FHorizonTweenEventCustomCurve CustomTweenCurve;
+
+};
+
+</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

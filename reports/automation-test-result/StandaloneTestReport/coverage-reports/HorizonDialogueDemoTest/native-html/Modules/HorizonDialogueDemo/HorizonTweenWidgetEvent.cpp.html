@@ -1,0 +1,510 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenWidgetEvent.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+
+#include "Event/HorizonTweenWidgetEvent.h"
+#include "HorizonTweenPrivate.h"
+#include "FunctionLibrary/HorizonTweenFunctionLibrary.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonTweenWidgetEvent)
+
+<span style = "background-color:#fdd">UCanvasPanelSlot* UHorizonTweenWidgetEvent::GetParentCanvasPanelSlot(UWidget* pWidget) {
+	UCanvasPanelSlot* pPanelSlot = nullptr;</span>
+	//try to find out UCanvasPanelSlot, search from current widget
+	UWidget* pTargetWidget = pWidget;
+
+	do {
+
+<span style = "background-color:#fdd">		if (pTargetWidget) {
+			pPanelSlot = Cast&lt;UCanvasPanelSlot&gt;(pTargetWidget-&gt;Slot);</span>
+		}
+<span style = "background-color:#fdd">		if (pPanelSlot) {</span>
+			break;
+		}
+		else {
+			if (pTargetWidget) {
+<span style = "background-color:#fdd">				pTargetWidget = pTargetWidget-&gt;GetParent();</span>
+				//verifyf(pTargetWidget, TEXT("oops! something error"));
+			}
+			else {
+				break;
+			}
+		}
+
+<span style = "background-color:#fdd">	} while (pPanelSlot == nullptr &amp;&amp; pTargetWidget != nullptr);</span>
+
+
+	return pPanelSlot;
+
+<span style = "background-color:#fdd">}</span>
+//============================UHorizonTweenWidgetMoveFromToEvent==================
+
+
+FVector2D UHorizonTweenWidgetMoveFromToEvent::GetCurrentLerp()
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">	auto&amp; paramImpl = GetEventParam_Implementation();</span>
+	auto getDefaultValue = [this, &amp;paramImpl]() -&gt; FVector2D {
+		return DefaultValue.GetValue();
+	};
+<span style = "background-color:#fdd">	auto result = GetTweenLerpValue&lt;decltype(paramImpl), FVector2D&gt;(paramImpl, getDefaultValue);</span>
+
+<span style = "background-color:#fdd">	UHorizonTweenFunctionLibrary::ConstrainsVector2D(paramImpl.ConstraintType, GetWidgetLocation(paramImpl), result);</span>
+
+	return result;
+<span style = "background-color:#fdd">}</span>
+
+
+void UHorizonTweenWidgetMoveFromToEvent::TweenStart()
+<span style = "background-color:#fdd">{
+	Super::TweenStart();</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+
+
+<span style = "background-color:#fdd">	if (!DefaultValue.IsSet()) {
+		DefaultValue = GetWidgetLocation(paramImpl);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+void UHorizonTweenWidgetMoveFromToEvent::TweenUpdate()
+<span style = "background-color:#fdd">{
+	Super::TweenUpdate();</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#fdd">	if (paramImpl.TweenTargetWeakPtr.IsValid()) {</span>
+
+<span style = "background-color:#fdd">		auto newLocation = GetCurrentLerp();
+		SetWidgetLocation(paramImpl, newLocation);</span>
+
+	
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+//============================UHorizonTweenWidgetRotatorFromToEvent==================
+
+
+float UHorizonTweenWidgetRotatorFromToEvent::GetCurrentLerp()
+<span style = "background-color:#fdd">{
+	auto&amp; paramImpl = GetEventParam_Implementation();</span>
+	auto getDefaultValue = [this, &amp;paramImpl]() -&gt; float {
+		return DefaultValue.GetValue();
+	};
+<span style = "background-color:#fdd">	auto result = GetTweenLerpValue&lt;decltype(paramImpl), float&gt;(paramImpl, getDefaultValue);</span>
+
+
+	return result;
+<span style = "background-color:#fdd">}</span>
+
+
+void UHorizonTweenWidgetRotatorFromToEvent::TweenStart()
+<span style = "background-color:#fdd">{
+	Super::TweenStart();</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+
+
+<span style = "background-color:#fdd">	if (!DefaultValue.IsSet()) {
+		DefaultValue = GetWidgetRotation(paramImpl);
+		if (paramImpl.bShortestPath) </span>
+		{
+<span style = "background-color:#fdd">			TArray&lt;float&gt; tweenStartList;
+			Algo::Transform(paramImpl.TweenStartList, tweenStartList, [](float InCurrentValue)</span>
+			{
+				return (float)((int32)InCurrentValue % 360);
+			});
+<span style = "background-color:#fdd">			paramImpl.TweenStartList = MoveTemp(tweenStartList);</span>
+
+<span style = "background-color:#fdd">			TArray&lt;float&gt; tweenEndList;
+			Algo::Transform(paramImpl.TweenEndList, tweenEndList, [](float InCurrentValue)</span>
+			{
+				return (float)((int32)InCurrentValue % 360);
+			});
+<span style = "background-color:#fdd">			paramImpl.TweenEndList = MoveTemp(tweenEndList); ;
+		}</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenWidgetRotatorFromToEvent::TweenUpdate()
+<span style = "background-color:#fdd">{
+	Super::TweenUpdate();
+	auto&amp; paramImpl = GetEventParam_Implementation();
+	if (paramImpl.TweenTargetWeakPtr.IsValid()) {
+		auto newRotation = GetCurrentLerp();
+		SetWidgetRotation(paramImpl, newRotation);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+//============================UHorizonTweenWidgetScaleFromToEvent==================
+
+FVector2D UHorizonTweenWidgetScaleFromToEvent::GetCurrentLerp()
+<span style = "background-color:#fdd">{
+	auto&amp; paramImpl = GetEventParam_Implementation();</span>
+
+	
+	auto getDefaultValue = [this, &amp;paramImpl]() -&gt; FVector2D {
+		return DefaultValue.GetValue();
+	};
+<span style = "background-color:#fdd">	auto result = GetTweenLerpValue&lt;decltype(paramImpl), FVector2D&gt;(paramImpl, getDefaultValue);</span>
+
+<span style = "background-color:#fdd">	UHorizonTweenFunctionLibrary::ConstrainsVector2D(paramImpl.ConstraintType, GetWidgetScale(paramImpl), result);</span>
+	
+	return result;
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenWidgetScaleFromToEvent::TweenStart()
+<span style = "background-color:#fdd">{
+	Super::TweenStart();
+	auto&amp; paramImpl = GetEventParam_Implementation();</span>
+
+
+<span style = "background-color:#fdd">	if (!DefaultValue.IsSet()) {
+		DefaultValue = GetWidgetScale(paramImpl);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenWidgetScaleFromToEvent::TweenUpdate()
+<span style = "background-color:#fdd">{
+	Super::TweenUpdate();</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#fdd">	if (paramImpl.TweenTargetWeakPtr.IsValid()) {
+		auto newScale = GetCurrentLerp();</span>
+
+<span style = "background-color:#fdd">		SetWidgetScale(paramImpl, newScale);</span>
+		
+
+		
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+//============================UHorizonTweenWidgetSheerFromToEvent==================
+
+
+FVector2D UHorizonTweenWidgetSheerFromToEvent::GetCurrentLerp()
+<span style = "background-color:#fdd">{
+	auto&amp; paramImpl = GetEventParam_Implementation();</span>
+	auto getDefaultValue = [this, &amp;paramImpl]() -&gt; FVector2D {
+		return DefaultValue.GetValue();
+	};
+<span style = "background-color:#fdd">	auto result = GetTweenLerpValue&lt;decltype(paramImpl), FVector2D&gt;(paramImpl, getDefaultValue);
+	UHorizonTweenFunctionLibrary::ConstrainsVector2D(paramImpl.ConstraintType, GetWidgetSheer(paramImpl), result);</span>
+	return result;
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenWidgetSheerFromToEvent::TweenStart()
+<span style = "background-color:#fdd">{
+	Super::TweenStart();</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+
+
+<span style = "background-color:#fdd">	if (!DefaultValue.IsSet()) {
+		DefaultValue = GetWidgetSheer(paramImpl);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenWidgetSheerFromToEvent::TweenUpdate()
+<span style = "background-color:#fdd">{
+	Super::TweenUpdate();</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#fdd">	if (paramImpl.TweenTargetWeakPtr.IsValid()) {
+		auto newSheer = GetCurrentLerp();
+		SetWidgetSheer(paramImpl, newSheer);</span>
+
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+//============================UHorizonTweenWidgetColorFromToEvent==================
+
+FLinearColor UHorizonTweenWidgetColorFromToEvent::GetCurrentLerp()
+<span style = "background-color:#dfd">{
+	auto&amp; paramImpl = GetEventParam_Implementation();</span>
+	FLinearColor result;
+<span style = "background-color:#dfd">	if (paramImpl.bUseCustomCurve)</span>
+	{
+<span style = "background-color:#fdd">		result = paramImpl.CustomTweenCurve.GetLinearColorValue(GetCurrentAlpha());</span>
+	}
+	else {
+
+
+		auto getDefaultValue = [this, &amp;paramImpl]() -&gt; FLinearColor {
+	
+			return DefaultValue.GetValue();
+		};
+<span style = "background-color:#dfd">		result = GetTweenLerpValue&lt;decltype(paramImpl), FLinearColor&gt;(paramImpl, getDefaultValue);</span>
+	}
+	return result;
+<span style = "background-color:#dfd">}</span>
+
+
+void UHorizonTweenWidgetColorFromToEvent::TweenStart()
+<span style = "background-color:#fdd">{
+	Super::TweenStart();</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+
+
+<span style = "background-color:#fdd">	if (!DefaultValue.IsSet()) </span>
+	{
+<span style = "background-color:#fdd">		if (paramImpl.TweenTargetWeakPtr.IsValid()) </span>
+		{
+			do 
+			{
+<span style = "background-color:#fdd">				auto pUserWidget = Cast&lt;UUserWidget&gt;(paramImpl.TweenTargetWeakPtr.Get());</span>
+				if (pUserWidget)
+				{
+#if UE_VERSION_OLDER_THAN(5,2,0)
+					DefaultValue = pUserWidget-&gt;ColorAndOpacity;
+#else
+<span style = "background-color:#fdd">					DefaultValue = pUserWidget-&gt;GetColorAndOpacity();</span>
+#endif
+<span style = "background-color:#fdd">					break;</span>
+				}
+<span style = "background-color:#fdd">				auto pTextBlock = Cast&lt;UTextBlock&gt;(paramImpl.TweenTargetWeakPtr.Get());
+				if (pTextBlock)</span>
+				{
+#if UE_VERSION_OLDER_THAN(5,1,0)
+					DefaultValue = pTextBlock-&gt;ColorAndOpacity.GetSpecifiedColor();
+#else
+<span style = "background-color:#fdd">					DefaultValue = pTextBlock-&gt;GetColorAndOpacity().GetSpecifiedColor();</span>
+#endif	
+<span style = "background-color:#fdd">					break;</span>
+				}
+<span style = "background-color:#fdd">				auto pImage = Cast&lt;UImage&gt;(paramImpl.TweenTargetWeakPtr.Get());</span>
+				if (pImage)
+				{
+#if UE_VERSION_OLDER_THAN(5,2,0)
+					DefaultValue = pImage-&gt;ColorAndOpacity;
+#else
+<span style = "background-color:#fdd">					DefaultValue = pImage-&gt;GetColorAndOpacity();</span>
+#endif				
+<span style = "background-color:#fdd">					break;</span>
+				}
+
+<span style = "background-color:#fdd">				auto pButton = Cast&lt;UButton&gt;(paramImpl.TweenTargetWeakPtr.Get());</span>
+				if (pButton)
+				{
+#if UE_VERSION_OLDER_THAN(5,2,0)
+					DefaultValue = pButton-&gt;ColorAndOpacity;
+#else
+<span style = "background-color:#fdd">					DefaultValue = pButton-&gt;GetColorAndOpacity();</span>
+#endif		
+				
+					break;
+				}
+			} while (0);
+		
+		}
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenWidgetColorFromToEvent::TweenUpdate()
+<span style = "background-color:#dfd">{
+	Super::TweenUpdate();</span>
+	auto&amp; param = GetEventParam_Implementation();
+<span style = "background-color:#dfd">	if (param.TweenTargetWeakPtr.IsValid()) {
+		TrySetCurrentColor&lt;UUserWidget&gt;(param.TweenTargetWeakPtr.Get());
+		TrySetCurrentColor&lt;UTextBlock&gt;(param.TweenTargetWeakPtr.Get());
+		TrySetCurrentColor&lt;UImage&gt;(param.TweenTargetWeakPtr.Get());
+		TrySetCurrentColor&lt;UButton&gt;(param.TweenTargetWeakPtr.Get());
+		auto pTextBlock = Cast&lt;UTextBlock&gt;(param.TweenTargetWeakPtr.Get());</span>
+		if(pTextBlock)
+		{
+<span style = "background-color:#dfd">			auto currentLerp = GetCurrentLerp();</span>
+#if UE_VERSION_OLDER_THAN(5,1,0)
+			pTextBlock-&gt;Font.OutlineSettings.OutlineColor.A = currentLerp.A;
+#else
+<span style = "background-color:#dfd">			FSlateFontInfo* pFont = const_cast&lt;FSlateFontInfo*&gt;(&amp;pTextBlock-&gt;GetFont());
+			pFont-&gt;OutlineSettings.OutlineColor.A = currentLerp.A;</span>
+#endif	
+<span style = "background-color:#dfd">			pTextBlock-&gt;SynchronizeProperties();</span>
+		}
+	}
+<span style = "background-color:#dfd">}</span>
+
+//==========================================
+
+
+float UHorizonTweenWidgetMoveSplinePathEvent::GetCurrentLerp()
+<span style = "background-color:#fdd">{</span>
+	auto&amp; tweenParam = GetTweenEventParam();
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#fdd">	float currentAlpha = GetCurrentAlpha();
+	if (paramImpl.bUseCustomCurve)</span>
+	{
+<span style = "background-color:#fdd">		currentAlpha = paramImpl.CustomTweenCurve.Eval(GetCurrentAlpha());</span>
+	}
+<span style = "background-color:#fdd">	float result = UHorizonTweenFunctionLibrary::FloatLerp(tweenParam.LerpMode,</span>
+		0.0f, 1.0f, currentAlpha, tweenParam.LerpModeExtraParameterList);
+
+	return result;
+<span style = "background-color:#fdd">}</span>
+void UHorizonTweenWidgetMoveSplinePathEvent::TweenStart()
+<span style = "background-color:#fdd">{
+	Super::TweenStart();</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#fdd">	if (paramImpl.TweenTargetWeakPtr.IsValid())</span>
+	{
+	
+<span style = "background-color:#fdd">		if (paramImpl.SplineComponent)</span>
+		{
+<span style = "background-color:#fdd">			paramImpl.SplineComponent-&gt;Duration = GetTweenEventParam().Duration;</span>
+		}
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+void UHorizonTweenWidgetMoveSplinePathEvent::TweenUpdate()
+<span style = "background-color:#fdd">{
+	Super::TweenUpdate();</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#fdd">	if (paramImpl.TweenTargetWeakPtr.IsValid()) </span>
+	{
+<span style = "background-color:#fdd">		if (paramImpl.SplineComponent) </span>
+		{
+<span style = "background-color:#fdd">			float time = GetCurrentLerp() * GetTweenEventParam().Duration;</span>
+			ESplineCoordinateSpace::Type coordinateSpaceType;
+			if (paramImpl.TransformParam.CoordinateSpaceType == EHorizonTweenCoordinateSpace::Local) {
+				coordinateSpaceType = ESplineCoordinateSpace::Local;
+			}
+			else {
+				coordinateSpaceType = ESplineCoordinateSpace::World;
+			}
+<span style = "background-color:#fdd">			auto pPanelSlot = GetParentCanvasPanelSlot(paramImpl.TweenTargetWeakPtr.Get());
+			if (paramImpl.bTweenLocation) {</span>
+					
+<span style = "background-color:#fdd">				auto newLocation = paramImpl.SplineComponent-&gt;GetLocationAtTime(time, coordinateSpaceType, paramImpl.bUseConstantVelocity);</span>
+			
+<span style = "background-color:#fdd">				int32 zOrder = 0;
+				if (pPanelSlot) {
+					zOrder = pPanelSlot-&gt;GetZOrder();</span>
+				}
+					
+<span style = "background-color:#fdd">				auto newLocation2D = FVector2D(newLocation.X, -newLocation.Z);</span>
+
+<span style = "background-color:#fdd">				switch (paramImpl.TransformParam.CoordinateSpaceType) {</span>
+					case EHorizonTweenCoordinateSpace::Local:
+					{
+#if UE_VERSION_OLDER_THAN(5,1,0)
+						UHorizonTweenFunctionLibrary::ConstrainsVector(paramImpl.LocationConstraintType,
+								FVector(paramImpl.TweenTargetWeakPtr-&gt;RenderTransform.Translation, zOrder), newLocation);
+#else
+<span style = "background-color:#fdd">						UHorizonTweenFunctionLibrary::ConstrainsVector(paramImpl.LocationConstraintType,</span>
+								FVector(paramImpl.TweenTargetWeakPtr-&gt;GetRenderTransform().Translation, zOrder), newLocation);
+#endif	
+					
+<span style = "background-color:#fdd">						paramImpl.TweenTargetWeakPtr-&gt;SetRenderTranslation(newLocation2D);</span>
+
+					}
+					break;
+					case EHorizonTweenCoordinateSpace::World:
+					{
+<span style = "background-color:#fdd">						if (pPanelSlot) {
+							UHorizonTweenFunctionLibrary::ConstrainsVector(paramImpl.LocationConstraintType, FVector(pPanelSlot-&gt;GetPosition(), zOrder), newLocation);
+							pPanelSlot-&gt;SetPosition(newLocation2D);</span>
+						}
+
+					}
+					break;
+				}
+				
+<span style = "background-color:#fdd">				if (pPanelSlot) {
+					pPanelSlot-&gt;SetZOrder(newLocation.Y);</span>
+				}
+			}
+
+<span style = "background-color:#fdd">			if (paramImpl.bTweenRotation) {
+				auto newRotator = paramImpl.SplineComponent-&gt;GetRotationAtTime(time, coordinateSpaceType, paramImpl.bUseConstantVelocity);</span>
+#if UE_VERSION_OLDER_THAN(5,1,0)
+				UHorizonTweenFunctionLibrary::ConstrainsRotator(paramImpl.RotatorConstraintType, 
+					FRotator(0, paramImpl.TweenTargetWeakPtr-&gt;RenderTransform.Angle, 0), newRotator);
+#else
+<span style = "background-color:#fdd">				UHorizonTweenFunctionLibrary::ConstrainsRotator(paramImpl.RotatorConstraintType, </span>
+					FRotator(0, paramImpl.TweenTargetWeakPtr-&gt;GetRenderTransform().Angle, 0), newRotator);
+#endif	
+					
+<span style = "background-color:#fdd">				paramImpl.TweenTargetWeakPtr-&gt;SetRenderTransformAngle(newRotator.Pitch);</span>
+			}
+<span style = "background-color:#fdd">			if (paramImpl.bTweenSheer) </span>
+			{
+<span style = "background-color:#fdd">				auto newRotator = paramImpl.SplineComponent-&gt;GetRotationAtTime(time, coordinateSpaceType, paramImpl.bUseConstantVelocity);</span>
+#if UE_VERSION_OLDER_THAN(5,1,0)
+				UHorizonTweenFunctionLibrary::ConstrainsRotator(paramImpl.RotatorConstraintType, 
+						FRotator(0, paramImpl.TweenTargetWeakPtr-&gt;RenderTransform.Shear.Y, 
+							paramImpl.TweenTargetWeakPtr-&gt;RenderTransform.Shear.X), newRotator);
+#else
+<span style = "background-color:#fdd">				UHorizonTweenFunctionLibrary::ConstrainsRotator(paramImpl.RotatorConstraintType, </span>
+						FRotator(0, paramImpl.TweenTargetWeakPtr-&gt;GetRenderTransform().Shear.Y, 
+							paramImpl.TweenTargetWeakPtr-&gt;GetRenderTransform().Shear.X), newRotator);
+#endif	
+			
+<span style = "background-color:#fdd">				paramImpl.TweenTargetWeakPtr-&gt;SetRenderShear(FVector2D(newRotator.Roll, newRotator.Yaw));</span>
+			}
+
+<span style = "background-color:#fdd">			if (paramImpl.bTweenScale) 
+			{
+				auto newScale = paramImpl.SplineComponent-&gt;GetScaleAtTime(time, paramImpl.bUseConstantVelocity);</span>
+					
+<span style = "background-color:#fdd">				switch (paramImpl.TransformParam.CoordinateSpaceType) {</span>
+					case EHorizonTweenCoordinateSpace::Local:
+					{
+#if UE_VERSION_OLDER_THAN(5,1,0)
+						UHorizonTweenFunctionLibrary::ConstrainsVector(paramImpl.ScaleConstraintType, 
+							FVector(paramImpl.TweenTargetWeakPtr-&gt;RenderTransform.Scale, 0), newScale);
+#else
+<span style = "background-color:#fdd">						UHorizonTweenFunctionLibrary::ConstrainsVector(paramImpl.ScaleConstraintType, </span>
+							FVector(paramImpl.TweenTargetWeakPtr-&gt;GetRenderTransform().Scale, 0), newScale);
+#endif	
+							
+<span style = "background-color:#fdd">						paramImpl.TweenTargetWeakPtr-&gt;SetRenderScale(FVector2D(newScale.X, newScale.Z));</span>
+
+					}
+					break;
+					case EHorizonTweenCoordinateSpace::World:
+					{
+<span style = "background-color:#fdd">						if (pPanelSlot) {
+							UHorizonTweenFunctionLibrary::ConstrainsVector(paramImpl.ScaleConstraintType, FVector(pPanelSlot-&gt;GetSize(), 1), newScale);
+							pPanelSlot-&gt;SetSize(FVector2D(newScale.X, newScale.Z));</span>
+						}
+
+					}
+					break;
+				}
+			}
+			
+		}
+
+	}
+<span style = "background-color:#fdd">}</span>
+
+</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

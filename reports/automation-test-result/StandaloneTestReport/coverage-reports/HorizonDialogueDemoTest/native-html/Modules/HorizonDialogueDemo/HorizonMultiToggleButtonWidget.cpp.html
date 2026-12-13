@@ -1,0 +1,215 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonMultiToggleButtonWidget.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by horizon-studio, All Right Reserved
+
+
+#include "Widget/Blueprint/HorizonMultiToggleButtonWidget.h"
+#include "HorizonUIPrivate.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonMultiToggleButtonWidget)
+
+
+
+UHorizonMultiToggleButtonWidget::UHorizonMultiToggleButtonWidget()
+<span style = "background-color:#fdd">{</span>
+
+#if UE_VERSION_OLDER_THAN(5,1,0)
+	Visibility = ESlateVisibility::Visible;
+#else
+<span style = "background-color:#fdd">	SetVisibility(ESlateVisibility::Visible);</span>
+#endif
+
+#if UE_VERSION_OLDER_THAN(5,2,0)
+	bIsFocusable = true;
+#else
+<span style = "background-color:#fdd">	SetIsFocusable(true);</span>
+#endif
+	
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonMultiToggleButtonWidget::NativeOnInitialized()
+<span style = "background-color:#fdd">{
+	Super::NativeOnInitialized();
+	if (Button_ToggleState_Prev)</span>
+	{
+<span style = "background-color:#fdd">		Button_ToggleState_Prev-&gt;OnClicked.AddDynamic(this, &amp;ThisClass::ToggleState_Prev);</span>
+	}
+
+<span style = "background-color:#fdd">	if (Button_ToggleState_Next)</span>
+	{
+<span style = "background-color:#fdd">		Button_ToggleState_Next-&gt;OnClicked.AddDynamic(this, &amp;ThisClass::ToggleState_Next);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonMultiToggleButtonWidget::NativeConstruct()
+<span style = "background-color:#fdd">{
+	Super::NativeConstruct();</span>
+
+	// Don't set to 0, if it is -1, it can mean "SystemDefault" if the state not toggled by user
+	//if (StateList.Num() &gt; 0)
+	//{
+	//	SetCurrentStateIndex(0);
+	//}
+
+
+}
+
+void UHorizonMultiToggleButtonWidget::OnSynchronizeProperties_Implementation()
+<span style = "background-color:#fdd">{
+	if (CurrentStateIndex &gt;= 0 &amp;&amp; CurrentStateIndex &lt; StateList.Num())</span>
+	{
+<span style = "background-color:#fdd">		auto&amp; currentState = StateList[CurrentStateIndex];
+		if (TextBlock_CurrentState)</span>
+		{		
+<span style = "background-color:#fdd">			TextBlock_CurrentState-&gt;SetText(currentState.Text);
+			TextBlock_CurrentState-&gt;SetColorAndOpacity(currentState.TextColor);</span>
+		}
+
+<span style = "background-color:#fdd">		if (Image_CurrentState)</span>
+		{
+<span style = "background-color:#fdd">			Image_CurrentState-&gt;SetBrush(currentState.Brush);</span>
+		}
+<span style = "background-color:#fdd">		OnStateSyncDelegate.Broadcast(CurrentStateIndex);
+		OnStateSyncDelegateNative.Broadcast(CurrentStateIndex);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonMultiToggleButtonWidget::ToggleState_Prev()
+<span style = "background-color:#fdd">{
+	if (StateList.Num() &gt; 0)</span>
+	{
+		int32 currentStateIndex = CurrentStateIndex;
+<span style = "background-color:#fdd">		int32 toStateIndex = GetToggleState_PrevIndex();</span>
+
+<span style = "background-color:#fdd">		if(currentStateIndex != toStateIndex)</span>
+		{ 
+			CurrentStateIndex = toStateIndex;
+<span style = "background-color:#fdd">			SynchronizeProperties();
+			OnStateChangedDelegate.Broadcast(currentStateIndex, toStateIndex);
+			OnStateChangedDelegateNative.Broadcast(currentStateIndex, toStateIndex);</span>
+		}
+
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonMultiToggleButtonWidget::ToggleState_Next()
+<span style = "background-color:#fdd">{
+	if (StateList.Num() &gt; 0)</span>
+	{
+		int32 currentStateIndex = CurrentStateIndex;
+<span style = "background-color:#fdd">		int32 toStateIndex = GetToggleState_NextIndex();
+		if (currentStateIndex != toStateIndex)</span>
+		{
+			CurrentStateIndex = toStateIndex;
+<span style = "background-color:#fdd">			SynchronizeProperties();
+			OnStateChangedDelegate.Broadcast(currentStateIndex, toStateIndex);
+			OnStateChangedDelegateNative.Broadcast(currentStateIndex, toStateIndex);</span>
+		}
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonMultiToggleButtonWidget::SetCurrentStateIndex(int32 InStateIndex)
+<span style = "background-color:#fdd">{
+	if (InStateIndex &gt;= 0 &amp;&amp; InStateIndex &lt; StateList.Num())</span>
+	{
+<span style = "background-color:#fdd">		if (CurrentStateIndex != InStateIndex)</span>
+		{
+			int32 currentStateIndex = CurrentStateIndex;
+			int32 toStateIndex = InStateIndex;
+			CurrentStateIndex = toStateIndex;
+<span style = "background-color:#fdd">			SynchronizeProperties();
+			OnStateChangedDelegate.Broadcast(currentStateIndex, toStateIndex);
+			OnStateChangedDelegateNative.Broadcast(currentStateIndex, toStateIndex);</span>
+		}
+	}
+	else 
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("StateIndex(%d) not validated"), InStateIndex);</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+int32 UHorizonMultiToggleButtonWidget::GetToggleState_PrevIndex()
+<span style = "background-color:#fdd">{</span>
+	int32 result = -1;
+<span style = "background-color:#fdd">	if (StateList.Num() &gt; 0)</span>
+	{
+		int32 currentStateIndex = CurrentStateIndex;
+<span style = "background-color:#fdd">		int32 toStateIndex = currentStateIndex - 1;
+		if (toStateIndex &lt; 0)</span>
+		{
+<span style = "background-color:#fdd">			if (bLoopToggleState)</span>
+			{
+<span style = "background-color:#fdd">				toStateIndex = StateList.Num() - 1;</span>
+			}
+			else
+			{
+<span style = "background-color:#fdd">				toStateIndex = 0;</span>
+			}
+		}
+
+		result = toStateIndex;
+
+	}
+<span style = "background-color:#fdd">	return result;
+}</span>
+
+int32 UHorizonMultiToggleButtonWidget::GetToggleState_NextIndex()
+<span style = "background-color:#fdd">{</span>
+	int32 result = -1;
+<span style = "background-color:#fdd">	if (StateList.Num() &gt; 0)</span>
+	{
+		int32 currentStateIndex = CurrentStateIndex;
+<span style = "background-color:#fdd">		int32 toStateIndex = currentStateIndex + 1;
+		if (toStateIndex &gt;= StateList.Num())</span>
+		{
+<span style = "background-color:#fdd">			if (bLoopToggleState)</span>
+			{
+<span style = "background-color:#fdd">				toStateIndex = 0;</span>
+			}
+			else
+			{
+<span style = "background-color:#fdd">				toStateIndex = StateList.Num() - 1;</span>
+			}
+		}
+		result = toStateIndex;
+	}
+<span style = "background-color:#fdd">	return result;
+}</span>
+
+FHorizonMultiToggleButtonState&amp; UHorizonMultiToggleButtonWidget::GetState(int32 InStateIndex)
+<span style = "background-color:#fdd">{
+	if(InStateIndex &gt;= 0 &amp;&amp; InStateIndex &lt; StateList.Num())</span>
+	{
+<span style = "background-color:#fdd">		return StateList[InStateIndex];</span>
+	}
+	else
+	{
+<span style = "background-color:#fdd">		static FHorizonMultiToggleButtonState emptyState;
+		return emptyState;</span>
+	}
+
+<span style = "background-color:#fdd">}</span></pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

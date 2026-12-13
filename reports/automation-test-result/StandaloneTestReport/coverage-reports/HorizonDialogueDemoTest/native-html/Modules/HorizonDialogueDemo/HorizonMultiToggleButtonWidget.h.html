@@ -1,0 +1,139 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonMultiToggleButtonWidget.h</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by horizon-studio, All Right Reserved
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "Widget/Blueprint/HorizonDesignableUserWidget.h"
+#include "HorizonMultiToggleButtonWidget.generated.h"
+
+
+class UButton;
+class UTextBlock;
+class UImage;
+
+USTRUCT(BlueprintType)
+struct HORIZONUI_API FHorizonMultiToggleButtonState
+{
+	GENERATED_BODY()
+public:
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Content")
+	FText Text;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Content")
+	FLinearColor TextColor = FLinearColor::White;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Content")
+	FSlateBrush Brush;
+};
+
+/**
+ * Multi Option Toggle Button
+ */
+UCLASS()
+class HORIZONUI_API UHorizonMultiToggleButtonWidget : public UHorizonDesignableUserWidget
+{
+	GENERATED_BODY()
+
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHorizonMultiToggleButtonSyncEvent, int32, InCurrentStateIndex);
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnHorizonMultiToggleButtonSyncEventNative, int32);
+
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FOnHorizonMultiToggleButtonEvent, int32, InCurrentStateIndex, int32, InToStateIndex);
+	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnHorizonMultiToggleButtonEventNative, int32, int32);
+public:
+	UHorizonMultiToggleButtonWidget();
+	virtual void NativeOnInitialized() override;
+	virtual void NativeConstruct() override;
+	virtual void OnSynchronizeProperties_Implementation() override;
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|MultiToggleButton")
+	virtual void ToggleState_Prev();
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|UI|MultiToggleButton")
+	virtual void ToggleState_Next();
+
+
+	UFUNCTION(BlueprintSetter)
+	virtual void SetCurrentStateIndex(int32 InStateIndex);
+
+	UFUNCTION(BlueprintGetter)
+<span style = "background-color:#fdd">	virtual int32 GetCurrentStateIndex(){return CurrentStateIndex;};</span>
+
+
+	UFUNCTION(BlueprintSetter)
+<span style = "background-color:#fdd">	virtual void SetLoopToggleState(bool InLoopToggleState){ bLoopToggleState = InLoopToggleState;};</span>
+
+	UFUNCTION(BlueprintGetter)
+<span style = "background-color:#fdd">	virtual bool GetLoopToggleState() { return bLoopToggleState; };</span>
+
+
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|UI|MultiToggleButton")
+	virtual int32 GetToggleState_PrevIndex();
+
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|UI|MultiToggleButton")
+	virtual int32 GetToggleState_NextIndex();
+
+
+	virtual FHorizonMultiToggleButtonState&amp; GetState(int32 InStateIndex);
+public:
+
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|UI|Delegate")
+	FOnHorizonMultiToggleButtonSyncEvent OnStateSyncDelegate;
+
+	// for c++ callback binding
+	FOnHorizonMultiToggleButtonSyncEventNative OnStateSyncDelegateNative;
+
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|UI|Delegate")
+	FOnHorizonMultiToggleButtonEvent OnStateChangedDelegate;
+
+	// for c++ callback binding
+	FOnHorizonMultiToggleButtonEventNative OnStateChangedDelegateNative;
+
+public:
+
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidgetOptional), Category = "UI")
+<span style = "background-color:#fdd">	TObjectPtr&lt;UButton&gt; Button_ToggleState_Prev = nullptr;</span>
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidgetOptional), Category = "UI")
+<span style = "background-color:#fdd">	TObjectPtr&lt;UButton&gt; Button_ToggleState_Next = nullptr;</span>
+
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidgetOptional), Category = "UI")
+<span style = "background-color:#fdd">	TObjectPtr&lt;UTextBlock&gt; TextBlock_CurrentState = nullptr;</span>
+
+	UPROPERTY(BlueprintReadOnly, meta = (BindWidgetOptional), Category = "UI")
+<span style = "background-color:#fdd">	TObjectPtr&lt;UImage&gt; Image_CurrentState = nullptr;</span>
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Content")
+	TArray&lt;FHorizonMultiToggleButtonState&gt; StateList;
+
+private:
+	// LoopState when ToggleState
+	UPROPERTY(EditAnywhere, BlueprintSetter=SetLoopToggleState, BlueprintGetter=GetLoopToggleState, Category = "Content")
+<span style = "background-color:#fdd">	bool bLoopToggleState = false;</span>
+
+	UPROPERTY(EditAnywhere, BlueprintSetter=SetCurrentStateIndex, BlueprintGetter=GetCurrentStateIndex, Category = "Content")
+<span style = "background-color:#fdd">	int32 CurrentStateIndex = -1;</span>
+};</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

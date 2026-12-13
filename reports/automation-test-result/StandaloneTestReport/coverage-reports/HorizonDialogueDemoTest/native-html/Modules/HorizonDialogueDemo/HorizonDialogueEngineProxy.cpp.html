@@ -1,0 +1,813 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueEngineProxy.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved. 
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#include "HorizonDialogueEngineProxy.h"
+#include "HorizonDialoguePrivate.h"
+#include "Actor/Scene/HorizonDialogueScene.h"
+#include "Component/HorizonDialogueEngine.h"
+#include "Settings/HorizonDialogueRuntimeSettings.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonDialogueEngineProxy)
+
+#if 1 //Dialogue Event: Widget
+
+UHorizonDialogueEventDisplayDialogueMsgTextBlock*
+UHorizonDialogueEngineProxy::CreateDialogueMsg(
+	AHorizonDialogueScene* DialogueScene,
+	FText Msg,
+	UUserWidget* UserWidget,
+	bool bWaitPendingEventAction, bool bIsDialogueMsgText,
+	bool bIsRichText, bool bIsAutoEvent)
+<span style = "background-color:#fdd">{
+	UHorizonDialogueEventDisplayDialogueMsgTextBlock* pResult = nullptr;
+	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+
+<span style = "background-color:#fdd">		FHorizonDialogueEventDialogueMsgTextParameters paramImpl;
+		paramImpl.MsgText = Msg;
+		paramImpl.bIsDialogueMsgText = bIsDialogueMsgText;</span>
+		paramImpl.bShowWaitClickWidget = true;
+		paramImpl.bIsAutoNextDialogueMsgPage = false;
+<span style = "background-color:#fdd">		paramImpl.bIsRichText = bIsRichText;</span>
+		paramImpl.bShowTalkerName = false;
+<span style = "background-color:#fdd">		paramImpl.bIsAutoEvent = bIsAutoEvent;
+		paramImpl.AutoMsgEventIntervalRate = GetDefault&lt;UHorizonDialogueRuntimeSettings&gt;()-&gt;AutoMsgEventIntervalRate;
+		pResult = CreateDialogueMsgWithParam(DialogueScene, paramImpl, UserWidget, bWaitPendingEventAction);
+	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+
+
+UHorizonDialogueEventDisplayDialogueMsgTextBlock* 
+UHorizonDialogueEngineProxy::CreateDialogueMsgDefault(AHorizonDialogueScene* DialogueScene,
+			FText InMsg, UUserWidget* InUserWidget /*= nullptr*/, 
+			bool bWaitPendingEventAction /*= true*/, 
+			bool bIsAutoEvent /*= false*/)
+<span style = "background-color:#fdd">{
+	UHorizonDialogueEventDisplayDialogueMsgTextBlock* pResult = nullptr;
+	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		FHorizonDialogueEventDialogueMsgTextParameters paramImpl;
+		paramImpl.MsgText = InMsg;
+		paramImpl.bShowWaitClickWidget = true;
+		paramImpl.bIsAutoNextDialogueMsgPage = false;
+		paramImpl.bShowTalkerName = false;
+		paramImpl.bIsAutoEvent = bIsAutoEvent;
+		DialogueScene-&gt;DialogueEngineComponent-&gt;InitDefaultValueForWidgetImplementParam(paramImpl);</span>
+		UHorizonDialogueMsgTextBlock* pFoundedDialogueWidget = nullptr;
+<span style = "background-color:#fdd">		if (paramImpl.WidgetName.IsNone())</span>
+		{
+<span style = "background-color:#fdd">			paramImpl.WidgetName = DialogueScene-&gt;DefaultDialogueTextWidgetName;</span>
+
+		}
+<span style = "background-color:#fdd">		pFoundedDialogueWidget =</span>
+			Cast&lt;UHorizonDialogueMsgTextBlock&gt;(UHorizonWidgetFunctionLibrary::GetWidgetFromNameRecursively(
+				paramImpl.UserWidget,
+				paramImpl.WidgetName));
+		if (pFoundedDialogueWidget)
+		{
+<span style = "background-color:#fdd">			paramImpl.bIsRichText = pFoundedDialogueWidget-&gt;bIsRichText;
+			paramImpl.bIsDialogueMsgText = pFoundedDialogueWidget-&gt;bIsDialogueMsgText;
+			paramImpl.DialogueMsgSpeed = pFoundedDialogueWidget-&gt;DialogueMsgSpeed;
+			paramImpl.RepeatDialogueMsgInterval = pFoundedDialogueWidget-&gt;RepeatDialogueMsgInterval;
+			paramImpl.bIsAutoNextDialogueMsgPage = pFoundedDialogueWidget-&gt;bIsAutoNextDialogueMsgPage;
+			paramImpl.AutoNextDialogueMsgPageIntervalRate = pFoundedDialogueWidget-&gt;AutoNextDialogueMsgPageIntervalRate;</span>
+		}
+
+<span style = "background-color:#fdd">		paramImpl.AutoMsgEventIntervalRate = </span>
+				GetDefault&lt;UHorizonDialogueRuntimeSettings&gt;()-&gt;AutoMsgEventIntervalRate;
+<span style = "background-color:#fdd">		pResult = CreateDialogueMsgWithParam(DialogueScene,</span>
+									paramImpl, InUserWidget, bWaitPendingEventAction);
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+
+
+
+TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; UHorizonDialogueEngineProxy::CreateDialogueMsgSequence(AHorizonDialogueScene* DialogueScene,
+	const TArray&lt;FText&gt;&amp; InMsgs, UUserWidget* UserWidget /*= nullptr*/, bool bWaitPendingEventAction /*= true*/,
+	bool bIsDialogueMsgText /*= true*/, bool bIsRichText /*= false*/, bool bIsAutoEvent)
+<span style = "background-color:#fdd">{
+	TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; result;</span>
+	
+<span style = "background-color:#fdd">	for (auto&amp; it : InMsgs)</span>
+	{
+<span style = "background-color:#fdd">		auto pEvent = CreateDialogueMsg(DialogueScene, it, UserWidget, bWaitPendingEventAction, bIsDialogueMsgText, bIsRichText, bIsAutoEvent);
+		if (pEvent)</span>
+		{
+<span style = "background-color:#fdd">			result.Add(pEvent);</span>
+		}
+	}
+
+<span style = "background-color:#fdd">	return result;
+}</span>
+
+UHorizonDialogueEventDisplayDialogueMsgTextBlock*
+UHorizonDialogueEngineProxy::CreateDialogueTalkerNameAndMsg(
+	AHorizonDialogueScene* DialogueScene,
+	FText TalkerName, FText Msg, 
+	UUserWidget* UserWidget,
+	bool bWaitPendingEventAction, bool bIsDialogueMsgText, bool bIsRichText, bool bIsAutoEvent)
+<span style = "background-color:#fdd">{
+	UHorizonDialogueEventDisplayDialogueMsgTextBlock* pResult = nullptr;
+	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		FHorizonDialogueEventDialogueMsgTextParameters paramImpl;
+		paramImpl.TalkerNameText = TalkerName;
+		paramImpl.MsgText = Msg;
+		paramImpl.bIsDialogueMsgText = bIsDialogueMsgText;</span>
+		paramImpl.bShowWaitClickWidget = true;
+		paramImpl.bIsAutoNextDialogueMsgPage = false;
+		paramImpl.bShowTalkerName = true;
+<span style = "background-color:#fdd">		paramImpl.bIsRichText = bIsRichText;
+		paramImpl.bIsAutoEvent = bIsAutoEvent;
+		paramImpl.AutoMsgEventIntervalRate = GetDefault&lt;UHorizonDialogueRuntimeSettings&gt;()-&gt;AutoMsgEventIntervalRate;</span>
+		FHorizonDialogueEventParameters eventParam;
+<span style = "background-color:#fdd">		pResult = CreateDialogueMsgWithParam(DialogueScene, paramImpl, UserWidget, bWaitPendingEventAction);
+	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+UHorizonDialogueEventDisplayDialogueMsgTextBlock* UHorizonDialogueEngineProxy::CreateDialogueTalkerNameAndMsgWithSound(AHorizonDialogueScene* DialogueScene,
+	FText TalkerName, FText InMsg, 
+	TSoftObjectPtr&lt;USoundBase&gt; InSound,
+	UUserWidget* UserWidget /*= nullptr*/, 
+	bool bWaitPendingEventAction /*= true*/, 
+	bool bIsDialogueMsgText /*= true*/, bool bIsRichText /*= false*/, bool bIsAutoEvent /*= false*/)
+<span style = "background-color:#dfd">{</span>
+	UHorizonDialogueEventDisplayDialogueMsgTextBlock* pResult = nullptr;
+<span style = "background-color:#dfd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#dfd">		FHorizonDialogueEventDialogueMsgTextParameters paramImpl;
+		paramImpl.TalkerNameText = TalkerName;
+		paramImpl.MsgText = InMsg;
+		paramImpl.bIsDialogueMsgText = bIsDialogueMsgText;</span>
+		paramImpl.bShowWaitClickWidget = true;
+		paramImpl.bIsAutoNextDialogueMsgPage = false;
+		paramImpl.bShowTalkerName = true;
+<span style = "background-color:#dfd">		paramImpl.bIsRichText = bIsRichText;
+		paramImpl.bIsAutoEvent = bIsAutoEvent;
+		paramImpl.AutoMsgEventIntervalRate = GetDefault&lt;UHorizonDialogueRuntimeSettings&gt;()-&gt;AutoMsgEventIntervalRate;
+		paramImpl.SoundParameter.Sound = InSound;</span>
+		FHorizonDialogueEventParameters eventParam;
+<span style = "background-color:#dfd">		pResult = CreateDialogueMsgWithParam(DialogueScene, paramImpl, UserWidget, bWaitPendingEventAction);
+	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#dfd">	return pResult;
+}</span>
+
+TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; 
+UHorizonDialogueEngineProxy::CreateDialogueTalkerNameAndMsgSequence(AHorizonDialogueScene* DialogueScene,
+	FText TalkerName, const TArray&lt;FText&gt;&amp; InMsgs, UUserWidget* UserWidget /*= nullptr*/,
+	bool bWaitPendingEventAction /*= true*/, bool bIsDialogueMsgText /*= true*/, bool bIsRichText /*= false*/, bool bIsAutoEvent)
+<span style = "background-color:#fdd">{
+	TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; result;</span>
+
+<span style = "background-color:#fdd">	for (auto&amp; it : InMsgs)</span>
+	{
+<span style = "background-color:#fdd">		auto pEvent = CreateDialogueTalkerNameAndMsg(DialogueScene, TalkerName, it, UserWidget, bWaitPendingEventAction, bIsDialogueMsgText, bIsRichText, bIsAutoEvent);
+		if (pEvent)</span>
+		{
+<span style = "background-color:#fdd">			result.Add(pEvent);</span>
+		}
+	}
+
+<span style = "background-color:#fdd">	return result;
+}</span>
+
+
+TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; UHorizonDialogueEngineProxy::CreateDialogueTalkerNameAndMsgWithSoundSequence(AHorizonDialogueScene* DialogueScene, FText TalkerName, const TArray&lt;FText&gt;&amp; InMsgs, TArray &lt;TSoftObjectPtr&lt;USoundBase&gt;&gt; InSounds, UUserWidget* UserWidget /*= nullptr*/, bool bWaitPendingEventAction /*= true*/, bool bIsDialogueMsgText /*= true*/, bool bIsRichText /*= false*/, bool bIsAutoEvent /*= false*/)
+<span style = "background-color:#dfd">{
+	TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; result;
+	InSounds.SetNum(InMsgs.Num());
+	for (int32 i = 0; i &lt; InMsgs.Num(); ++i)</span>
+	{
+<span style = "background-color:#dfd">		auto pEvent = CreateDialogueTalkerNameAndMsgWithSound(DialogueScene, TalkerName, InMsgs[i], InSounds[i],</span>
+			UserWidget, bWaitPendingEventAction, bIsDialogueMsgText, bIsRichText, bIsAutoEvent);
+<span style = "background-color:#dfd">		if (pEvent)</span>
+		{
+<span style = "background-color:#dfd">			result.Add(pEvent);</span>
+		}
+	}
+
+<span style = "background-color:#dfd">	return result;
+}</span>
+
+
+
+UHorizonDialogueEventDisplayDialogueMsgTextBlock* UHorizonDialogueEngineProxy::CreateDialogueTalkerNameAndMsgWithImage(
+	AHorizonDialogueScene* DialogueScene, FText InTalkerName,
+	FText InMsg, FHorizonDialogueEventImageParameters&amp; InImage,
+	UUserWidget* InUserWidget /*= nullptr*/, 
+	bool bIsWaitPendingEventAction /*= true*/,
+	bool bIsDialogueMsgText /*= true*/, bool bIsRichText /*= false*/, bool bIsAutoEvent /*= false*/)
+<span style = "background-color:#fdd">{
+	UHorizonDialogueEventDisplayDialogueMsgTextBlock* pResult = nullptr;
+	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		FHorizonDialogueEventDialogueMsgTextParameters paramImpl;
+		paramImpl.TalkerNameText = InTalkerName;
+		paramImpl.MsgText = InMsg;
+		paramImpl.bIsDialogueMsgText = bIsDialogueMsgText;</span>
+		paramImpl.bShowWaitClickWidget = true;
+		paramImpl.bIsAutoNextDialogueMsgPage = false;
+		paramImpl.bShowTalkerName = true;
+<span style = "background-color:#fdd">		paramImpl.bIsRichText = bIsRichText;
+		paramImpl.bIsAutoEvent = bIsAutoEvent;
+		paramImpl.AutoMsgEventIntervalRate = GetDefault&lt;UHorizonDialogueRuntimeSettings&gt;()-&gt;AutoMsgEventIntervalRate;
+		FHorizonDialogueEventParameters eventParam;
+		if (!InImage.WidgetName.IsNone())</span>
+		{
+<span style = "background-color:#fdd">			eventParam.DialogueEventImageList.Add(InImage);</span>
+		}
+<span style = "background-color:#fdd">		pResult = CreateDialogueMsgWithParamEx(DialogueScene, eventParam, paramImpl, InUserWidget, bIsWaitPendingEventAction);
+	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+UHorizonDialogueEventDisplayDialogueMsgTextBlock* UHorizonDialogueEngineProxy::CreateDialogueTalkerNameAndMsgWithImageAndSound(
+	AHorizonDialogueScene* DialogueScene, FText InTalkerName, FText InMsg, 
+	FHorizonDialogueEventImageParameters&amp; InImage, TSoftObjectPtr&lt;USoundBase&gt; InSound,
+	UUserWidget* InUserWidget /*= nullptr*/, bool bIsWaitPendingEventAction /*= true*/,
+	bool bIsDialogueMsgText /*= true*/, bool bIsRichText /*= false*/, bool bIsAutoEvent /*= false*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventDisplayDialogueMsgTextBlock* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		FHorizonDialogueEventDialogueMsgTextParameters paramImpl;
+		paramImpl.TalkerNameText = InTalkerName;
+		paramImpl.MsgText = InMsg;
+		paramImpl.bIsDialogueMsgText = bIsDialogueMsgText;</span>
+		paramImpl.bShowWaitClickWidget = true;
+		paramImpl.bIsAutoNextDialogueMsgPage = false;
+		paramImpl.bShowTalkerName = true;
+<span style = "background-color:#fdd">		paramImpl.bIsRichText = bIsRichText;
+		paramImpl.bIsAutoEvent = bIsAutoEvent;
+		paramImpl.AutoMsgEventIntervalRate = GetDefault&lt;UHorizonDialogueRuntimeSettings&gt;()-&gt;AutoMsgEventIntervalRate;
+		paramImpl.SoundParameter.Sound = InSound;
+		FHorizonDialogueEventParameters eventParam;
+		if (!InImage.WidgetName.IsNone())</span>
+		{
+<span style = "background-color:#fdd">			eventParam.DialogueEventImageList.Add(InImage);</span>
+		}
+<span style = "background-color:#fdd">		pResult = CreateDialogueMsgWithParamEx(DialogueScene, eventParam, paramImpl, InUserWidget, bIsWaitPendingEventAction);
+	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; UHorizonDialogueEngineProxy::CreateDialogueTalkerNameAndMsgWithImageSequence(
+	AHorizonDialogueScene* DialogueScene, FText InTalkerName,
+	const TArray&lt;FText&gt;&amp; InMsgs, UPARAM(ref) TArray&lt;FHorizonDialogueEventImageParameters&gt;&amp; InImages,
+	UUserWidget* InUserWidget /*= nullptr*/, 
+	bool bIsWaitPendingEventAction /*= true*/, 
+	bool bIsDialogueMsgText /*= true*/, bool bIsRichText /*= false*/, bool bIsAutoEvent /*= false*/)
+<span style = "background-color:#fdd">{
+	InImages.SetNum(InMsgs.Num());
+	TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; result;</span>
+
+<span style = "background-color:#fdd">	for (int32 i = 0; i &lt; InMsgs.Num(); ++i)</span>
+	{
+<span style = "background-color:#fdd">		auto pEvent = CreateDialogueTalkerNameAndMsgWithImage(DialogueScene, InTalkerName, InMsgs[i], InImages[i], InUserWidget, bIsWaitPendingEventAction, bIsDialogueMsgText, bIsRichText, bIsAutoEvent);
+		if (pEvent)</span>
+		{
+<span style = "background-color:#fdd">			result.Add(pEvent);</span>
+		}
+	}
+
+<span style = "background-color:#fdd">	return result;
+}</span>
+
+TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; UHorizonDialogueEngineProxy::CreateDialogueTalkerNameAndMsgWithImageAndSoundSequence(
+	AHorizonDialogueScene* DialogueScene, FText InTalkerName, const TArray&lt;FText&gt;&amp; InMsgs, 
+	TArray&lt;FHorizonDialogueEventImageParameters&gt;&amp; InImages, TArray &lt;TSoftObjectPtr&lt;USoundBase&gt;&gt; InSounds,
+	UUserWidget* InUserWidget /*= nullptr*/, bool bIsWaitPendingEventAction /*= true*/, bool bIsDialogueMsgText /*= true*/, bool bIsRichText /*= false*/, bool bIsAutoEvent /*= false*/)
+<span style = "background-color:#fdd">{
+	TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; result;
+	InSounds.SetNum(InMsgs.Num());
+	InImages.SetNum(InMsgs.Num());
+	for (int32 i = 0; i &lt; InMsgs.Num(); ++i)</span>
+	{
+<span style = "background-color:#fdd">		auto pEvent = CreateDialogueTalkerNameAndMsgWithImageAndSound(DialogueScene, InTalkerName, InMsgs[i], InImages[i], InSounds[i], InUserWidget, bIsWaitPendingEventAction, bIsDialogueMsgText, bIsRichText, bIsAutoEvent);
+		if (pEvent)</span>
+		{
+<span style = "background-color:#fdd">			result.Add(pEvent);</span>
+		}
+	}
+
+<span style = "background-color:#fdd">	return result;
+}</span>
+
+UHorizonDialogueEventDisplayDialogueMsgTextBlock*
+UHorizonDialogueEngineProxy::CreateDialogueMsgWithParam(
+	AHorizonDialogueScene* DialogueScene,
+	UPARAM(ref) FHorizonDialogueEventDialogueMsgTextParameters&amp; EventParamImpl,
+	UUserWidget* UserWidget,
+	bool bWaitPendingEventAction)
+<span style = "background-color:#dfd">{</span>
+<span style = "background-color:#fdd">	UHorizonDialogueEventDisplayDialogueMsgTextBlock* pResult = nullptr;</span>
+<span style = "background-color:#dfd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#dfd">		EventParamImpl.UserWidget = UserWidget;
+		FHorizonDialogueEventParameters eventParam;
+		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueMsgWithParam(eventParam, </span>
+			EventParamImpl,
+			bWaitPendingEventAction);
+<span style = "background-color:#dfd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+	return pResult;
+<span style = "background-color:#dfd">}</span>
+
+UHorizonDialogueEventDisplayDialogueMsgTextBlock* 
+UHorizonDialogueEngineProxy::CreateDialogueMsgWithParamEx(
+	AHorizonDialogueScene* DialogueScene,
+	UPARAM(ref) FHorizonDialogueEventParameters&amp; InEventParam,
+	UPARAM(ref) FHorizonDialogueEventDialogueMsgTextParameters&amp; EventParamImpl,
+	UUserWidget* UserWidget,
+	bool bWaitPendingEventAction)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventDisplayDialogueMsgTextBlock* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		EventParamImpl.UserWidget = UserWidget;
+		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueMsgWithParam(InEventParam,</span>
+			EventParamImpl,
+			bWaitPendingEventAction);
+	}
+	else
+	{
+<span style = "background-color:#dfd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+
+
+
+
+UHorizonDialogueEventDisplayDialogueMsgTextBlock* UHorizonDialogueEngineProxy::CreateDialogueMsgEventSequence(
+	AHorizonDialogueScene* DialogueScene, 
+	TArray&lt;FHorizonDialogueEventMsgTableRow&gt;&amp; DialogueEventSequence,
+	UUserWidget* UserWidget /*= nullptr*/, bool bWaitPendingEventAction /*= true*/)
+<span style = "background-color:#fdd">{
+	UHorizonDialogueEventDisplayDialogueMsgTextBlock* pResult = nullptr;
+	for(auto&amp; row : DialogueEventSequence)</span>
+	{
+<span style = "background-color:#fdd">		if(!row.MsgText.IsEmpty())</span>
+		{
+<span style = "background-color:#fdd">			row.EventParamImpl.MsgText = row.MsgText;</span>
+		}
+<span style = "background-color:#fdd">		if (!row.TalkerNameText.IsEmpty())</span>
+		{
+<span style = "background-color:#fdd">			row.EventParamImpl.TalkerNameText = row.TalkerNameText;</span>
+		}
+<span style = "background-color:#fdd">		row.EventParamImpl.bShowTalkerName = row.bShowTalkerName;
+		pResult = CreateDialogueMsgWithParamEx(DialogueScene, row.EventParam, row.EventParamImpl, UserWidget, bWaitPendingEventAction);</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; UHorizonDialogueEngineProxy::CreateDialogueMsgEventFromDataTable(
+	AHorizonDialogueScene* DialogueScene,
+	const FHorizonDialogueEventMsgDataTable&amp; InMsgDataTable,
+	UUserWidget* UserWidget /*= nullptr*/, bool bWaitPendingEventAction /*= true*/)
+<span style = "background-color:#dfd">{
+	TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; result;
+	if(InMsgDataTable.DataTable)</span>
+	{
+<span style = "background-color:#dfd">		TArray&lt;FHorizonDialogueEventMsgTableRow*&gt; dialogueEventSequence;
+		InMsgDataTable.DataTable-&gt;GetAllRows&lt;FHorizonDialogueEventMsgTableRow&gt;(TEXT(""), dialogueEventSequence);
+		for(FHorizonDialogueEventMsgTableRow* rowIt : dialogueEventSequence)</span>
+		{
+<span style = "background-color:#dfd">			if(rowIt)</span>
+			{
+<span style = "background-color:#dfd">				FHorizonDialogueEventMsgTableRow row = *rowIt;
+				if (!row.MsgText.IsEmpty())</span>
+				{
+<span style = "background-color:#dfd">					row.EventParamImpl.MsgText = row.MsgText;</span>
+				}
+<span style = "background-color:#dfd">				if (!row.TalkerNameText.IsEmpty())</span>
+				{
+<span style = "background-color:#dfd">					row.EventParamImpl.TalkerNameText = row.TalkerNameText;</span>
+				}
+<span style = "background-color:#dfd">				row.EventParamImpl.bShowTalkerName = row.bShowTalkerName;
+				auto pEvent = CreateDialogueMsgWithParamEx(DialogueScene, row.EventParam, row.EventParamImpl, UserWidget, bWaitPendingEventAction);
+				if(pEvent)</span>
+				{
+<span style = "background-color:#dfd">					result.Add(pEvent);</span>
+				}
+<span style = "background-color:#dfd">			}</span>
+		}
+		
+<span style = "background-color:#dfd">	}</span>
+	return result;
+<span style = "background-color:#dfd">}</span>
+
+UHorizonDialogueEventDisplayTextBlock* UHorizonDialogueEngineProxy::CreateDialogueTextBlock(
+	AHorizonDialogueScene* DialogueScene,
+	UPARAM(ref) FHorizonDialogueEventTextBlockParameters&amp; EventParamImpl,
+	UUserWidget* UserWidget,
+	bool bWaitPendingEventAction)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventDisplayTextBlock* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		EventParamImpl.UserWidget = UserWidget;
+		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueTextBlock(EventParamImpl, bWaitPendingEventAction);</span>
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+
+
+
+
+
+
+UHorizonDialogueEventDisplayImage2D* UHorizonDialogueEngineProxy::CreateDialogueImage2D(
+	AHorizonDialogueScene* DialogueScene,
+	UPARAM(ref) FHorizonDialogueEventImageParameters&amp; EventParamImpl,
+	UUserWidget* UserWidget,
+	bool bWaitPendingEventAction)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventDisplayImage2D* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		EventParamImpl.UserWidget = UserWidget;
+		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueImage2D(EventParamImpl, bWaitPendingEventAction);</span>
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+UHorizonDialogueEventDisplayUserWidget* UHorizonDialogueEngineProxy::CreateDialogueUserWidget(
+	AHorizonDialogueScene* DialogueScene,
+	UPARAM(ref) FHorizonDialogueEventUserWidgetParameters&amp; EventParamImpl,
+	UUserWidget* UserWidget,
+	bool bWaitPendingEventAction)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventDisplayUserWidget* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		EventParamImpl.UserWidget = UserWidget;
+		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueUserWidget(EventParamImpl, bWaitPendingEventAction);</span>
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+UHorizonDialogueEventDisplayFlipbook* UHorizonDialogueEngineProxy::CreateDialogueFlipbook(
+	AHorizonDialogueScene* DialogueScene,
+	UPARAM(ref) FHorizonDialogueEventFlipbookParameters&amp; EventParamImpl,
+	UUserWidget* UserWidget,
+	bool bWaitPendingEventAction)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventDisplayFlipbook* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		EventParamImpl.UserWidget = UserWidget;
+		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueFlipbook(EventParamImpl, bWaitPendingEventAction);</span>
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+
+UHorizonDialogueEventDisplayChoice* UHorizonDialogueEngineProxy::CreateDialogueChoice(
+	AHorizonDialogueScene* DialogueScene,
+	UPARAM(ref) FHorizonDialogueEventChoiceParameters&amp; EventParamImpl,
+	UUserWidget* UserWidget,
+	bool bWaitPendingEventAction)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventDisplayChoice* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		for (auto&amp; it : EventParamImpl.ChoiceButtonParamList)</span>
+		{
+<span style = "background-color:#fdd">			if (UserWidget)</span>
+			{
+<span style = "background-color:#fdd">				it.UserWidget = UserWidget;</span>
+			}
+		}
+<span style = "background-color:#fdd">		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueChoice(EventParamImpl, bWaitPendingEventAction);</span>
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+
+
+UHorizonDialogueEventSetWidgetList* UHorizonDialogueEngineProxy::CreateDialogueSetWidgetList(
+	AHorizonDialogueScene* DialogueScene,
+	UPARAM(ref) FHorizonDialogueEventSetWidgetListParameters&amp; EventParamImpl,
+	UUserWidget* UserWidget,
+	bool bWaitPendingEventAction)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventSetWidgetList* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		for (auto&amp; it : EventParamImpl.WidgetParamList)</span>
+		{
+<span style = "background-color:#fdd">			if (UserWidget)</span>
+			{
+<span style = "background-color:#fdd">				it.UserWidget = UserWidget;</span>
+			}
+		}
+<span style = "background-color:#fdd">		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueSetWidgetList(EventParamImpl, bWaitPendingEventAction);</span>
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+#endif //Dialogue Event: Widget
+
+#if 1 //Dialogue Event: Action
+
+
+UHorizonDialogueEventWaitPendingAction* UHorizonDialogueEngineProxy::CreateDialogueWaitPendingAction(
+	AHorizonDialogueScene* DialogueScene,
+	UPARAM(ref) FHorizonDialogueEventWaitPendingActionParameters&amp; EventParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventWaitPendingAction* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueWaitPendingAction(EventParamImpl);</span>
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+UHorizonDialogueEventWaitDuration* UHorizonDialogueEngineProxy::CreateDialogueWaitDuration(
+	AHorizonDialogueScene* DialogueScene, 
+	UPARAM(ref) FHorizonDialogueEventWaitDurationParameters&amp; EventParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventWaitDuration* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueWaitDuration(EventParamImpl);</span>
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+UHorizonDialogueEventWaitClick* UHorizonDialogueEngineProxy::CreateDialogueWaitClick(AHorizonDialogueScene* DialogueScene, 
+	UPARAM(ref) FHorizonDialogueEventWaitClickParameters&amp; EventParamImpl,
+	UUserWidget* UserWidget)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventWaitClick* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		EventParamImpl.UserWidget = UserWidget;
+		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueWaitClick(EventParamImpl);</span>
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+UHorizonDialogueEventPlayLevelSequence* UHorizonDialogueEngineProxy::CreateDialoguePlayLevelSequence(AHorizonDialogueScene* DialogueScene, 
+	FHorizonDialogueEventPlayLevelSequenceParameters&amp; InEventParamImpl, bool bWaitPendingEventAction /*= true*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventPlayLevelSequence* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialoguePlayLevelSequence(InEventParamImpl, bWaitPendingEventAction);</span>
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+
+
+#endif //Dialogue Event: Action
+
+
+
+#if 1 //Dialogue Event: Scene
+
+UHorizonDialogueEventChangeScene* UHorizonDialogueEngineProxy::CreateDialogueChangeScene(
+	AHorizonDialogueScene* DialogueScene,
+	UPARAM(ref) FHorizonDialogueEventChangeSceneParameters&amp; EventParamImpl,
+	bool bWaitPendingEventAction)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventChangeScene* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueChangeScene(</span>
+			EventParamImpl, bWaitPendingEventAction);
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+
+UHorizonDialogueEventPopScene* UHorizonDialogueEngineProxy::CreateDialoguePopScene(
+	AHorizonDialogueScene* DialogueScene,
+	UPARAM(ref) FHorizonDialogueEventPopSceneParameters&amp; EventParamImpl,
+	bool bWaitPendingEventAction)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventPopScene* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialoguePopScene(</span>
+			EventParamImpl, bWaitPendingEventAction);
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+UHorizonDialogueEventPushScene* UHorizonDialogueEngineProxy::CreateDialoguePushScene(
+	AHorizonDialogueScene* DialogueScene,
+	UPARAM(ref) FHorizonDialogueEventPushSceneParameters&amp; EventParamImpl,
+	bool bWaitPendingEventAction)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventPushScene* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialoguePushScene(</span>
+			EventParamImpl, bWaitPendingEventAction);
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+UHorizonDialogueEventSound* UHorizonDialogueEngineProxy::CreateDialogueSound(
+	AHorizonDialogueScene* DialogueScene,
+	UPARAM(ref) FHorizonDialogueEventSoundParameters&amp; EventParamImpl, bool bWaitPendingEventAction /*= false*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventSound* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueSound(</span>
+			EventParamImpl, bWaitPendingEventAction);
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+
+#endif //Dialogue Event: Scene
+
+#if 1 // Event Actor 
+
+UHorizonDialogueEventDisplayPaperFlipbookActor* UHorizonDialogueEngineProxy::CreateDialogueFlipbookActor(AHorizonDialogueScene* DialogueScene, FHorizonDialogueEventPaperFlipbookActorParameters&amp; InEventParamImpl, bool bWaitPendingEventAction /*= true*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventDisplayPaperFlipbookActor* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueFlipbookActor(</span>
+			InEventParamImpl, bWaitPendingEventAction);
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+
+UHorizonDialogueEventDisplayPaperSpriteActor* UHorizonDialogueEngineProxy::CreateDialogueSpriteActor(AHorizonDialogueScene* DialogueScene, FHorizonDialogueEventPaperSpriteActorParameters&amp; InEventParamImpl, bool bWaitPendingEventAction /*= true*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventDisplayPaperSpriteActor* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueSpriteActor(</span>
+			InEventParamImpl, bWaitPendingEventAction);
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+UHorizonDialogueEventSetActorList* UHorizonDialogueEngineProxy::CreateDialogueSetActorList(AHorizonDialogueScene* DialogueScene, FHorizonDialogueEventSetActorListParameters&amp; InEventParamImpl, bool bWaitPendingEventAction /*= true*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventSetActorList* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueSetActorList(</span>
+			InEventParamImpl, bWaitPendingEventAction);
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+UHorizonDialogueEventDisplaySkeletalMeshActor* UHorizonDialogueEngineProxy::CreateDialogueSkeletalMeshActor(AHorizonDialogueScene* DialogueScene, FHorizonDialogueEventSkeletalMeshActorParameters&amp; InEventParamImpl, bool bWaitPendingEventAction /*= true*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonDialogueEventDisplaySkeletalMeshActor* pResult = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueScene-&gt;DialogueEngineComponent)</span>
+	{
+<span style = "background-color:#fdd">		pResult = DialogueScene-&gt;DialogueEngineComponent-&gt;CreateDialogueSkeletalMeshActor(</span>
+			InEventParamImpl, bWaitPendingEventAction);
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("WorldContext should be AHorizonDialogueScene"));</span>
+	}
+<span style = "background-color:#fdd">	return pResult;
+}</span>
+
+#endif // Event Actor</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

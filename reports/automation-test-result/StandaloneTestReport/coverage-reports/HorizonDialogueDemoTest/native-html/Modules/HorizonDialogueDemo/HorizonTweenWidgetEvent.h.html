@@ -1,0 +1,421 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenWidgetEvent.h</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#pragma once
+
+#include "Event/HorizonTweenEvent.h"
+#include "Param/Implement/HorizonTweenEventImplementWidgetParam.h"
+#include "Components/CanvasPanelSlot.h"
+#include "HorizonTweenWidgetEvent.generated.h"
+
+UCLASS()
+class HORIZONTWEEN_API UHorizonTweenWidgetEvent : public UHorizonTweenEvent
+{
+<span style = "background-color:#dfd">	GENERATED_BODY()</span>
+
+protected:
+	template &lt;typename THorizonTweenEventParameter&gt;
+	FVector2D GetWidgetLocation(const THorizonTweenEventParameter&amp; InParamImpl) 
+	{
+		FVector2D result;
+		if (InParamImpl.TweenTargetWeakPtr.IsValid()) 
+		{
+			switch (InParamImpl.CoordinateSpaceType) 
+			{
+			case EHorizonTweenCoordinateSpace::Local:
+			{
+#if UE_VERSION_OLDER_THAN(5,1,0)
+				result = InParamImpl.TweenTargetWeakPtr-&gt;RenderTransform.Translation;
+#else
+				result = InParamImpl.TweenTargetWeakPtr-&gt;GetRenderTransform().Translation;
+#endif	
+				
+			}
+			break;
+			case EHorizonTweenCoordinateSpace::World:
+			{
+				auto pPanelSlot = GetParentCanvasPanelSlot(InParamImpl.TweenTargetWeakPtr.Get());
+				if (pPanelSlot) {
+					result = pPanelSlot-&gt;GetPosition();
+				}
+			}
+			break;
+			default:
+<span style = "background-color:#fdd">				ensureMsgf(false, TEXT("oops! something error"));</span>
+				break;
+			}
+		}
+		return result;
+	}
+
+
+
+	template &lt;typename THorizonTweenEventParameter&gt;
+	void SetWidgetLocation(const THorizonTweenEventParameter&amp; InParamImpl, const FVector2D&amp; InNewLocation)
+	{
+		if (InParamImpl.TweenTargetWeakPtr.IsValid()) 
+		{
+			switch (InParamImpl.CoordinateSpaceType)
+			{
+			case EHorizonTweenCoordinateSpace::Local:
+			{
+				InParamImpl.TweenTargetWeakPtr-&gt;SetRenderTranslation(InNewLocation);
+			}
+			break;
+			case EHorizonTweenCoordinateSpace::World:
+			{
+				auto pPanelSlot = GetParentCanvasPanelSlot(InParamImpl.TweenTargetWeakPtr.Get());
+				if (pPanelSlot) {
+					pPanelSlot-&gt;SetPosition(InNewLocation);
+				}
+			}
+			break;
+			default:
+<span style = "background-color:#fdd">				ensureMsgf(false, TEXT("oops! something error"));</span>
+				break;
+			}
+		}
+
+	}
+
+
+
+	template &lt;typename THorizonTweenEventParameter&gt;
+	float GetWidgetRotation(const THorizonTweenEventParameter&amp; InParamImpl) 
+	{
+		float result = 0;
+		if (InParamImpl.TweenTargetWeakPtr.IsValid())
+		{
+#if UE_VERSION_OLDER_THAN(5,1,0)
+			result = InParamImpl.TweenTargetWeakPtr-&gt;RenderTransform.Angle;
+#else
+			result = InParamImpl.TweenTargetWeakPtr-&gt;GetRenderTransform().Angle;
+#endif
+			
+
+		}
+		return result;
+	}
+
+
+	template &lt;typename THorizonTweenEventParameter&gt;
+	void SetWidgetRotation(const THorizonTweenEventParameter&amp; InParamImpl, const float&amp; InNewRotation) 
+	{
+		if (InParamImpl.TweenTargetWeakPtr.IsValid()) 
+		{
+			InParamImpl.TweenTargetWeakPtr-&gt;SetRenderTransformAngle(InNewRotation);
+		}
+	}
+
+	template &lt;typename THorizonTweenEventParameter&gt;
+	FVector2D GetWidgetScale(const THorizonTweenEventParameter&amp; InParamImpl) 
+<span style = "background-color:#fdd">	{</span>
+		FVector2D result;
+<span style = "background-color:#fdd">		if (InParamImpl.TweenTargetWeakPtr.IsValid()) </span>
+		{
+<span style = "background-color:#fdd">			switch (InParamImpl.CoordinateSpaceType) </span>
+			{
+			case EHorizonTweenCoordinateSpace::Local:
+			{
+#if UE_VERSION_OLDER_THAN(5,1,0)
+				result = InParamImpl.TweenTargetWeakPtr-&gt;RenderTransform.Scale;
+#else
+<span style = "background-color:#fdd">				result = InParamImpl.TweenTargetWeakPtr-&gt;GetRenderTransform().Scale;</span>
+#endif
+
+				
+			}
+			break;
+			case EHorizonTweenCoordinateSpace::World:
+			{
+<span style = "background-color:#fdd">				auto pPanelSlot = GetParentCanvasPanelSlot(InParamImpl.TweenTargetWeakPtr.Get());
+				if (pPanelSlot) </span>
+				{
+<span style = "background-color:#fdd">					result = pPanelSlot-&gt;GetSize();</span>
+				}
+			}
+			break;
+			default:
+<span style = "background-color:#fdd">				ensureMsgf(false, TEXT("oops! something error"));</span>
+				break;
+			}
+		}
+		return result;
+<span style = "background-color:#fdd">	}</span>
+
+	template &lt;typename THorizonTweenEventParameter&gt;
+	void SetWidgetScale(const THorizonTweenEventParameter&amp; InParamImpl, const FVector2D&amp; InNewScale)
+	{
+		if (InParamImpl.TweenTargetWeakPtr.IsValid())
+		{
+			switch (InParamImpl.CoordinateSpaceType)
+			{
+			case EHorizonTweenCoordinateSpace::Local:
+			{
+				InParamImpl.TweenTargetWeakPtr-&gt;SetRenderScale(InNewScale);
+			}
+			break;
+			case EHorizonTweenCoordinateSpace::World:
+			{
+				auto pPanelSlot = GetParentCanvasPanelSlot(InParamImpl.TweenTargetWeakPtr.Get());
+				if (pPanelSlot)
+				{
+					pPanelSlot-&gt;SetSize(InNewScale);
+				}
+
+			}
+			break;
+			default:
+<span style = "background-color:#fdd">				ensureMsgf(false, TEXT("oops! something error"));</span>
+				break;
+			}
+		}
+	}
+
+
+
+	template &lt;typename THorizonTweenEventParameter&gt;
+	FVector2D GetWidgetSheer(const THorizonTweenEventParameter&amp; InParamImpl) 
+	{
+		FVector2D result;
+		if (InParamImpl.TweenTargetWeakPtr.IsValid()) 
+		{
+#if UE_VERSION_OLDER_THAN(5,1,0)
+			result = InParamImpl.TweenTargetWeakPtr-&gt;RenderTransform.Shear;
+#else
+			result = InParamImpl.TweenTargetWeakPtr-&gt;GetRenderTransform().Shear;
+#endif
+			
+		}
+		return result;
+	}
+
+
+	template &lt;typename THorizonTweenEventParameter&gt;
+	void SetWidgetSheer(const THorizonTweenEventParameter&amp; InParamImpl, FVector2D&amp; InNewSheer)
+	{
+		if (InParamImpl.TweenTargetWeakPtr.IsValid()) 
+		{
+			InParamImpl.TweenTargetWeakPtr-&gt;SetRenderShear(InNewSheer);
+		}
+	}
+protected:
+	UCanvasPanelSlot* GetParentCanvasPanelSlot(UWidget* InWidget);
+
+
+};
+
+
+//=======================================
+
+
+UCLASS()
+class HORIZONTWEEN_API UHorizonTweenWidgetMoveFromToEvent : public UHorizonTweenWidgetEvent
+{
+
+	GENERATED_BODY()
+		HORIZON_TWEEN_EVENT_GENERATED_BODY(
+			UHorizonTweenWidgetMoveFromToEvent, 
+			FHorizonTweenEventWidgetMoveFromToParameters)
+
+public:
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FVector2D GetCurrentLerp();
+
+	// for Blueprint
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FHorizonTweenEventWidgetMoveFromToParameters&amp; GetEventParamImpl()
+	{
+		return EventParamImpl;
+	};
+protected:
+	virtual void TweenStart() override;
+	virtual void TweenUpdate() override;
+private:
+	TOptional&lt;FVector2D&gt; DefaultValue;
+
+};
+
+UCLASS()
+class HORIZONTWEEN_API UHorizonTweenWidgetRotatorFromToEvent : 
+	public UHorizonTweenWidgetEvent
+{
+
+	GENERATED_BODY()
+	HORIZON_TWEEN_EVENT_GENERATED_BODY(UHorizonTweenWidgetRotatorFromToEvent,
+		FHorizonTweenEventWidgetRotatorFromToParameters)
+
+
+public:
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	float GetCurrentLerp();
+	// for Blueprint
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FHorizonTweenEventWidgetRotatorFromToParameters&amp; GetEventParamImpl()
+	{
+		return EventParamImpl;
+	};
+protected:
+	virtual void TweenStart() override;
+	virtual void TweenUpdate() override;
+
+private:
+	TOptional&lt;float&gt; DefaultValue;
+};
+
+
+
+
+
+UCLASS()
+class HORIZONTWEEN_API UHorizonTweenWidgetScaleFromToEvent :
+	public UHorizonTweenWidgetEvent
+{
+
+	GENERATED_BODY()
+	HORIZON_TWEEN_EVENT_GENERATED_BODY(
+	UHorizonTweenWidgetScaleFromToEvent, 
+	FHorizonTweenEventWidgetScaleFromToParameters)
+
+public:
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FVector2D GetCurrentLerp();
+	// for Blueprint
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FHorizonTweenEventWidgetScaleFromToParameters&amp; GetEventParamImpl()
+	{
+		return EventParamImpl;
+	};
+protected:
+	virtual void TweenStart() override;
+	virtual void TweenUpdate() override;
+
+private:
+	TOptional&lt;FVector2D&gt; DefaultValue;
+};
+
+
+
+UCLASS()
+class HORIZONTWEEN_API UHorizonTweenWidgetSheerFromToEvent
+	: public UHorizonTweenWidgetEvent
+{
+
+	GENERATED_BODY()
+		HORIZON_TWEEN_EVENT_GENERATED_BODY(
+			UHorizonTweenWidgetSheerFromToEvent,
+			FHorizonTweenEventWidgetSheerFromToParameters)
+
+public:
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FVector2D GetCurrentLerp();
+	// for Blueprint
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FHorizonTweenEventWidgetSheerFromToParameters&amp; GetEventParamImpl()
+	{
+		return EventParamImpl;
+	};
+protected:
+	virtual void TweenStart() override;
+	virtual void TweenUpdate() override;
+private:
+	TOptional&lt;FVector2D&gt; DefaultValue;
+
+};
+
+
+UCLASS()
+class HORIZONTWEEN_API UHorizonTweenWidgetColorFromToEvent :
+	public UHorizonTweenWidgetEvent
+{
+
+	GENERATED_BODY()
+<span style = "background-color:#dfd">	HORIZON_TWEEN_EVENT_GENERATED_BODY(</span>
+		UHorizonTweenWidgetColorFromToEvent,
+		FHorizonTweenEventWidgetColorFromToParameters)
+
+
+public:
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FLinearColor GetCurrentLerp();
+
+	// for Blueprint
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FHorizonTweenEventWidgetColorFromToParameters&amp; GetEventParamImpl()
+	{
+		return EventParamImpl;
+	};
+
+
+	template &lt;typename T&gt;
+	void TrySetCurrentColor(UWidget* InWidget) 
+	{
+		auto pTarget = Cast&lt;T&gt;(InWidget);
+		if (pTarget) 
+		{
+			pTarget-&gt;SetColorAndOpacity(GetCurrentLerp());
+		}
+	}
+protected:
+	virtual void TweenStart() override;
+	virtual void TweenUpdate() override;
+private:
+	TOptional&lt;FLinearColor&gt; DefaultValue;
+
+};
+
+
+
+
+
+UCLASS()
+class HORIZONTWEEN_API UHorizonTweenWidgetMoveSplinePathEvent :
+	public UHorizonTweenWidgetEvent
+{
+
+	GENERATED_BODY()
+		HORIZON_TWEEN_EVENT_GENERATED_BODY(
+			UHorizonTweenWidgetMoveSplinePathEvent,
+			FHorizonTweenEventWidgetMoveSplinePathParameters)
+public:
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	float GetCurrentLerp();
+
+	// for Blueprint
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FHorizonTweenEventWidgetMoveSplinePathParameters&amp; GetEventParamImpl()
+	{
+		return EventParamImpl;
+	};
+protected:
+	virtual void TweenStart() override;
+	virtual void TweenUpdate() override;
+};</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue Coverage</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --bg: #0b1020;
+  --panel: color-mix(in srgb, canvas 92%, #5b7fff 8%);
+  --panel-strong: color-mix(in srgb, canvas 84%, #5b7fff 16%);
+  --text: canvastext;
+  --muted: color-mix(in srgb, canvastext 68%, transparent);
+  --border: color-mix(in srgb, canvastext 12%, transparent);
+  --accent: #6a8cff;
+  --accent-soft: color-mix(in srgb, #6a8cff 20%, transparent);
+  --good: #1f8f4e;
+  --warn: #b98500;
+  --bad: #c13232;
+  --shadow: 0 18px 44px rgba(8, 12, 24, 0.14);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: Inter, Segoe UI, Arial, sans-serif;
+  line-height: 1.5;
+  color: var(--text);
+  background:
+    radial-gradient(circle at top, rgba(106, 140, 255, 0.12), transparent 32%),
+    linear-gradient(180deg, color-mix(in srgb, canvas 97%, #0b1020 3%), canvas 20%);
+}
+
+a { color: var(--accent); }
+code, pre { font-family: Consolas, SFMono-Regular, monospace; }
+code {
+  font-size: 0.95em;
+  word-break: break-all;
+  white-space: pre-wrap;
+}
+
+.page {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 32px 24px 48px;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.08;
+}
+
+.hero p {
+  margin: 12px 0 0;
+  max-width: 74ch;
+  color: var(--muted);
+}
+
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, canvas 90%, #6a8cff 10%);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.section {
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+
+.section h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+
+.muted { color: var(--muted); }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+}
+
+.card {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: color-mix(in srgb, canvas 92%, #6a8cff 8%);
+}
+
+.card .label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.card .value {
+  font-size: clamp(22px, 3vw, 30px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.card .value.compact {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.card .detail {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.link-list {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+
+.link-card {
+  display: block;
+  padding: 16px;
+  border-radius: 16px;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, canvas 88%, #6a8cff 12%);
+  transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+}
+
+.link-card:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  background: color-mix(in srgb, canvas 84%, #6a8cff 16%);
+}
+
+.link-card strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 16px;
+}
+
+.link-card span {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: 16px;
+}
+
+.coverage-report-table {
+  table-layout: fixed;
+}
+
+.coverage-report-table col.file-col { width: 62%; }
+.coverage-report-table col.name-col { width: 26%; }
+.coverage-report-table col.line-col { width: 6%; }
+.coverage-report-table col.branch-col { width: 6%; }
+
+.coverage-report-table td code {
+  display: block;
+  max-width: 100%;
+}
+
+th, td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+thead th {
+  background: color-mix(in srgb, canvas 82%, #6a8cff 18%);
+  font-size: 13px;
+}
+
+tbody tr:hover td {
+  background: color-mix(in srgb, canvas 92%, #6a8cff 8%);
+}
+
+.metric-good { color: var(--good); }
+.metric-warn { color: var(--warn); }
+.metric-bad { color: var(--bad); }
+.metric-na { color: var(--muted); }
+
+.report-card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.report-card {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: color-mix(in srgb, canvas 92%, #6a8cff 8%);
+}
+
+.report-card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.report-card ul {
+  margin: 12px 0 0;
+  padding-left: 18px;
+}
+
+.footer {
+  margin-top: 24px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.breadcrumbs a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  text-decoration: underline;
+}
+
+.breadcrumbs .sep {
+  opacity: 0.65;
+}
+
+@media (max-width: 720px) {
+  .page { padding: 24px 16px 36px; }
+  .section { padding: 16px; }
+  th, td { padding: 9px 10px; }
+}
+</style>
+</head>
+<body>
+  <main class="page">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Kano C++ Test Reports</p>
+        <h1>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue</h1>
+        <p>Module-level coverage drilldown.</p>
+      </div>
+      <div class="chip-row"><span class="chip">Files: 75</span></div>
+    </header>
+    
+<nav class="breadcrumbs"><a href="../index.html">Coverage</a><span class="sep">/</span><span>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue</span></nav>
+<section class="section">
+  <h2>Files</h2>
+  <table class="coverage-report-table">
+    <colgroup>
+      <col class="file-col"><col class="name-col"><col class="line-col">
+    </colgroup>
+    <thead><tr><th>File</th><th>Name</th><th>Line %</th></tr></thead>
+    <tbody><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-0d619a10c035.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Actor/Scene/HorizonDialogueScene.cpp</code></a></td>
+  <td>HorizonDialogueScene.cpp</td>
+  <td class="metric-bad">53.40%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-98f2f53010aa.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Component/HorizonDialogueEngine.cpp</code></a></td>
+  <td>HorizonDialogueEngine.cpp</td>
+  <td class="metric-bad">57.42%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-50f5e4b999f4.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Component/HorizonDialogueQueueComponent.cpp</code></a></td>
+  <td>HorizonDialogueQueueComponent.cpp</td>
+  <td class="metric-good">91.76%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-cd3b1c92e020.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Debug/HorizonDialogueObservation.cpp</code></a></td>
+  <td>HorizonDialogueObservation.cpp</td>
+  <td class="metric-good">94.55%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-e7675985f0e7.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Action/HorizonDialogueEventPlayLevelSequence.cpp</code></a></td>
+  <td>HorizonDialogueEventPlayLevelSequence.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-4a3ef6b10943.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Action/HorizonDialogueEventWaitClick.cpp</code></a></td>
+  <td>HorizonDialogueEventWaitClick.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-ffaeb6e812e5.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Action/HorizonDialogueEventWaitDuration.cpp</code></a></td>
+  <td>HorizonDialogueEventWaitDuration.cpp</td>
+  <td class="metric-good">100.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-c61f2ed67fdd.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Action/HorizonDialogueEventWaitPendingAction.cpp</code></a></td>
+  <td>HorizonDialogueEventWaitPendingAction.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-a7d99725ee6a.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Actor/HorizonDialogueEventDisplayPaper2DActor.cpp</code></a></td>
+  <td>HorizonDialogueEventDisplayPaper2DActor.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-007d349a22da.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Actor/HorizonDialogueEventDisplayPaperFlipbookActor.cpp</code></a></td>
+  <td>HorizonDialogueEventDisplayPaperFlipbookActor.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-fbce4671dd75.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Actor/HorizonDialogueEventDisplayPaperSpriteActor.cpp</code></a></td>
+  <td>HorizonDialogueEventDisplayPaperSpriteActor.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-b7bb44dea524.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Actor/HorizonDialogueEventDisplaySkeletalMeshActor.cpp</code></a></td>
+  <td>HorizonDialogueEventDisplaySkeletalMeshActor.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-e4394d1acc08.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Actor/HorizonDialogueEventSetActorList.cpp</code></a></td>
+  <td>HorizonDialogueEventSetActorList.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-73fd57b1b5c6.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/HorizonDialogueEvent.cpp</code></a></td>
+  <td>HorizonDialogueEvent.cpp</td>
+  <td class="metric-bad">59.87%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-b76c54f3a3cb.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Scene/HorizonDialogueEventChangeScene.cpp</code></a></td>
+  <td>HorizonDialogueEventChangeScene.cpp</td>
+  <td class="metric-good">93.18%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-340033f99d17.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Scene/HorizonDialogueEventPopScene.cpp</code></a></td>
+  <td>HorizonDialogueEventPopScene.cpp</td>
+  <td class="metric-good">94.12%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-63615f4c2ad0.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Scene/HorizonDialogueEventPushScene.cpp</code></a></td>
+  <td>HorizonDialogueEventPushScene.cpp</td>
+  <td class="metric-good">92.65%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-21c3cd6cad4d.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Sound/HorizonDialogueEventSound.cpp</code></a></td>
+  <td>HorizonDialogueEventSound.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-fae731df1edc.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Widget/HorizonDialogueEventDisplayChoice.cpp</code></a></td>
+  <td>HorizonDialogueEventDisplayChoice.cpp</td>
+  <td class="metric-bad">6.25%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-882039c0c494.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Widget/HorizonDialogueEventDisplayDialogueMsgTextBlock.cpp</code></a></td>
+  <td>HorizonDialogueEventDisplayDialogueMsgTextBlock.cpp</td>
+  <td class="metric-bad">59.56%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-da3dce779ff6.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Widget/HorizonDialogueEventDisplayFlipbook.cpp</code></a></td>
+  <td>HorizonDialogueEventDisplayFlipbook.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-8160fd8467e7.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Widget/HorizonDialogueEventDisplayImage2D.cpp</code></a></td>
+  <td>HorizonDialogueEventDisplayImage2D.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-26f91f146cfd.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Widget/HorizonDialogueEventDisplayTextBlock.cpp</code></a></td>
+  <td>HorizonDialogueEventDisplayTextBlock.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-77713a3219ee.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Widget/HorizonDialogueEventDisplayUserWidget.cpp</code></a></td>
+  <td>HorizonDialogueEventDisplayUserWidget.cpp</td>
+  <td class="metric-bad">49.09%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-8da23f37f06d.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Event/Widget/HorizonDialogueEventSetWidgetList.cpp</code></a></td>
+  <td>HorizonDialogueEventSetWidgetList.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-528e494a13ee.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/HorizonDialogueActionLibrary.cpp</code></a></td>
+  <td>HorizonDialogueActionLibrary.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-8195fb3c1ce3.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/HorizonDialogueDelegates.cpp</code></a></td>
+  <td>HorizonDialogueDelegates.cpp</td>
+  <td class="metric-good">100.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-d45a8451b6c7.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/HorizonDialogueEngineProxy.cpp</code></a></td>
+  <td>HorizonDialogueEngineProxy.cpp</td>
+  <td class="metric-bad">15.92%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-02d0a7769f71.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/HorizonDialogueFunctionLibrary.cpp</code></a></td>
+  <td>HorizonDialogueFunctionLibrary.cpp</td>
+  <td class="metric-bad">17.91%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-558024d42042.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/HorizonDialogueModule.cpp</code></a></td>
+  <td>HorizonDialogueModule.cpp</td>
+  <td class="metric-bad">66.67%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-eabc39689244.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/HorizonDialoguePrivate.h</code></a></td>
+  <td>HorizonDialoguePrivate.h</td>
+  <td class="metric-good">100.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-defd38766e61.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/HorizonDialogueSystem.cpp</code></a></td>
+  <td>HorizonDialogueSystem.cpp</td>
+  <td class="metric-warn">75.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-9bc615ed63cd.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueAnimationTests.cpp</code></a></td>
+  <td>HorizonDialogueAnimationTests.cpp</td>
+  <td class="metric-good">100.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-34a50baa33ac.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueCoreCoverageTests.cpp</code></a></td>
+  <td>HorizonDialogueCoreCoverageTests.cpp</td>
+  <td class="metric-good">93.67%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-83399ccc63c7.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueFrameworkIntegrationTests.cpp</code></a></td>
+  <td>HorizonDialogueFrameworkIntegrationTests.cpp</td>
+  <td class="metric-good">94.33%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-6d6f777513c9.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueFrameworkTestTypes.cpp</code></a></td>
+  <td>HorizonDialogueFrameworkTestTypes.cpp</td>
+  <td class="metric-bad">55.56%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-51fc6eb16254.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueFrameworkTestTypes.h</code></a></td>
+  <td>HorizonDialogueFrameworkTestTypes.h</td>
+  <td class="metric-bad">33.33%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-a40cefca7ae8.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueGameInstanceIntegrationTests.cpp</code></a></td>
+  <td>HorizonDialogueGameInstanceIntegrationTests.cpp</td>
+  <td class="metric-good">97.56%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-4445d671ad73.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueGameInstanceTestTypes.cpp</code></a></td>
+  <td>HorizonDialogueGameInstanceTestTypes.cpp</td>
+  <td class="metric-bad">52.31%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-07aa302097ea.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueGameInstanceTestTypes.h</code></a></td>
+  <td>HorizonDialogueGameInstanceTestTypes.h</td>
+  <td class="metric-warn">71.43%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-78d5688325e3.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueModuleAccessorTests.cpp</code></a></td>
+  <td>HorizonDialogueModuleAccessorTests.cpp</td>
+  <td class="metric-good">100.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-d60471a50cbe.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueObservationTests.cpp</code></a></td>
+  <td>HorizonDialogueObservationTests.cpp</td>
+  <td class="metric-good">98.51%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-715717678af4.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueQueueContextRetentionTests.cpp</code></a></td>
+  <td>HorizonDialogueQueueContextRetentionTests.cpp</td>
+  <td class="metric-good">95.14%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-a9d38c0ff19e.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueRuntimeRegressionTests.cpp</code></a></td>
+  <td>HorizonDialogueRuntimeRegressionTests.cpp</td>
+  <td class="metric-good">96.13%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-8e8dcc893599.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueSceneEventIntegrationTests.cpp</code></a></td>
+  <td>HorizonDialogueSceneEventIntegrationTests.cpp</td>
+  <td class="metric-warn">82.81%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-66dfe07cdc23.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueSceneEventTestTypes.cpp</code></a></td>
+  <td>HorizonDialogueSceneEventTestTypes.cpp</td>
+  <td class="metric-warn">83.33%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-95baac0b6d72.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueSceneEventTestTypes.h</code></a></td>
+  <td>HorizonDialogueSceneEventTestTypes.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-054bc2c2f08c.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueSmokeTests.cpp</code></a></td>
+  <td>HorizonDialogueSmokeTests.cpp</td>
+  <td class="metric-good">97.30%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-3d5bf2347710.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Test/HorizonDialogueSystemLifecycleTests.cpp</code></a></td>
+  <td>HorizonDialogueSystemLifecycleTests.cpp</td>
+  <td class="metric-warn">88.46%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-3c66079c3ce8.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Widget/Blueprint/HorizonDialogueHistoryItemWidget.cpp</code></a></td>
+  <td>HorizonDialogueHistoryItemWidget.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-7c0d658e8c3b.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Private/Widget/Components/HorizonDialogueHistoryTileView.cpp</code></a></td>
+  <td>HorizonDialogueHistoryTileView.cpp</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-d7151b968a4e.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Actor/Scene/HorizonDialogueScene.h</code></a></td>
+  <td>HorizonDialogueScene.h</td>
+  <td class="metric-good">100.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-5e57598378d2.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Component/HorizonDialogueEngine.h</code></a></td>
+  <td>HorizonDialogueEngine.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-8e8ee8c364c8.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Component/HorizonDialogueQueueComponent.h</code></a></td>
+  <td>HorizonDialogueQueueComponent.h</td>
+  <td class="metric-bad">20.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-95828f61ae01.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Event/Action/HorizonDialogueEventPlayLevelSequence.h</code></a></td>
+  <td>HorizonDialogueEventPlayLevelSequence.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-2fccff56ae4a.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Event/Action/HorizonDialogueEventWaitClick.h</code></a></td>
+  <td>HorizonDialogueEventWaitClick.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-3b3ba639e571.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Event/Action/HorizonDialogueEventWaitDuration.h</code></a></td>
+  <td>HorizonDialogueEventWaitDuration.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-9823261c46be.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Event/Actor/HorizonDialogueEventActor.h</code></a></td>
+  <td>HorizonDialogueEventActor.h</td>
+  <td class="metric-bad">33.33%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-70256ba7e599.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Event/Actor/HorizonDialogueEventDisplayPaper2DActor.h</code></a></td>
+  <td>HorizonDialogueEventDisplayPaper2DActor.h</td>
+  <td class="metric-good">100.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-a4f17494d63d.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Event/HorizonDialogueEvent.h</code></a></td>
+  <td>HorizonDialogueEvent.h</td>
+  <td class="metric-bad">50.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-c4490efdfa90.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Event/Scene/HorizonDialogueEventChangeScene.h</code></a></td>
+  <td>HorizonDialogueEventChangeScene.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-fca4f723936f.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Event/Scene/HorizonDialogueEventPopScene.h</code></a></td>
+  <td>HorizonDialogueEventPopScene.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-268a41b52b4c.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Event/Scene/HorizonDialogueEventPushScene.h</code></a></td>
+  <td>HorizonDialogueEventPushScene.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-28511b5ba0ee.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Event/Sound/HorizonDialogueEventSound.h</code></a></td>
+  <td>HorizonDialogueEventSound.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-ac9a944bc714.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Event/Widget/HorizonDialogueEventDisplayChoice.h</code></a></td>
+  <td>HorizonDialogueEventDisplayChoice.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-296e861919e4.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Event/Widget/HorizonDialogueEventDisplayDialogueMsgTextBlock.h</code></a></td>
+  <td>HorizonDialogueEventDisplayDialogueMsgTextBlock.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-0202afaa5861.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Event/Widget/HorizonDialogueEventDisplayUserWidget.h</code></a></td>
+  <td>HorizonDialogueEventDisplayUserWidget.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-1d0739b803f1.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Event/Widget/HorizonDialogueEventWidget.h</code></a></td>
+  <td>HorizonDialogueEventWidget.h</td>
+  <td class="metric-bad">33.33%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-146402e3efd2.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/HorizonDialogueModule.h</code></a></td>
+  <td>HorizonDialogueModule.h</td>
+  <td class="metric-good">100.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-446ed03dd7c8.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/HorizonDialogueSystem.h</code></a></td>
+  <td>HorizonDialogueSystem.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-24d1437a1d75.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Interface/HorizonDialogueAudioInterface.h</code></a></td>
+  <td>HorizonDialogueAudioInterface.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-c12f4123240a.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Param/Widget/HorizonDialogueEventButtonParam.h</code></a></td>
+  <td>HorizonDialogueEventButtonParam.h</td>
+  <td class="metric-good">100.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-1da01ca8ec5a.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Settings/HorizonDialogueRuntimeSettings.h</code></a></td>
+  <td>HorizonDialogueRuntimeSettings.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-c5878827f81c.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Struct/HorizonDialogueTableRow.h</code></a></td>
+  <td>HorizonDialogueTableRow.h</td>
+  <td class="metric-good">100.00%</td>
+  
+</tr><tr>
+  <td><a href="../files/plugins-horizondialogueplugin-source-horizondial-9bd8cc748397.html"><code>Plugins/HorizonDialoguePlugin/Source/HorizonDialogue/Public/Widget/Blueprint/HorizonDialogueHistoryItemWidget.h</code></a></td>
+  <td>HorizonDialogueHistoryItemWidget.h</td>
+  <td class="metric-bad">0.00%</td>
+  
+</tr></tbody>
+  </table>
+</section>
+<p class="footer"><a href="../index.html">Back to coverage index</a></p>
+
+  </main>
+  
+</body>
+</html>

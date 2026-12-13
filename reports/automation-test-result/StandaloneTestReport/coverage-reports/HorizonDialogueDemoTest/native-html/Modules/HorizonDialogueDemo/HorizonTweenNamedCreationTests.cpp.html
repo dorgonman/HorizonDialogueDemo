@@ -1,0 +1,297 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenNamedCreationTests.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// HT-BUG-0007: safe outcomes for typed UObject-name admission.
+#include "Tests/HorizonTweenAutomationCommon.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "Tests/HorizonTweenFinishedTestObserver.h"
+#include "UObject/GCObject.h"
+#include "UObject/ObjectPtr.h"
+#include "UObject/StrongObjectPtr.h"
+#include "UObject/UObjectArray.h"
+#include "UObject/UnrealType.h"
+#include "UObject/WeakObjectPtr.h"
+
+namespace
+{
+FName CreationTestName(const TCHAR* Suffix)
+{
+	return FName(*FString::Printf(TEXT("HT_BUG_0007_%s_%llu"), Suffix,
+		static_cast&lt;uint64&gt;(FPlatformTime::Cycles64())));
+}
+
+// Keep the incumbent alive through GC without a UObject strong-index refcount:
+// unsafe RED must reach named reconstruction rather than an engine refcount fatal.
+// Resolve the weak identity even during GC; never retain a stale preconstruction A.
+template &lt;typename TEvent&gt;
+struct TCreationEventRetention : FGCObject
+{
+	explicit TCreationEventRetention(TEvent* Event) : Identity(Event) {}
+	TEvent* Get() const { return Cast&lt;TEvent&gt;(Identity.Get()); }
+	void AddReferencedObjects(FReferenceCollector&amp; Collector) override
+<span style = "background-color:#fdd">	{
+		TObjectPtr&lt;UObject&gt; Event = Identity.GetEvenIfUnreachable();
+		Collector.AddReferencedObject(Event);
+	}
+	FString GetReferencerName() const override { return TEXT("HT-BUG-0007 event retention"); }</span>
+	FWeakObjectPtr Identity;
+};
+
+struct FCreationManagerCleanup
+{
+	explicit FCreationManagerCleanup(AHorizonTweenSystem* System) : Identity(System) {}
+	~FCreationManagerCleanup()
+	{
+		if (auto* System = Cast&lt;AHorizonTweenSystem&gt;(Identity.Get()))
+		{
+			System-&gt;OnAddTweenEventNative.Clear();
+			System-&gt;OnAddTweenEvent.Clear();
+			System-&gt;Destroy();
+		}
+	}
+	FWeakObjectPtr Identity;
+};
+
+struct FCreationEventProbe
+{
+	explicit FCreationEventProbe(UHorizonTweenEvent* Event)
+<span style = "background-color:#fdd">		: Identity(Event), DynamicFinished(NewObject&lt;UHorizonTweenFinishedTestObserver&gt;())
+	{
+		StartHandle = Event-&gt;OnTweenStartNative.AddLambda([this](UHorizonTweenEvent* Value)</span>
+		{
+			++Starts;
+			CheckCallback(Value);
+		});
+<span style = "background-color:#fdd">		UpdateHandle = Event-&gt;OnTweenUpdateNative.AddLambda([this](UHorizonTweenEvent* Value)</span>
+		{
+			++Updates;
+			CheckCallback(Value);
+		});
+<span style = "background-color:#fdd">		LoopHandle = Event-&gt;OnTweenLoopNative.AddLambda([this](UHorizonTweenEvent* Value)</span>
+		{
+			++Loops;
+			CheckCallback(Value);
+		});
+<span style = "background-color:#fdd">		FinishedHandle = Event-&gt;OnTweenFinishedNative.AddLambda([this](UHorizonTweenEvent* Value)</span>
+		{
+			++Finishes;
+			CheckCallback(Value);
+		});
+<span style = "background-color:#fdd">		Event-&gt;OnTweenFinished.AddDynamic(DynamicFinished.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);
+	}</span>
+
+	~FCreationEventProbe()
+<span style = "background-color:#fdd">	{</span>
+		// RED can reconstruct the same address and weak index/serial. Resolve again;
+		// never dereference the saved preconstruction raw event for cleanup.
+<span style = "background-color:#fdd">		if (auto* Event = Cast&lt;UHorizonTweenEvent&gt;(Identity.Get()))</span>
+		{
+<span style = "background-color:#fdd">			Event-&gt;OnTweenStartNative.Remove(StartHandle);
+			Event-&gt;OnTweenUpdateNative.Remove(UpdateHandle);
+			Event-&gt;OnTweenLoopNative.Remove(LoopHandle);
+			Event-&gt;OnTweenFinishedNative.Remove(FinishedHandle);
+			Event-&gt;OnTweenFinished.RemoveDynamic(DynamicFinished.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+
+	void CheckCallback(UHorizonTweenEvent* Value)
+	{
+		bCallbacksMatch &amp;= IsInGameThread() &amp;&amp; Identity.HasSameIndexAndSerialNumber(FWeakObjectPtr(Value));
+	}
+
+	FWeakObjectPtr Identity;
+	TStrongObjectPtr&lt;UHorizonTweenFinishedTestObserver&gt; DynamicFinished;
+	FDelegateHandle StartHandle, UpdateHandle, LoopHandle, FinishedHandle;
+<span style = "background-color:#fdd">	int32 Starts = 0, Updates = 0, Loops = 0, Finishes = 0;
+	bool bCallbacksMatch = true;</span>
+};
+
+TArray&lt;FWeakObjectPtr&gt; CreationPendingSnapshot(FAutomationTestBase&amp; Test,
+	AHorizonTweenSystem* System, const FName PropertyName)
+<span style = "background-color:#fdd">{
+	TArray&lt;FWeakObjectPtr&gt; Result;
+	const FArrayProperty* Array = FindFProperty&lt;FArrayProperty&gt;(System-&gt;GetClass(), PropertyName);
+	if (!Test.TestNotNull(TEXT("Manager pending array is reflected"), Array)) { return Result; }
+	const FObjectPropertyBase* Inner = CastField&lt;FObjectPropertyBase&gt;(Array-&gt;Inner);
+	if (!Test.TestNotNull(TEXT("Pending array stores UObject references"), Inner)) { return Result; }
+	FScriptArrayHelper Values(Array, Array-&gt;ContainerPtrToValuePtr&lt;void&gt;(System));
+	for (int32 Index = 0; Index &lt; Values.Num(); ++Index)</span>
+	{
+<span style = "background-color:#fdd">		Result.Emplace(Inner-&gt;GetObjectPropertyValue(Values.GetRawPtr(Index)));</span>
+	}
+<span style = "background-color:#fdd">	return Result;
+}</span>
+
+void ExpectCreationPending(FAutomationTestBase&amp; Test, AHorizonTweenSystem* System,
+	const FName PropertyName, const TArray&lt;FWeakObjectPtr&gt;&amp; Expected)
+<span style = "background-color:#fdd">{
+	const auto Actual = CreationPendingSnapshot(Test, System, PropertyName);
+	Test.TestEqual(*FString::Printf(TEXT("%s count"), *PropertyName.ToString()), Actual.Num(), Expected.Num());
+	for (int32 Index = 0; Index &lt; FMath::Min(Actual.Num(), Expected.Num()); ++Index)</span>
+	{
+<span style = "background-color:#fdd">		Test.TestTrue(TEXT("Pending entry preserves complete weak index/serial and order"),</span>
+			Actual[Index].HasSameIndexAndSerialNumber(Expected[Index]));
+	}
+<span style = "background-color:#fdd">}</span>
+
+void ExpectCreationProbe(FAutomationTestBase&amp; Test, const FCreationEventProbe&amp; Probe,
+	int32 Starts, int32 Updates, int32 Loops, int32 Finishes)
+<span style = "background-color:#fdd">{
+	Test.TestEqual(TEXT("Native Start count"), Probe.Starts, Starts);
+	Test.TestEqual(TEXT("Native Update count"), Probe.Updates, Updates);
+	Test.TestEqual(TEXT("Native Loop count"), Probe.Loops, Loops);
+	Test.TestEqual(TEXT("Native Finished count"), Probe.Finishes, Finishes);
+	Test.TestEqual(TEXT("Dynamic Finished count"), Probe.DynamicFinished-&gt;FinishedCount, Finishes);
+	Test.TestTrue(TEXT("Callbacks preserve event identity and game thread"), Probe.bCallbacksMatch);
+}</span>
+
+void ExpectCreationDrained(FAutomationTestBase&amp; Test, AHorizonTweenSystem* System)
+{
+	Test.TestEqual(TEXT("Manager is drained"), System-&gt;GetNumTweenEvent(), 0);
+	Test.TestEqual(TEXT("Active map is empty"), System-&gt;GetTweenEventMap().Num(), 0);
+	ExpectCreationPending(Test, System, TEXT("PendingAddTweenEvenList"), {});
+	ExpectCreationPending(Test, System, TEXT("PendingKillTweenEvenList"), {});
+	Test.TestFalse(TEXT("Drained manager disables ticking"), System-&gt;IsActorTickEnabled());
+}
+}
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenTypedFinishedNameRejectionTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.TypedSameNameFinishedRemovalRejected",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenTypedFinishedNameRejectionTest,</span>
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.TypedSameNameFinishedRemovalRejected",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)</span>
+#endif
+
+bool FHorizonTweenTypedFinishedNameRejectionTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	InitTest();
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this]</span>
+	{
+		UWorld* World = GetAnyGameWorld();
+		if (!TestNotNull(TEXT("An actual PIE/Game world exists"), World)) { return true; }
+		auto* System = UHorizonTweenSystemLibrary::GetTweenSystemWithName(World, CreationTestName(TEXT("FinishedManager")));
+		if (!TestNotNull(TEXT("A unique manager exists"), System)) { return true; }
+		FCreationManagerCleanup Cleanup(System);
+		int32 AddCount = 0;
+		System-&gt;OnAddTweenEventNative.AddLambda([&amp;AddCount](UHorizonTweenEvent*) { ++AddCount; });
+		TStrongObjectPtr&lt;UHorizonTweenFinishedTestObserver&gt; DynamicAdd(NewObject&lt;UHorizonTweenFinishedTestObserver&gt;());
+		// The existing one-argument reflected observer also counts Add notifications.
+		System-&gt;OnAddTweenEvent.AddDynamic(DynamicAdd.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);
+
+		FHorizonTweenEventParameters Param;
+		Param.Duration = 0.25f;
+		Param.NumOfLoop = 1;
+		Param.TweenEventName = CreationTestName(TEXT("FinishedName"));
+		TCreationEventRetention&lt;UHorizonTweenFloatEvent&gt; Retained(System-&gt;CreateTweenFloatFromToWithParam(Param, 0.0f, 1.0f));
+		if (!TestNotNull(TEXT("A was created"), Retained.Get())) { return true; }
+		FCreationEventProbe AProbe(Retained.Get());
+		System-&gt;Tick(0.0f);
+		Retained.Get()-&gt;Finish(false);
+		ExpectCreationProbe(*this, AProbe, 1, 0, 0, 1);
+		TestEqual(TEXT("Original native Add"), AddCount, 1);
+		TestEqual(TEXT("Original reflected Add"), DynamicAdd-&gt;FinishedCount, 1);
+
+		const FName Name = Retained.Get()-&gt;GetFName();
+		const UPTRINT Address = reinterpret_cast&lt;UPTRINT&gt;(Retained.Get());
+		const int32 ObjectIndex = GUObjectArray.ObjectToIndex(Retained.Get());
+		const int32 Serial = GUObjectArray.GetSerialNumber(ObjectIndex);
+		const auto State = Retained.Get()-&gt;GetEventStatus();
+		const auto OriginalParam = Retained.Get()-&gt;GetTweenEventParam();
+		const auto OriginalImpl = Retained.Get()-&gt;GetEventParam_Implementation();
+		const float Duration = Retained.Get()-&gt;GetCurrentDuration();
+		const float Alpha = Retained.Get()-&gt;GetCurrentAlpha();
+		const int32 Loops = Retained.Get()-&gt;GetCurrentNumOfLoop();
+		const auto PendingAdd = CreationPendingSnapshot(*this, System, TEXT("PendingAddTweenEvenList"));
+		const auto PendingKill = CreationPendingSnapshot(*this, System, TEXT("PendingKillTweenEvenList"));
+		TestEqual(TEXT("A is the only active event"), System-&gt;GetTweenEventMap().Num(), 1);
+		TestTrue(TEXT("Active entry resolves exact A"), System-&gt;GetTweenEventMap().FindRef(Name) == AProbe.Identity.Get());
+		TestEqual(TEXT("A has one pending removal"), PendingKill.Num(), 1);
+		TestEqual(TEXT("No pending addition before request"), PendingAdd.Num(), 0);
+		AddInfo(FString::Printf(TEXT("Before: A=%p index=%d serial=%d nativeAdd=%d dynamicAdd=%d active=1 pendingAdd=0 pendingKill=1"),
+			Retained.Get(), ObjectIndex, Serial, AddCount, DynamicAdd-&gt;FinishedCount));
+
+		// These same assertions run on unsafe RED and fixed GREEN. No expected
+		// warning is registered; legacy ensure/reconstruction is a real failure.
+		auto* Returned = System-&gt;CreateTweenFloatFromToWithParam(Param, 10.0f, 20.0f);
+		TStrongObjectPtr&lt;UHorizonTweenFloatEvent&gt; ReturnedRetention(Returned);
+		TestNull(TEXT("Occupied typed name returns nullptr before construction"), Returned);
+		auto* LiveA = Cast&lt;UHorizonTweenFloatEvent&gt;(AProbe.Identity.Get());
+		if (!TestNotNull(TEXT("Retained A resolves after the request"), LiveA)) { return true; }
+		TestTrue(TEXT("A preserves complete weak identity"), AProbe.Identity.HasSameIndexAndSerialNumber(FWeakObjectPtr(LiveA)));
+		TestEqual(TEXT("A address is preserved"), reinterpret_cast&lt;UPTRINT&gt;(LiveA), Address);
+		TestEqual(TEXT("A UObject index is preserved"), GUObjectArray.ObjectToIndex(LiveA), ObjectIndex);
+		TestEqual(TEXT("A UObject serial is preserved"), GUObjectArray.GetSerialNumber(ObjectIndex), Serial);
+		TestTrue(TEXT("A lifecycle state is preserved"), LiveA-&gt;GetEventStatus() == State);
+		TestTrue(TEXT("All A lifecycle parameters are preserved"), FHorizonTweenEventParameters::StaticStruct()-&gt;CompareScriptStruct(&amp;OriginalParam, &amp;LiveA-&gt;GetTweenEventParam(), 0));
+		TestTrue(TEXT("All A Float parameters are preserved"), FHorizonTweenEventFloatParameters::StaticStruct()-&gt;CompareScriptStruct(&amp;OriginalImpl, &amp;LiveA-&gt;GetEventParam_Implementation(), 0));
+		TestEqual(TEXT("A duration is preserved"), LiveA-&gt;GetCurrentDuration(), Duration);
+		TestEqual(TEXT("A alpha is preserved"), LiveA-&gt;GetCurrentAlpha(), Alpha);
+		TestEqual(TEXT("A loop count is preserved"), LiveA-&gt;GetCurrentNumOfLoop(), Loops);
+		TestTrue(TEXT("A native Start binding remains"), LiveA-&gt;OnTweenStartNative.IsBound());
+		TestTrue(TEXT("A native Update binding remains"), LiveA-&gt;OnTweenUpdateNative.IsBound());
+		TestTrue(TEXT("A native Loop binding remains"), LiveA-&gt;OnTweenLoopNative.IsBound());
+		TestTrue(TEXT("A native Finished binding remains"), LiveA-&gt;OnTweenFinishedNative.IsBound());
+		TestTrue(TEXT("A dynamic Finished binding remains"), LiveA-&gt;OnTweenFinished.IsBound());
+		TestEqual(TEXT("Rejection preserves active map size"), System-&gt;GetTweenEventMap().Num(), 1);
+		TestTrue(TEXT("Rejection preserves active ownership"), System-&gt;GetTweenEventMap().FindRef(Name) == LiveA);
+		ExpectCreationPending(*this, System, TEXT("PendingAddTweenEvenList"), PendingAdd);
+		ExpectCreationPending(*this, System, TEXT("PendingKillTweenEvenList"), PendingKill);
+		TestEqual(TEXT("Rejection emits no native Add"), AddCount, 1);
+		TestEqual(TEXT("Rejection emits no dynamic Add"), DynamicAdd-&gt;FinishedCount, 1);
+		ExpectCreationProbe(*this, AProbe, 1, 0, 0, 1);
+
+		// If unsafe RED returned B, observe its actual later lifecycle without
+		// dereferencing the preconstruction A pointer or changing any assertions.
+		TUniquePtr&lt;FCreationEventProbe&gt; BProbe;
+		if (Returned) { BProbe = MakeUnique&lt;FCreationEventProbe&gt;(Returned); }
+		System-&gt;Tick(0.0f);
+		for (int32 Index = 0; Index &lt; 3; ++Index) { System-&gt;Tick(0.5f); }
+		LiveA = Cast&lt;UHorizonTweenFloatEvent&gt;(AProbe.Identity.Get());
+		if (TestNotNull(TEXT("A still resolves after normal drain"), LiveA))
+		{
+			TestTrue(TEXT("A remains Finished after later ticks"), LiveA-&gt;IsFinished());
+			TestEqual(TEXT("Drained A does not advance"), LiveA-&gt;GetCurrentDuration(), Duration);
+		}
+		ExpectCreationDrained(*this, System);
+		ExpectCreationProbe(*this, AProbe, 1, 0, 0, 1);
+		TestEqual(TEXT("No later native Add for B"), AddCount, 1);
+		TestEqual(TEXT("No later dynamic Add for B"), DynamicAdd-&gt;FinishedCount, 1);
+		if (BProbe) { ExpectCreationProbe(*this, *BProbe, 0, 0, 0, 0); }
+		AddInfo(FString::Printf(TEXT("After: returned=%p A Start=%d Update=%d Loop=%d nativeFinished=%d dynamicFinished=%d; B Start=%d Update=%d Loop=%d Finished=%d; Add=%d/%d active=%d"),
+			Returned, AProbe.Starts, AProbe.Updates, AProbe.Loops, AProbe.Finishes, AProbe.DynamicFinished-&gt;FinishedCount,
+			BProbe ? BProbe-&gt;Starts : 0, BProbe ? BProbe-&gt;Updates : 0, BProbe ? BProbe-&gt;Loops : 0, BProbe ? BProbe-&gt;Finishes : 0,
+			AddCount, DynamicAdd-&gt;FinishedCount, System-&gt;GetTweenEventMap().Num()));
+		return true;
+	}));
+	return true;
+<span style = "background-color:#fdd">}</span>
+
+#endif // WITH_DEV_AUTOMATION_TESTS</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

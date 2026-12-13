@@ -1,0 +1,13 @@
+classes=182
+expected_modules=*HorizonDialogueDemo*
+expected_sources=Plugins/HorizonDialoguePlugin/Source/HorizonDialogue
+line_elements=14667
+lines_covered=4194
+lines_valid=14667
+methods=0
+missing_modules=
+missing_sources=
+packages=1
+path=C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Intermediate\JenkinsReports\cov\s-9985ea4fc5b0456d\cobertura.xml
+reason=expected-coverage-present
+status=usable

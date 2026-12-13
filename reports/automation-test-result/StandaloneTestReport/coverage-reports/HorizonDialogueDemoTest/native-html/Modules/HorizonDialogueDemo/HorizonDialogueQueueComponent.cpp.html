@@ -1,0 +1,395 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueQueueComponent.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by horizon-studio, All Right Reserved
+
+
+#include "Component/HorizonDialogueQueueComponent.h"
+#include "HorizonDialoguePrivate.h"
+#include "Actor/Scene/HorizonDialogueScene.h"
+#include "HorizonDialogueFunctionLibrary.h"
+#include "Actor/HorizonSceneManager.h"
+#include "Event/HorizonRemoveSceneEvent.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonDialogueQueueComponent)
+
+namespace HorizonDialogueQueue
+{
+	bool IsContextUsable(UObject* Context)
+<span style = "background-color:#dfd">	{
+		if (!IsValid(Context))</span>
+		{
+<span style = "background-color:#dfd">			return false;</span>
+		}
+<span style = "background-color:#dfd">		if (const AActor* Actor = Cast&lt;AActor&gt;(Context))</span>
+		{
+<span style = "background-color:#dfd">			return !Actor-&gt;IsActorBeingDestroyed();</span>
+		}
+<span style = "background-color:#dfd">		if (const UActorComponent* Component = Cast&lt;UActorComponent&gt;(Context))</span>
+		{
+<span style = "background-color:#dfd">			return !Component-&gt;IsBeingDestroyed();</span>
+		}
+<span style = "background-color:#dfd">		return true;
+	}</span>
+}
+
+// Sets default values for this component's properties
+UHorizonDialogueQueueComponent::UHorizonDialogueQueueComponent()
+<span style = "background-color:#dfd">{</span>
+	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
+	// off to improve performance if you don't need them.
+<span style = "background-color:#dfd">	PrimaryComponentTick.bCanEverTick = true;</span>
+
+
+	// ...
+<span style = "background-color:#dfd">}</span>
+
+
+
+
+
+void UHorizonDialogueQueueComponent::BeginPlay()
+<span style = "background-color:#dfd">{
+	Super::BeginPlay();</span>
+	bTearingDown = false;
+
+<span style = "background-color:#dfd">	SceneManagerWeakPtr = UHorizonSceneManagerLibrary::GetDefaultSceneManager(this);
+}</span>
+
+void UHorizonDialogueQueueComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
+<span style = "background-color:#dfd">{
+	bTearingDown = true;
+	ClearCurrentDialogueScene();
+	DialogueInfoQueue.Empty();
+	RetainedDialogueContexts.Empty();
+	SceneManagerWeakPtr.Reset();
+	SetComponentTickEnabled(false);
+	Super::EndPlay(EndPlayReason);
+}</span>
+
+// Called every frame
+void UHorizonDialogueQueueComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction)
+<span style = "background-color:#dfd">{
+	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);</span>
+
+<span style = "background-color:#dfd">	TryDequeueDialogue();</span>
+
+<span style = "background-color:#dfd">}</span>
+
+
+
+bool UHorizonDialogueQueueComponent::EnqueueDialogueBySceneClass(UObject* InDialogueContext, TSubclassOf&lt;AHorizonDialogueScene&gt; InDialogueSceneClass, bool bShouldDestroyContextAfterTransOut)
+<span style = "background-color:#dfd">{</span>
+	bool bResult = false;
+<span style = "background-color:#dfd">	if (InDialogueSceneClass)</span>
+	{
+<span style = "background-color:#dfd">		FHorizonDialogueQueueInfo dialogueInfo;
+		dialogueInfo.DialogueContext = InDialogueContext;
+		FSoftClassPath classPath(InDialogueSceneClass);
+		dialogueInfo.DialogueSceneClassPathList.Add(classPath);
+		bResult = EnqueueDialogue(dialogueInfo);
+	}</span>
+	return bResult;
+<span style = "background-color:#dfd">}</span>
+
+
+
+bool UHorizonDialogueQueueComponent::EnqueueDialogue(const FHorizonDialogueQueueInfo&amp; InDialogueInfo)
+<span style = "background-color:#dfd">{</span>
+	bool bResult = false;
+	if (!bTearingDown &amp;&amp; InDialogueInfo.DialogueSceneClassPathList.Num() &gt; 0
+<span style = "background-color:#dfd">		&amp;&amp; (!InDialogueInfo.DialogueContext || HorizonDialogueQueue::IsContextUsable(InDialogueInfo.DialogueContext)))</span>
+	{
+<span style = "background-color:#dfd">		FDialogueRequest Request;
+		Request.Info = InDialogueInfo;</span>
+		Request.Info.DialogueContext = nullptr;
+<span style = "background-color:#dfd">		Request.Id = NextRequestId++;
+		if (NextRequestId == 0)</span>
+		{
+<span style = "background-color:#fdd">			++NextRequestId;</span>
+		}
+<span style = "background-color:#dfd">		if (InDialogueInfo.DialogueContext)</span>
+		{
+<span style = "background-color:#dfd">			RetainedDialogueContexts.Add(Request.Id, InDialogueInfo.DialogueContext);</span>
+		}
+<span style = "background-color:#dfd">		DialogueInfoQueue.Enqueue(MoveTemp(Request));</span>
+		bResult = true;
+<span style = "background-color:#dfd">		SetComponentTickEnabled(true);
+	}</span>
+	return bResult;
+<span style = "background-color:#dfd">}</span>
+
+
+void UHorizonDialogueQueueComponent::SetSceneManager(AHorizonSceneManager* InSceneManager)
+<span style = "background-color:#dfd">{
+	if (bTearingDown)</span>
+	{
+		return;
+	}
+<span style = "background-color:#dfd">	if (SceneManagerWeakPtr.Get() != InSceneManager)</span>
+	{
+<span style = "background-color:#dfd">		ClearCurrentDialogueScene();</span>
+	}
+<span style = "background-color:#dfd">	SceneManagerWeakPtr = InSceneManager;
+	if (InSceneManager &amp;&amp; !DialogueInfoQueue.IsEmpty())</span>
+	{
+<span style = "background-color:#dfd">		SetComponentTickEnabled(true);</span>
+	}
+<span style = "background-color:#dfd">}</span>
+
+void UHorizonDialogueQueueComponent::TryDequeueDialogue()
+<span style = "background-color:#dfd">{
+	if (bTearingDown)</span>
+	{
+		return;
+	}
+<span style = "background-color:#dfd">	if (!SceneManagerWeakPtr.IsValid() || SceneManagerWeakPtr-&gt;IsActorBeingDestroyed())</span>
+	{
+<span style = "background-color:#dfd">		ClearCurrentDialogueScene();
+		SetComponentTickEnabled(false);</span>
+		return;
+	}
+
+<span style = "background-color:#dfd">	if (CurrentRequestId != 0)</span>
+	{
+<span style = "background-color:#dfd">		AHorizonDialogueScene* Scene = CurrentDialogueScene.Get();
+		const TObjectPtr&lt;UObject&gt;* Context = RetainedDialogueContexts.Find(CurrentRequestId);</span>
+		if (!Scene || Scene-&gt;IsActorBeingDestroyed()
+			|| Scene-&gt;DialogueContextAssociationId != CurrentContextAssociationId
+<span style = "background-color:#dfd">			|| (Context &amp;&amp; !HorizonDialogueQueue::IsContextUsable(Context-&gt;Get())))</span>
+		{
+<span style = "background-color:#dfd">			ClearCurrentDialogueScene();</span>
+		}
+	}
+<span style = "background-color:#dfd">	if (CurrentRequestId == 0 &amp;&amp; !DialogueInfoQueue.IsEmpty())</span>
+	{
+<span style = "background-color:#dfd">		DequeueDialogue();</span>
+	}
+	// A lone active request still needs invalidation polling, even with no pending work.
+<span style = "background-color:#dfd">	SetComponentTickEnabled(CurrentRequestId != 0 || !DialogueInfoQueue.IsEmpty());
+}</span>
+
+bool UHorizonDialogueQueueComponent::IsCurrentRequest(
+	AHorizonDialogueScene* InScene, uint64 RequestId, uint64 AssociationId) const
+<span style = "background-color:#dfd">{
+	AHorizonSceneManager* SceneManager = SceneManagerWeakPtr.Get();
+	const TObjectPtr&lt;UObject&gt;* Context = RetainedDialogueContexts.Find(RequestId);
+	return !bTearingDown &amp;&amp; SceneManager &amp;&amp; !SceneManager-&gt;IsActorBeingDestroyed()</span>
+		&amp;&amp; InScene &amp;&amp; CurrentRequestId == RequestId
+		&amp;&amp; CurrentDialogueScene.Get() == InScene &amp;&amp; !InScene-&gt;IsActorBeingDestroyed()
+		&amp;&amp; CurrentContextAssociationId == AssociationId
+		&amp;&amp; InScene-&gt;DialogueContextAssociationId == AssociationId
+		&amp;&amp; (!Context || HorizonDialogueQueue::IsContextUsable(Context-&gt;Get()));
+<span style = "background-color:#dfd">}</span>
+
+void UHorizonDialogueQueueComponent::BindCurrentRemovalEvent(AHorizonDialogueScene* InScene)
+<span style = "background-color:#fdd">{
+	AHorizonSceneManager* SceneManager = SceneManagerWeakPtr.Get();
+	if (!SceneManager || !IsCurrentRequest(InScene, CurrentRequestId, CurrentContextAssociationId))</span>
+	{
+		return;
+	}
+
+<span style = "background-color:#fdd">	for (UHorizonSceneEvent* SceneEvent : SceneManager-&gt;GetSceneEventList())</span>
+	{
+<span style = "background-color:#fdd">		UHorizonRemoveSceneEvent* RemoveEvent = Cast&lt;UHorizonRemoveSceneEvent&gt;(SceneEvent);
+		if (!RemoveEvent || RemoveEvent-&gt;GetTransOutScene() != InScene || RemoveEvent-&gt;IsFinished())</span>
+		{
+			continue;
+		}
+<span style = "background-color:#fdd">		if (CurrentRemovalEvent.Get() == RemoveEvent)</span>
+		{
+			return;
+		}
+<span style = "background-color:#fdd">		if (UHorizonRemoveSceneEvent* PreviousEvent = CurrentRemovalEvent.Get())</span>
+		{
+<span style = "background-color:#fdd">			PreviousEvent-&gt;OnTransOutFinishedNative.Remove(RemovalFinishedHandle);</span>
+		}
+<span style = "background-color:#fdd">		CurrentRemovalEvent = RemoveEvent;
+		TWeakObjectPtr&lt;AHorizonDialogueScene&gt; SceneWeakPtr(InScene);</span>
+		const uint64 RequestId = CurrentRequestId;
+<span style = "background-color:#fdd">		RemovalFinishedHandle = RemoveEvent-&gt;OnTransOutFinishedNative.AddWeakLambda(</span>
+			this, [this, SceneWeakPtr, RequestId](UHorizonSceneEvent* FinishedEvent)
+<span style = "background-color:#dfd">			{</span>
+				if (CurrentRequestId == RequestId &amp;&amp; CurrentDialogueScene == SceneWeakPtr
+					&amp;&amp; FinishedEvent == CurrentRemovalEvent.Get()
+					&amp;&amp; FinishedEvent-&gt;GetTransOutScene() == SceneWeakPtr.Get()
+					&amp;&amp; FinishedEvent-&gt;IsFinished()
+<span style = "background-color:#dfd">					&amp;&amp; !FinishedEvent-&gt;WasCancelled())</span>
+				{
+					// Dynamic completion may have installed a newer association on this same scene.
+					// Always release this exact terminal request; conditional scene cleanup preserves the newer one.
+<span style = "background-color:#dfd">					ClearCurrentDialogueScene();</span>
+				}
+<span style = "background-color:#dfd">			});</span>
+		return;
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonDialogueQueueComponent::ClearCurrentDialogueScene()
+<span style = "background-color:#dfd">{
+	AHorizonDialogueScene* Scene = CurrentDialogueScene.Get();
+	UHorizonRemoveSceneEvent* RemoveEvent = CurrentRemovalEvent.Get();
+	const uint64 RequestId = CurrentRequestId;</span>
+	const uint64 AssociationId = CurrentContextAssociationId;
+<span style = "background-color:#dfd">	CurrentRequestId = 0;
+	CurrentContextAssociationId = 0;
+	CurrentDialogueScene.Reset();
+	CurrentRemovalEvent.Reset();
+	if (Scene)</span>
+	{
+<span style = "background-color:#dfd">		Scene-&gt;OnStartTransInNative.Remove(StartTransInHandle);
+		Scene-&gt;OnTransInFinishedNative.Remove(TransInFinishedHandle);
+		Scene-&gt;OnStartTransOutNative.Remove(StartTransOutHandle);</span>
+	}
+<span style = "background-color:#dfd">	if (RemoveEvent)</span>
+	{
+<span style = "background-color:#dfd">		RemoveEvent-&gt;OnTransOutFinishedNative.Remove(RemovalFinishedHandle);</span>
+	}
+<span style = "background-color:#dfd">	StartTransInHandle.Reset();
+	TransInFinishedHandle.Reset();
+	StartTransOutHandle.Reset();
+	RemovalFinishedHandle.Reset();
+	if (Scene &amp;&amp; RequestId != 0)</span>
+	{
+<span style = "background-color:#dfd">		Scene-&gt;ClearDialogueContextAssociation(AssociationId);</span>
+	}
+<span style = "background-color:#dfd">	RetainedDialogueContexts.Remove(RequestId);
+}</span>
+
+void UHorizonDialogueQueueComponent::DequeueDialogue()
+<span style = "background-color:#dfd">{
+	AHorizonSceneManager* SceneManager = SceneManagerWeakPtr.Get();
+	FDialogueRequest Request;</span>
+	if (bTearingDown || !SceneManager || SceneManager-&gt;IsActorBeingDestroyed()
+<span style = "background-color:#dfd">		|| CurrentRequestId != 0 || !DialogueInfoQueue.Dequeue(Request))</span>
+	{
+		return;
+	}
+	CurrentRequestId = Request.Id;
+<span style = "background-color:#dfd">	const bool bHasContext = RetainedDialogueContexts.Contains(Request.Id);
+	UObject* Context = RetainedDialogueContexts.FindRef(Request.Id).Get();</span>
+	if ((bHasContext &amp;&amp; !HorizonDialogueQueue::IsContextUsable(Context))
+<span style = "background-color:#dfd">		|| Request.Info.DialogueSceneClassPathList.IsEmpty())</span>
+	{
+		ClearCurrentDialogueScene();
+		return;
+	}
+<span style = "background-color:#dfd">	const int32 Index = FMath::RandRange(0, Request.Info.DialogueSceneClassPathList.Num() - 1);
+	UClass* SceneClass = Request.Info.DialogueSceneClassPathList[Index].TryLoadClass&lt;AHorizonSceneBase&gt;();
+	if (bTearingDown || CurrentRequestId != Request.Id || SceneManagerWeakPtr.Get() != SceneManager)</span>
+	{
+		return;
+	}
+<span style = "background-color:#dfd">	Context = RetainedDialogueContexts.FindRef(Request.Id).Get();
+	if (!SceneClass || !SceneClass-&gt;IsChildOf(AHorizonDialogueScene::StaticClass()))</span>
+	{
+<span style = "background-color:#dfd">		ClearCurrentDialogueScene();</span>
+		return;
+	}
+	if (SceneManager-&gt;IsActorBeingDestroyed()
+<span style = "background-color:#dfd">		|| (bHasContext &amp;&amp; !HorizonDialogueQueue::IsContextUsable(Context)))</span>
+	{
+		ClearCurrentDialogueScene();
+		return;
+	}
+<span style = "background-color:#dfd">	auto SceneEvent = SceneManager-&gt;PushSceneByClass(SceneClass);</span>
+	// Scene creation/Init remains before context assignment and may reenter the Queue.
+<span style = "background-color:#dfd">	if (bTearingDown || CurrentRequestId != Request.Id || SceneManagerWeakPtr.Get() != SceneManager)</span>
+	{
+		return;
+	}
+<span style = "background-color:#dfd">	Context = RetainedDialogueContexts.FindRef(Request.Id).Get();
+	AHorizonDialogueScene* Scene = SceneEvent ? Cast&lt;AHorizonDialogueScene&gt;(SceneEvent-&gt;GetTransInScene()) : nullptr;</span>
+	if (!IsValid(Scene) || Scene-&gt;IsActorBeingDestroyed() || SceneManager-&gt;IsActorBeingDestroyed()
+<span style = "background-color:#dfd">		|| (bHasContext &amp;&amp; !HorizonDialogueQueue::IsContextUsable(Context)))</span>
+	{
+		ClearCurrentDialogueScene();
+		return;
+	}
+<span style = "background-color:#dfd">	CurrentDialogueScene = Scene;
+	Scene-&gt;SetDialogueContext(Context);
+	if (bTearingDown || CurrentRequestId != Request.Id || CurrentDialogueScene.Get() != Scene)</span>
+	{
+		return;
+	}
+<span style = "background-color:#dfd">	CurrentContextAssociationId = Scene-&gt;DialogueContextAssociationId;</span>
+	const uint64 AssociationId = CurrentContextAssociationId;
+	const uint64 RequestId = Request.Id;
+<span style = "background-color:#dfd">	TWeakObjectPtr&lt;AHorizonDialogueScene&gt; SceneWeakPtr(Scene);
+	StartTransInHandle = Scene-&gt;OnStartTransInNative.AddWeakLambda(</span>
+		this, [this, SceneWeakPtr, RequestId, AssociationId]()
+<span style = "background-color:#dfd">		{
+			AHorizonDialogueScene* ActiveScene = SceneWeakPtr.Get();
+			if (!IsCurrentRequest(ActiveScene, RequestId, AssociationId))</span>
+			{
+				return;
+			}
+<span style = "background-color:#dfd">			OnStartTransInDialogueSceneEvent.Broadcast(ActiveScene);
+			if (IsCurrentRequest(ActiveScene, RequestId, AssociationId))</span>
+			{
+<span style = "background-color:#dfd">				OnStartTransInDialogueSceneEventNative.Broadcast(ActiveScene);</span>
+			}
+<span style = "background-color:#dfd">		});
+	TransInFinishedHandle = Scene-&gt;OnTransInFinishedNative.AddWeakLambda(</span>
+		this, [this, SceneWeakPtr, RequestId, AssociationId]()
+<span style = "background-color:#dfd">		{
+			AHorizonDialogueScene* ActiveScene = SceneWeakPtr.Get();
+			if (!IsCurrentRequest(ActiveScene, RequestId, AssociationId))</span>
+			{
+				return;
+			}
+<span style = "background-color:#dfd">			OnTransInDialogueSceneFinishedEvent.Broadcast(ActiveScene);
+			if (IsCurrentRequest(ActiveScene, RequestId, AssociationId))</span>
+			{
+<span style = "background-color:#dfd">				OnTransInDialogueSceneFinishedEventNative.Broadcast(ActiveScene);</span>
+			}
+<span style = "background-color:#dfd">		});
+	StartTransOutHandle = Scene-&gt;OnStartTransOutNative.AddWeakLambda(</span>
+		this, [this, SceneWeakPtr, RequestId, AssociationId]()
+<span style = "background-color:#dfd">		{
+			AHorizonDialogueScene* ActiveScene = SceneWeakPtr.Get();
+			if (!IsCurrentRequest(ActiveScene, RequestId, AssociationId))</span>
+			{
+				return;
+			}
+<span style = "background-color:#dfd">			BindCurrentRemovalEvent(ActiveScene);
+			if (UHorizonDialogueFunctionLibrary::ShouldStopAutoOrSkipEventOnDialogueSceneRemoved(this))</span>
+			{
+<span style = "background-color:#dfd">				UHorizonDialogueFunctionLibrary::StopAutoOrSkipEvent(this);</span>
+			}
+<span style = "background-color:#dfd">			if (!IsCurrentRequest(ActiveScene, RequestId, AssociationId))</span>
+			{
+				return;
+			}
+<span style = "background-color:#dfd">			OnStartTransOutDialogueSceneEvent.Broadcast(ActiveScene);
+			if (IsCurrentRequest(ActiveScene, RequestId, AssociationId))</span>
+			{
+<span style = "background-color:#dfd">				OnStartTransOutDialogueSceneEventNative.Broadcast(ActiveScene);</span>
+			}
+<span style = "background-color:#dfd">		});
+}</span>
+</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

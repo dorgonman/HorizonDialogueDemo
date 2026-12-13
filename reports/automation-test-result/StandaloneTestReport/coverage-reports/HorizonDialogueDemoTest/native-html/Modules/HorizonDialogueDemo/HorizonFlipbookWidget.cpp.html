@@ -1,0 +1,223 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonFlipbookWidget.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+
+#include "Widget/Components/HorizonFlipbookWidget.h"
+#include "HorizonUIPrivate.h"
+#include "Widget/HorizonWidgetFunctionLibrary.h"
+
+#include "PaperFlipbook.h"
+#include "PaperFlipbookComponent.h"
+#include "PaperSprite.h"
+
+
+//UMG
+#include "UMGStyle.h"
+#include "Components/CanvasPanelSlot.h"
+
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonFlipbookWidget)
+
+
+#if WITH_EDITOR
+
+const FText UHorizonFlipbookWidget::GetPaletteCategory()
+{
+	return NSLOCTEXT("HorizonPlugin", "HorizonPlugin", "HorizonPlugin");
+}
+
+
+#endif //#if WITH_EDITOR
+
+
+
+#if 1 // override
+
+UHorizonFlipbookWidget::UHorizonFlipbookWidget()
+    : FTickableGameObject(ETickableTickType::Never)
+<span style = "background-color:#fdd">{
+}</span>
+
+
+void UHorizonFlipbookWidget::OnWidgetRebuilt()
+<span style = "background-color:#fdd">{
+	Super::OnWidgetRebuilt();
+	SetTickableTickType(ETickableTickType::Conditional);
+	ResetAnimation();</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+void UHorizonFlipbookWidget::Tick(float DeltaTime) 
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONUI_QUICK_SCOPE_CYCLE_COUNTER(UHorizonFlipbookWidget, Tick)
+	if (PaperFlipbook) </span>
+	{
+		//if NumOfLoop &lt;= 0, then it will loop forever
+<span style = "background-color:#fdd">		if (NumOfLoop &lt;= 0 || CurrentNumOfLoop &lt; NumOfLoop) </span>
+		{  
+<span style = "background-color:#fdd">			if (FMath::IsNearlyZero(CurrentDuration))</span>
+			{
+<span style = "background-color:#fdd">				OnAnimationStart.Broadcast(CurrentNumOfLoop);
+				OnAnimationStartNative.Broadcast(CurrentNumOfLoop);</span>
+			}
+<span style = "background-color:#fdd">			CurrentDuration += DeltaTime;</span>
+
+<span style = "background-color:#fdd">			SetCurrentImage(CurrentDuration);
+			if (CurrentDuration &gt; PaperFlipbook-&gt;GetTotalDuration()) </span>
+			{
+				CurrentDuration = 0;
+				//prevent overflow crash
+<span style = "background-color:#fdd">				if (CurrentNumOfLoop &lt; TNumericLimits&lt;int32&gt;::Max()) </span>
+				{
+<span style = "background-color:#fdd">					CurrentNumOfLoop += 1;</span>
+				}
+			}
+		}
+		else
+		{
+
+<span style = "background-color:#fdd">			if (!bAnimationFinished)</span>
+			{
+				bAnimationFinished = true;
+<span style = "background-color:#fdd">				OnAnimationFinished.Broadcast();
+				OnAnimationFinishedNative.Broadcast();</span>
+			}
+			
+		}
+
+	}
+
+
+<span style = "background-color:#fdd">}</span>
+#endif // override
+
+#if 1 // Functions
+
+
+UWorld* UHorizonFlipbookWidget::GetTickableGameObjectWorld() const
+<span style = "background-color:#fdd">{
+	return GetWorld();</span>
+}
+
+void UHorizonFlipbookWidget::SetFlipbook(UPaperFlipbook* InFlipbook)
+<span style = "background-color:#fdd">{
+	PaperFlipbook = InFlipbook;
+	ResetAnimation();</span>
+}
+
+
+void UHorizonFlipbookWidget::ResetAnimation() 
+<span style = "background-color:#fdd">{
+	CurrentDuration = 0;</span>
+	CurrentNumOfLoop = 0;
+<span style = "background-color:#fdd">	CurrentSpriteIndex = -1;
+	bAnimationFinished = false;
+	SetCurrentImage(CurrentDuration);</span>
+}
+
+
+void UHorizonFlipbookWidget::PlayAnimation()
+<span style = "background-color:#fdd">{
+	ResetAnimation();
+	bIsStartTick = true;
+}</span>
+
+void UHorizonFlipbookWidget::StopAnimation()
+<span style = "background-color:#fdd">{
+	ResetAnimation();
+	bIsStartTick = false;
+}</span>
+
+
+void UHorizonFlipbookWidget::PauseAnimation()
+<span style = "background-color:#fdd">{
+	bIsStartTick = false;
+}</span>
+
+void UHorizonFlipbookWidget::ResumeAnimation()
+<span style = "background-color:#fdd">{
+	bIsStartTick = true;
+}</span>
+
+
+float UHorizonFlipbookWidget::GetCurrentAnimationDuration() 
+<span style = "background-color:#fdd">{
+	return CurrentDuration;
+}</span>
+void UHorizonFlipbookWidget::SetCurrentAnimationDuration(float InDuration)
+<span style = "background-color:#fdd">{
+	CurrentDuration = InDuration;
+}</span>
+
+
+void UHorizonFlipbookWidget::SetCurrentImage(float currentDuration) 
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONUI_QUICK_SCOPE_CYCLE_COUNTER(UHorizonFlipbookWidget, SetCurrentImage)
+	if (PaperFlipbook) </span>
+	{
+<span style = "background-color:#fdd">		int32 spriterIndex = PaperFlipbook-&gt;GetKeyFrameIndexAtTime(currentDuration);
+		if (CurrentSpriteIndex != spriterIndex)</span>
+		{
+			CurrentSpriteIndex = spriterIndex;
+<span style = "background-color:#fdd">			UPaperSprite* pSprite = PaperFlipbook-&gt;GetSpriteAtTime(currentDuration);
+			if (pSprite) </span>
+			{
+<span style = "background-color:#fdd">				FSlateAtlasData&amp;&amp; atlasData = pSprite-&gt;GetSlateAtlasData();
+				SetBrushFromTexture(Cast&lt;UTexture2D&gt;(atlasData.AtlasTexture));
+				FBox2D UVCoordinates(atlasData.StartUV, atlasData.StartUV + atlasData.SizeUV);</span>
+				UVCoordinates.bIsValid = true;
+#if UE_VERSION_OLDER_THAN(5,2,0)
+				Brush.SetUVRegion(UVCoordinates);
+#else
+<span style = "background-color:#fdd">				FSlateBrush&amp; slateBrush = const_cast&lt;FSlateBrush&amp;&gt;(GetBrush());
+				slateBrush.SetUVRegion(UVCoordinates);</span>
+#endif
+			}
+		}
+		
+	}
+	
+<span style = "background-color:#fdd">}</span>
+
+#endif // Functions
+
+
+
+
+
+
+
+
+
+
+
+</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

@@ -1,0 +1,294 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenFloatEventTests.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+#include "Tests/HorizonTweenAutomationCommon.h"
+#if WITH_DEV_AUTOMATION_TESTS
+
+#if 1 // FHorizonTweenFloatCheckAlphaResultTest
+
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+    IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenFloatCheckAlphaResultTest, "Plugin.UnitTests.HorizonTween.TweenFloatEvent.CheckAlphaResult",
+        EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+#else
+<span style = "background-color:#dfd">    IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenFloatCheckAlphaResultTest, "Plugin.UnitTests.HorizonTween.TweenFloatEvent.CheckAlphaResult",
+        EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)</span>
+#endif
+
+bool FHorizonTweenFloatCheckAlphaResultTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">	InitTest();</span>
+
+
+	// Test 1: set CurrentAlpha and check result 
+<span style = "background-color:#fdd">	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this] </span>
+	{
+			auto pWorld = GetAnyGameWorld();
+			if (nullptr == pWorld)
+			{
+				UE_HORIZONTWEEN_ERROR("Can't execute test since world is nullptr");
+			}
+			auto pTweenSystem = UHorizonTweenSystemLibrary::GetTweenSystemWithName(pWorld, TEXT("FloatCheckAlphaResult"));	
+			{
+				float tweenFromValue = 0.0f;
+				float tweenToValue = 100.0f;
+				FHorizonTweenEventParameters testParam1;
+				FHorizonTweenEventFloatParameters testParamImpl1;
+				testParamImpl1.TweenStartList.Add(tweenFromValue);
+				testParamImpl1.TweenEndList.Add(tweenToValue);
+				auto pTestEvent = pTweenSystem-&gt;CreateTweenFloatEventWithParam(testParam1, testParamImpl1);
+				for (int32 i = 0; i &lt;= 10; ++i)
+				{
+					float currentAlpha = i * 0.1f;
+					pTestEvent-&gt;SetCurrentAlpha(currentAlpha);
+					float expectedValue = currentAlpha * tweenToValue;
+					float currentValue = pTestEvent-&gt;GetCurrentLerp();
+					FString testInfoMessage = FString::Printf(TEXT("FHorizonTweenFloatTest1 currentAlpha: %f, expect: %f, result %f"),
+						currentAlpha,
+						expectedValue, currentValue);
+					UE_HORIZONTWEEN_VERBOSE("%s", *testInfoMessage);
+					AddErrorIfFalse(FMath::IsNearlyEqual(expectedValue, currentValue),
+						testInfoMessage);
+				}
+			}
+			return true;
+	}));
+
+	return true;
+<span style = "background-color:#fdd">}</span>
+#endif // FHorizonTweenFloatCheckAlphaResultTest
+
+
+
+// #if 1 // FHorizonTweenFloatDelayTest
+
+// IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenFloatDelayTest, "Plugin.UnitTests.HorizonTween.TweenFloatEvent.Delay",
+// 	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+
+// bool FHorizonTweenFloatDelayTest::RunTest(const FString&amp; Parameters)
+// {
+// 	InitTest();
+// 	// delay 1 second
+// 	auto pWorld = GetAnyGameWorld();
+// 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, pWorld]
+// 	{
+		
+// 		if (nullptr == pWorld)
+// 		{
+// 			UE_HORIZONTWEEN_ERROR("Can't execute test since world is nullptr");
+// 		}
+
+// 		auto pTweenSystem = UHorizonTweenSystemLibrary::GetTweenSystemWithName(pWorld, TEXT("FloatDelay"));
+// 		const float testTickDelay = 1.0f + FApp::GetFixedDeltaTime() * 0.5;
+// 		float tweenFromValue = 0.0f;
+// 		float tweenToValue = 100.0f;
+// 		FHorizonTweenEventParameters testParam;
+// 		testParam.Duration = 10.0f;
+// 		FHorizonTweenEventFloatParameters testParamImpl;
+// 		testParamImpl.TweenStartList.Add(tweenFromValue);
+// 		testParamImpl.TweenEndList.Add(tweenToValue);
+// 		auto pTestEvent = pTweenSystem-&gt;CreateTweenFloatEventWithParam(testParam, testParamImpl);
+
+// 		float runTime = pWorld-&gt;GetTimeSeconds();
+// 		ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, pWorld, pTestEvent, testTickDelay, runTime]
+// 		{
+// 			if ((pWorld-&gt;GetTimeSeconds() - runTime) &gt;= testTickDelay)
+// 			{
+// 				float expectedValue = 10.0f;
+// 				float currentValue = pTestEvent-&gt;GetCurrentLerp();
+// 				FString testInfoMessage = FString::Printf(TEXT("FHorizonTweenFloatDelayTest currentAlpha: %.2f, expect: %.2f, result %.2f"),
+// 					pTestEvent-&gt;GetCurrentAlpha(),
+// 					expectedValue, currentValue);
+// 				UE_HORIZONTWEEN_VERBOSE("%s", *testInfoMessage);
+// 				// discard float point
+// 				AddErrorIfFalse(FMath::IsNearlyEqual(expectedValue, currentValue, 0.1f),
+// 					testInfoMessage);
+// 				//ADD_LATENT_AUTOMATION_COMMAND(FExitGameCommand());
+// 				return true;
+// 			}
+// 			else
+// 			{
+// 				return false;
+// 			}
+// 		}));
+
+// 		return true;
+// 	}));
+
+// 	return true;
+// }
+
+
+// #endif //FHorizonTweenFloatDelayTest
+
+
+// #if 1 // FHorizonTweenFloatMutiListTest
+
+
+// IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenFloatDelayMutiListTest, "Plugin.UnitTests.HorizonTween.TweenFloatEvent.DelayMutiList",
+// 	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+
+// bool FHorizonTweenFloatDelayMutiListTest::RunTest(const FString&amp; Parameters)
+// {
+// 	InitTest();
+// 	//if ((GetWorld()-&gt;GetTimeSeconds() - RunTime) &gt; ScreenshotOptions.Delay)
+	
+// 	// Test 3: 2 loop and multiple tween list
+
+// 	auto pWorld = GetAnyGameWorld();
+// 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, pWorld]
+// 		{
+		
+// 			if (nullptr == pWorld)
+// 			{
+// 				UE_HORIZONTWEEN_ERROR("Can't execute test since world is nullptr");
+// 			}
+			
+// 			auto pTweenSystem = UHorizonTweenSystemLibrary::GetTweenSystemWithName(pWorld, TEXT("FloatDelayMutiList"));
+// 			const float testTickDelay = 3.f + FApp::GetFixedDeltaTime() * 4;
+// 			FHorizonTweenEventParameters testParam;
+// 			testParam.PlayMode = EHorizonTweenPlayMode::Forward;
+// 			testParam.NumOfLoop = -1;
+// 			testParam.Duration = 2.0f;
+// 			FHorizonTweenEventFloatParameters testParamImpl;
+// 			testParamImpl.TweenStartList.Add(0);
+// 			testParamImpl.TweenEndList.Add(100);
+// 			testParamImpl.TweenStartList.Add(100);
+// 			testParamImpl.TweenEndList.Add(200);
+// 			//pTweenSystem-&gt;RemoveAllTweenEvent();
+// 			auto pTestEvent = pTweenSystem-&gt;CreateTweenFloatEventWithParam(testParam, testParamImpl);
+
+// 			float runTime = pWorld-&gt;GetTimeSeconds();
+// 			ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, pWorld, pTestEvent, testTickDelay, runTime]
+// 			{
+// 				if ((pWorld-&gt;GetTimeSeconds() - runTime) &gt;= testTickDelay)
+// 				{
+// 					float expectedValue = 150.0f;
+// 					float currentValue = pTestEvent-&gt;GetCurrentLerp();
+// 					FString testInfoMessage = FString::Printf(TEXT("FHorizonTweenFloatDelayMutiListTest currentLoop: %d, currentAlpha: %.2f, expect: %.2f, result %.2f"),
+// 						pTestEvent-&gt;GetCurrentNumOfLoop(),
+// 						pTestEvent-&gt;GetCurrentAlpha(),
+// 						expectedValue, currentValue);
+// 					UE_HORIZONTWEEN_VERBOSE("%s", *testInfoMessage);
+// 					// discard float point
+// 					AddErrorIfFalse(FMath::IsNearlyEqual(expectedValue, currentValue, 0.1f),
+// 						testInfoMessage);
+// 					//ADD_LATENT_AUTOMATION_COMMAND(FExitGameCommand());
+// 					return true;
+// 				}
+// 				else
+// 				{
+// 					return false;
+// 				}
+// 			}));
+
+// 			return true;
+
+
+			
+// 		}));
+	
+
+// 	return true;
+// }
+
+// #endif //FHorizonTweenFloatMutiListTest
+
+
+
+#if 1 // FHorizonTweenFloatSingleStartMultiEndListTest
+
+
+// IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenFloatSingleStartMultiEndListTest, "Plugin.UnitTests.HorizonTween.TweenFloatEvent.SingleStartMultiEnd",
+// 	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+
+// bool FHorizonTweenFloatSingleStartMultiEndListTest::RunTest(const FString &amp; Parameters)
+// {
+// 	InitTest();
+// 	//if ((GetWorld()-&gt;GetTimeSeconds() - RunTime) &gt; ScreenshotOptions.Delay)
+
+// 	// Test 3: 2 loop and multiple tween list
+// 	auto pWorld = GetAnyGameWorld();
+// 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, pWorld]
+// 		{
+		
+// 			if (nullptr == pWorld)
+// 			{
+// 				UE_HORIZONTWEEN_ERROR("Can't execute test since world is nullptr");
+// 			}
+
+// 			auto pTweenSystem = UHorizonTweenSystemLibrary::GetTweenSystemWithName(pWorld, TEXT("FloatSingleStartMultiEndList"));
+// 			const float testTickDelay = 2.5f + FApp::GetFixedDeltaTime() * 4;
+// 			FHorizonTweenEventParameters testParam;
+// 			testParam.PlayMode = EHorizonTweenPlayMode::Forward;
+// 			testParam.NumOfLoop = -1;
+// 			testParam.Duration = 1.0f;
+// 			FHorizonTweenEventFloatParameters testParamImpl;
+// 			testParamImpl.TweenStartList.Add(0);
+// 			testParamImpl.TweenEndList.Add(100);
+// 			testParamImpl.TweenEndList.Add(200);
+// 			testParamImpl.TweenEndList.Add(300);
+// 			//pTweenSystem-&gt;RemoveAllTweenEvent();
+// 			auto pTestEvent = pTweenSystem-&gt;CreateTweenFloatEventWithParam(testParam, testParamImpl);
+
+// 			float runTime = pWorld-&gt;GetTimeSeconds();
+// 			ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, pWorld, pTestEvent, testTickDelay, runTime]
+// 				{
+// 					if ((pWorld-&gt;GetTimeSeconds() - runTime) &gt;= testTickDelay)
+// 					{
+// 						float expectedValue = 150.0f;
+// 						float currentValue = pTestEvent-&gt;GetCurrentLerp();
+// 						FString testInfoMessage = FString::Printf(TEXT("FHorizonTweenFloatSingleStartMultiEndListTest currentLoop: %d, currentAlpha: %.2f, expect: %.2f, result %.2f"),
+// 							pTestEvent-&gt;GetCurrentNumOfLoop(),
+// 							pTestEvent-&gt;GetCurrentAlpha(),
+// 							expectedValue, currentValue);
+// 						UE_HORIZONTWEEN_VERBOSE("%s", *testInfoMessage);
+// 						// discard float point
+// 						AddErrorIfFalse(FMath::IsNearlyEqual(expectedValue, currentValue, 0.1f),
+// 							testInfoMessage);
+// 						//ADD_LATENT_AUTOMATION_COMMAND(FExitGameCommand());
+// 						return true;
+// 					}
+// 					else
+// 					{
+// 						return false;
+// 					}
+// 				}));
+
+// 			return true;
+
+
+
+// 		}));
+
+
+// 	return true;
+// }
+
+#endif //FHorizonTweenFloatMutiListTest
+
+#endif //WITH_DEV_AUTOMATION_TESTS</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

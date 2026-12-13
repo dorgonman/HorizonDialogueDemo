@@ -1,0 +1,191 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueScene.h</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved. 
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#pragma once
+
+// Engine: Core
+#include "CoreMinimal.h"
+#include "Delegates/DelegateCombinations.h"
+
+
+// HorizonFramework
+#include "Actor/Scene/HorizonScene.h"
+
+// HorizonDialogue
+#include "Struct/HorizonDialogueWidgetName.h"
+#include "HorizonDialogueScene.generated.h"
+
+
+class UHorizonFlipbookWidget;
+class AHorizonTweenSystem;
+class UHorizonDialogueEngine;
+class UHorizonDialogueEvent;
+class UHorizonDialogueQueueComponent;
+
+UCLASS(autoexpandcategories = "HorizonPlugin|Dialogue|Scene")
+class HORIZONDIALOGUE_API AHorizonDialogueScene : public AHorizonScene
+{
+<span style = "background-color:#dfd">	GENERATED_BODY()</span>
+#if !UE_BUILD_SHIPPING
+	friend class FHorizonDialogueObservation;
+#endif
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnHorizonDialogueEvent);
+	DECLARE_MULTICAST_DELEGATE(FOnHorizonDialogueEventNative);
+
+
+public:
+	AHorizonDialogueScene();
+
+
+	virtual void PostInitializeComponents() override;
+#if !UE_BUILD_SHIPPING
+	virtual void Init(AHorizonSceneManager* InSceneManager) override;
+#endif
+public:
+	virtual void BeginPlay() override;
+	virtual void OnEnter() override;
+	virtual void OnExit() override;
+
+	// bShouldClear: clear and readd dialogue events
+	void InitDialogueEvent();
+
+	// Clear old Dialogue event and add again 
+	UFUNCTION(BlueprintNativeEvent, Category = "HorizonPlugin|Dialogue|Scene")
+	void AddDialogueEvent();
+	virtual void AddDialogueEvent_Implementation();
+
+#if WITH_EDITOR
+	virtual void PostEditChangeProperty(FPropertyChangedEvent&amp; PropertyChangedEvent) override;
+	virtual void PostEditChangeChainProperty(FPropertyChangedChainEvent&amp; PropertyChangedEvent) override;
+#endif
+
+
+
+	UFUNCTION()
+	void DialogueEventListFinished();
+	//virtual void DialogueEventListFinished_Implementation();
+	UFUNCTION(BlueprintImplementableEvent, meta = (DisplayName = "DialogueEventListFinished"), 
+		Category = "HorizonPlugin|Dialogue|Scene")
+	void ReceiveDialogueEventListFinished();
+	/*
+	* SetWidgetVisibility and return the Widget with WidgetName
+	*/
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Dialogue|Scene|Widget")
+	virtual UWidget* SetWidgetVisibilityByName(UUserWidget* UserWidget, const FHorizonDialogueWidgetName&amp; Name, ESlateVisibility SlateVisibility);
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Dialogue|Scene|Widget")
+	virtual void SetWidgetVisibilityByNameList(UUserWidget* UserWidget, const TArray&lt;FHorizonDialogueWidgetName&gt;&amp; NameList, ESlateVisibility SlateVisibility);
+
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Dialogue|Scene|Widget")
+	virtual UWidget* GetWidgetByName(UUserWidget* UserWidget, const FHorizonDialogueWidgetName&amp; Name);
+
+	UFUNCTION(BlueprintCallable,
+		Category = "HorizonPlugin|Dialogue|Scene|Widget",
+		meta = (WorldContext = "DialogueScene"))
+	virtual void SetImageByName(UUserWidget* InUserWidget,
+			FHorizonDialogueWidgetName Name, const FSlateBrush&amp; Brush, ESlateVisibility SlateVisibility = ESlateVisibility::Visible);
+
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Dialogue|Scene")
+	virtual void ClickButtonPressed();
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Dialogue|Scene")
+	virtual void ClickButtonReleased();
+
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Dialogue|Scene")
+	virtual int32 GetCurrentEventIndex();
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Dialogue|Scene")
+	virtual void GoToEventByTag(FName InEventTagName, bool bReplayEventFromStart = true);
+
+
+public:
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Dialogue|Scene")
+	virtual void SetDialogueContext(UObject* InContext);
+
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Dialogue|Scene")
+	virtual UObject* GetDialogueContext();
+
+public:
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Dialogue|Scene")
+	virtual AHorizonTweenSystem* GetTweenSystem();
+
+public:
+	FOnHorizonDialogueEventNative OnClickButtonPressedEventNative;
+	FOnHorizonDialogueEventNative OnClickButtonReleasedEventNative;
+
+
+	//FOnHorizonDialogueEventNative OnTryFocusButtonEventNative;
+
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|Dialogue|Scene|Delegate")
+	FOnHorizonDialogueEvent OnDialogueEventListFinished;
+	FOnHorizonDialogueEventNative OnDialogueEventListFinishedNative;
+public:
+
+	UPROPERTY()
+<span style = "background-color:#dfd">	TObjectPtr&lt;UChildActorComponent&gt; TweenSystemActor = nullptr;</span>
+	UPROPERTY(EditDefaultsOnly, Category = "Tween")
+	TSubclassOf&lt;AHorizonTweenSystem&gt; TweenSystemClass;
+
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Component")
+<span style = "background-color:#dfd">	TObjectPtr&lt;UHorizonDialogueEngine&gt; DialogueEngineComponent = nullptr;</span>
+
+
+
+	UPROPERTY()
+	TWeakObjectPtr&lt;UHorizonFlipbookWidget&gt; WaitClickWidgetWeakPtr;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Widget")
+	FName WaitClickWidgetName;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Widget")
+	FName DefaultDialogueTextWidgetName;
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Widget")
+	FName DefaultDialogueTalkerWidgetName;
+
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = "Widget")
+	FName DefaultDialogueTalkerImageWidgetName;
+
+
+
+private:
+	friend class UHorizonDialogueQueueComponent;
+#if !UE_BUILD_SHIPPING
+	// Observation epoch only; independent of queue requests, context associations and authored IDs.
+<span style = "background-color:#dfd">	uint64 ObservationGeneration = 0;</span>
+#endif
+	void ClearDialogueContextAssociation(uint64 AssociationId);
+
+	TWeakObjectPtr&lt;UObject&gt; DialogueContextWeakPtr;
+<span style = "background-color:#dfd">	uint64 DialogueContextAssociationId = 0;</span>
+};</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

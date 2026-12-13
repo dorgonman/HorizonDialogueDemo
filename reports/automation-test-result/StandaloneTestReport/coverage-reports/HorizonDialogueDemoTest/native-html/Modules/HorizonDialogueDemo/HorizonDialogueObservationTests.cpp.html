@@ -1,0 +1,259 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueObservationTests.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+#if WITH_DEV_AUTOMATION_TESTS &amp;&amp; !UE_BUILD_SHIPPING
+
+#include "Debug/HorizonDialogueObservation.h"
+
+#include "Actor/HorizonSceneManager.h"
+#include "Actor/Scene/HorizonDialogueScene.h"
+#include "Component/HorizonDialogueEngine.h"
+#include "Component/HorizonDialogueQueueComponent.h"
+#include "Event/Action/HorizonDialogueEventWaitClick.h"
+#include "Event/Action/HorizonDialogueEventWaitDuration.h"
+#include "Event/Widget/HorizonDialogueEventDisplayChoice.h"
+#include "Test/HorizonDialogueAnimationTestTypes.h"
+#include "Test/HorizonDialogueFrameworkTestTypes.h"
+
+#include "Engine/World.h"
+#include "Misc/AutomationTest.h"
+#include "Misc/EngineVersionComparison.h"
+#include "Templates/UniquePtr.h"
+#include "Tests/AutomationCommon.h"
+#include "UObject/GarbageCollection.h"
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+#define HORIZON_DIALOGUE_OBSERVATION_TEST_FLAGS \
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter
+#else
+#define HORIZON_DIALOGUE_OBSERVATION_TEST_FLAGS \
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter
+#endif
+
+namespace HorizonDialogueObservationTest
+{
+	class FScopedWorld
+	{
+	public:
+		~FScopedWorld()
+		{
+			if (World)
+			{
+				World-&gt;DestroyTestWorld(false);
+			}
+		}
+
+		bool Initialize(FAutomationTestBase&amp; Test)
+<span style = "background-color:#dfd">		{
+			World = MakeUnique&lt;FTestWorldWrapper&gt;();</span>
+<span style = "background-color:#fdd">			return Test.TestTrue(TEXT("Create observation test world"), World-&gt;CreateTestWorld(EWorldType::Game))</span>
+				&amp;&amp; Test.TestTrue(TEXT("Begin observation test world"), World-&gt;BeginPlayInTestWorld());
+<span style = "background-color:#dfd">		}</span>
+
+		UWorld* GetWorld() const { return World-&gt;GetTestWorld(); }
+
+		UHorizonDialogueQueueComponent* CreateQueue() const
+<span style = "background-color:#dfd">		{
+			AHorizonSceneManager* Manager = GetWorld()-&gt;SpawnActor&lt;AHorizonSceneManager&gt;();
+			AActor* Owner = GetWorld()-&gt;SpawnActor&lt;AActor&gt;();
+			if (!Manager || !Owner)</span>
+			{
+<span style = "background-color:#fdd">				return nullptr;</span>
+			}
+<span style = "background-color:#dfd">			UHorizonDialogueQueueComponent* Queue = NewObject&lt;UHorizonDialogueQueueComponent&gt;(Owner);
+			Owner-&gt;AddInstanceComponent(Queue);
+			Queue-&gt;RegisterComponent();
+			Queue-&gt;SetSceneManager(Manager);
+			return Queue;
+		}</span>
+
+	private:
+		TUniquePtr&lt;FTestWorldWrapper&gt; World;
+	};
+}
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueObservationEventInertTest,</span>
+	"Plugin.UnitTests.HorizonDialogue.Observation.EventInert",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_OBSERVATION_TEST_FLAGS)</span>
+
+bool FHorizonDialogueObservationEventInertTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{
+	UHorizonDialogueEngine* Engine = NewObject&lt;UHorizonDialogueEngine&gt;();
+	FHorizonDialogueEventWaitDurationParameters DurationParam;</span>
+	DurationParam.Duration = 12.5f;
+<span style = "background-color:#dfd">	UHorizonDialogueEventWaitDuration* Event = Engine-&gt;CreateDialogueWaitDuration(DurationParam);
+	FHorizonDialogueEventParameters EventParam;
+	EventParam.EventName = TEXT("ObservedDuration");
+	Event-&gt;SetDialogueEventParam(EventParam);
+	Event-&gt;AddTag(TEXT("ObservationTag"));
+	Event-&gt;Processing(0.0f);</span>
+
+<span style = "background-color:#dfd">	const FHorizonDialogueEventObservation Native = FHorizonDialogueObservation::CaptureEvent(Event);
+	TestEqual(TEXT("Native state is copied directly"), Native.State, FString(TEXT("Processing")));
+	TestEqual(TEXT("Authored name is copied"), Native.Name, FString(TEXT("ObservedDuration")));
+	TestEqual(TEXT("Tags are value copies"), Native.Tags.Num(), 1);
+	TestEqual(TEXT("Duration explanation contains native facts only"), Native.WaitReason,</span>
+		FString(TEXT("Duration: 0.000 / 12.500 s")));
+
+<span style = "background-color:#dfd">	int32 CompletionCalls = 0;
+	int32 FinishedCalls = 0;
+	Event-&gt;IsActionFinishedDelegateNative.BindLambda([&amp;CompletionCalls](bool&amp; bFinished)</span>
+		{
+			++CompletionCalls;
+			bFinished = true;
+		});
+<span style = "background-color:#dfd">	const FDelegateHandle FinishedHandle = Event-&gt;OnDialogueEventFinishedNative.AddLambda(</span>
+		[&amp;FinishedCalls](UHorizonDialogueEventWaitDuration*) { ++FinishedCalls; });
+	for (int32 Index = 0; Index &lt; 32; ++Index)
+<span style = "background-color:#dfd">	{
+		const FHorizonDialogueEventObservation Snapshot = FHorizonDialogueObservation::CaptureEvent(Event);
+		TestEqual(TEXT("Custom completion remains unexplained"), Snapshot.WaitReason, FString(TEXT("Unknown")));
+		TestEqual(TEXT("Observation preserves the event state"), Snapshot.State, Native.State);
+	}
+	TestEqual(TEXT("Observation never executes the completion callback"), CompletionCalls, 0);
+	TestEqual(TEXT("Observation never finishes the event"), FinishedCalls, 0);
+	TestEqual(TEXT("Observation preserves the current event index"), Engine-&gt;GetCurrentEventIndex(), 0);
+	TestEqual(TEXT("Observation creates no pending action"), Engine-&gt;GetPendingActionDialogueEventList().Num(), 0);
+	Event-&gt;IsActionFinishedDelegateNative.Unbind();
+	Event-&gt;OnDialogueEventFinishedNative.Remove(FinishedHandle);</span>
+
+<span style = "background-color:#dfd">	TestEqual(TEXT("Click explanation is a native field observation"),</span>
+		FHorizonDialogueObservation::CaptureEvent(NewObject&lt;UHorizonDialogueEventWaitClick&gt;()).WaitReason,
+		FString(TEXT("Waiting for click")));
+<span style = "background-color:#dfd">	TestEqual(TEXT("Choice explanation is a native field observation"),</span>
+		FHorizonDialogueObservation::CaptureEvent(NewObject&lt;UHorizonDialogueEventDisplayChoice&gt;()).WaitReason,
+		FString(TEXT("Waiting for choice")));
+<span style = "background-color:#dfd">	TestEqual(TEXT("Unsupported event subclass stays unknown"),</span>
+		FHorizonDialogueObservation::CaptureEvent(NewObject&lt;UHorizonDialogueAnimationTestEvent&gt;()).WaitReason,
+		FString(TEXT("Unknown")));
+<span style = "background-color:#dfd">	TestTrue(TEXT("A null event gives an empty observation"),</span>
+		FHorizonDialogueObservation::CaptureEvent(nullptr).ObjectPath.IsEmpty());
+<span style = "background-color:#dfd">	return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueObservationWeakContextTest,</span>
+	"Plugin.UnitTests.HorizonDialogue.Observation.WeakContext",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_OBSERVATION_TEST_FLAGS)</span>
+
+bool FHorizonDialogueObservationWeakContextTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{
+	HorizonDialogueObservationTest::FScopedWorld World;
+	if (!World.Initialize(*this)) { return false; }
+	AHorizonDialogueFrameworkTestScene* Scene = World.GetWorld()-&gt;SpawnActor&lt;AHorizonDialogueFrameworkTestScene&gt;();
+	if (!TestNotNull(TEXT("Scene exists"), Scene)) { return false; }
+	FHorizonDialogueEventWaitDurationParameters DurationParam;
+	UHorizonDialogueEventWaitDuration* Event = Scene-&gt;DialogueEngineComponent-&gt;CreateDialogueWaitDuration(DurationParam);
+	Event-&gt;Processing(0.0f);</span>
+	int32 CompletionCalls = 0;
+<span style = "background-color:#dfd">	Event-&gt;IsActionFinishedDelegateNative.BindLambda([&amp;CompletionCalls](bool&amp;) { ++CompletionCalls; });
+	TWeakObjectPtr&lt;UObject&gt; Context = NewObject&lt;UHorizonDialogueQueueContextTestObject&gt;();
+	Scene-&gt;SetDialogueContext(Context.Get());
+	const FHorizonDialogueSceneObservation Before = FHorizonDialogueObservation::CaptureScene(Scene);
+	TestTrue(TEXT("Scene identity is weak"), Before.Scene.Get() == Scene);
+	TestTrue(TEXT("Existing weak context is visible"), Before.bContextValid);
+	TestFalse(TEXT("Context path is a copied value"), Before.ContextPath.IsEmpty());</span>
+	for (int32 Index = 0; Index &lt; 32; ++Index)
+<span style = "background-color:#dfd">	{
+		const FHorizonDialogueSceneObservation Snapshot = FHorizonDialogueObservation::CaptureScene(Scene);
+		TestEqual(TEXT("Observation does not mint context association IDs"),</span>
+			Snapshot.ContextAssociationId, Before.ContextAssociationId);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Observation preserves event index"), Snapshot.CurrentEventIndex, Before.CurrentEventIndex);
+		TestEqual(TEXT("Observation preserves event count"), Snapshot.EventCount, Before.EventCount);
+		TestEqual(TEXT("Observation preserves pending actions"), Snapshot.PendingActionCount, Before.PendingActionCount);
+		TestEqual(TEXT("Observation preserves ticking"), Snapshot.bTickEnabled, Before.bTickEnabled);
+		TestEqual(TEXT("Scene capture copies the current event state"), Snapshot.Event.State, FString(TEXT("Processing")));
+	}
+	TestEqual(TEXT("Scene capture never executes event completion logic"), CompletionCalls, 0);
+	CollectGarbage(RF_NoFlags, true);
+	TestFalse(TEXT("The stored snapshot does not retain a weak context"), Context.IsValid());
+	const FHorizonDialogueSceneObservation After = FHorizonDialogueObservation::CaptureScene(Scene);
+	TestFalse(TEXT("Expired context becomes unavailable"), After.bContextValid);
+	TestTrue(TEXT("Expired context path is empty"), After.ContextPath.IsEmpty());
+	TestEqual(TEXT("GC observation does not mutate the association ID"),</span>
+		After.ContextAssociationId, Before.ContextAssociationId);
+<span style = "background-color:#dfd">	TestFalse(TEXT("Earlier value copy remains readable after GC"), Before.ContextPath.IsEmpty());
+	Event-&gt;IsActionFinishedDelegateNative.Unbind();
+	return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonDialogueObservationQueueIdentityTest,</span>
+	"Plugin.UnitTests.HorizonDialogue.Observation.QueueIdentity",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_OBSERVATION_TEST_FLAGS)</span>
+
+bool FHorizonDialogueObservationQueueIdentityTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+	HorizonDialogueObservationTest::FScopedWorld FirstWorld;
+<span style = "background-color:#dfd">	HorizonDialogueObservationTest::FScopedWorld SecondWorld;
+	if (!FirstWorld.Initialize(*this) || !SecondWorld.Initialize(*this)) { return false; }
+	UHorizonDialogueQueueComponent* First = FirstWorld.CreateQueue();
+	UHorizonDialogueQueueComponent* SameWorld = FirstWorld.CreateQueue();
+	UHorizonDialogueQueueComponent* OtherWorld = SecondWorld.CreateQueue();
+	if (!First || !SameWorld || !OtherWorld) { return false; }
+	TArray&lt;FHorizonDialogueQueueObservation&gt; Active;
+	for (UHorizonDialogueQueueComponent* Queue : { First, SameWorld, OtherWorld })</span>
+	{
+<span style = "background-color:#dfd">		TWeakObjectPtr&lt;UObject&gt; Context = NewObject&lt;UHorizonDialogueQueueContextTestObject&gt;();
+		TestTrue(TEXT("Request enters the queue"), Queue-&gt;EnqueueDialogueBySceneClass(</span>
+			Context.Get(), AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false));
+<span style = "background-color:#dfd">		const FHorizonDialogueQueueObservation Pending = FHorizonDialogueObservation::CaptureQueue(Queue);
+		TestTrue(TEXT("Pending summary reads queue availability"), Pending.bPendingRequests);
+		TestEqual(TEXT("Pending summary counts only retained contexts"), Pending.RetainedContextCount, 1);
+		CollectGarbage(RF_NoFlags, true);
+		TestTrue(TEXT("Production queue retains the pending context"), Context.IsValid());
+		Queue-&gt;TickComponent(0.0f, LEVELTICK_All, nullptr);
+		const FHorizonDialogueQueueObservation Before = FHorizonDialogueObservation::CaptureQueue(Queue);
+		TestTrue(TEXT("Active summary identifies the queue"), Before.Queue.Get() == Queue);
+		TestTrue(TEXT("Active summary holds the scene weakly"), Before.Scene.IsValid());
+		TestEqual(TEXT("First local request ID is observed"), Before.RequestId, uint64(1));
+		TestEqual(TEXT("First scene association ID is observed"), Before.ContextAssociationId, uint64(1));
+		TestFalse(TEXT("Observation does not leave a phantom pending request"), Before.bPendingRequests);</span>
+		for (int32 Index = 0; Index &lt; 32; ++Index)
+<span style = "background-color:#dfd">		{
+			const FHorizonDialogueQueueObservation Snapshot = FHorizonDialogueObservation::CaptureQueue(Queue);
+			TestEqual(TEXT("Observation preserves request ID"), Snapshot.RequestId, Before.RequestId);
+			TestEqual(TEXT("Observation preserves association ID"), Snapshot.ContextAssociationId, Before.ContextAssociationId);
+			TestEqual(TEXT("Observation preserves context ownership"), Snapshot.RetainedContextCount, 1);
+		}
+		Active.Add(Before);
+		Queue-&gt;EndPlay(EEndPlayReason::Destroyed);
+		CollectGarbage(RF_NoFlags, true);
+		TestFalse(TEXT("Stored snapshots do not retain the released context"), Context.IsValid());
+		const FHorizonDialogueQueueObservation Stopped = FHorizonDialogueObservation::CaptureQueue(Queue);
+		TestTrue(TEXT("Teardown is observable"), Stopped.bTearingDown);
+		TestEqual(TEXT("Teardown resets the active request"), Stopped.RequestId, uint64(0));
+		TestEqual(TEXT("Teardown releases context ownership"), Stopped.RetainedContextCount, 0);
+	}
+	TestTrue(TEXT("Equal local IDs in one world remain distinct by weak queue identity"),</span>
+		Active[0].Queue != Active[1].Queue);
+<span style = "background-color:#dfd">	TestTrue(TEXT("Equal local IDs in distinct worlds remain distinct by weak queue identity"),</span>
+		Active[0].Queue != Active[2].Queue);
+<span style = "background-color:#dfd">	TestTrue(TEXT("Distinct worlds expose distinct active scene identities"), Active[0].Scene != Active[2].Scene);
+	return !HasAnyErrors();
+}</span>
+
+#undef HORIZON_DIALOGUE_OBSERVATION_TEST_FLAGS
+
+#endif // WITH_DEV_AUTOMATION_TESTS &amp;&amp; !UE_BUILD_SHIPPING</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

@@ -1,0 +1,817 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenNamedCreationMatrixTests.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// HT-BUG-0007: supplemental typed-name state, namespace and forwarding coverage.
+#include "Tests/HorizonTweenAutomationCommon.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "AsyncActionBase/HorizonTweenSystemProxy.h"
+#include "Components/Image.h"
+#include "Components/SceneComponent.h"
+#include "Components/SplineComponent.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "Event/HorizonTweenBaseTypeEvent.h"
+#include "Tests/HorizonTweenFinishedTestObserver.h"
+#include "UObject/StrongObjectPtr.h"
+#include "UObject/UObjectArray.h"
+#include "UObject/UnrealType.h"
+#include "UObject/WeakObjectPtr.h"
+
+namespace
+{
+#if UE_VERSION_OLDER_THAN(5,5,0)
+constexpr auto NamedMatrixFlags = EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter;
+#else
+constexpr auto NamedMatrixFlags = EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter;
+#endif
+
+FName MatrixName(const TCHAR* Suffix)
+{
+	return FName(*FString::Printf(TEXT("HT_BUG_0007_Matrix_%s_%llu"), Suffix,
+		static_cast&lt;uint64&gt;(FPlatformTime::Cycles64())));
+}
+
+// The fixture owns its Game context through actor/world cleanup. No existing
+// context is reused, remapped or removed, and only owned managers are ticked.
+struct FMatrixWorld
+{
+<span style = "background-color:#fdd">	explicit FMatrixWorld(FAutomationTestBase&amp; InTest) : Test(InTest)
+	{
+		Test.TestTrue(TEXT("Matrix runs on the game thread"), IsInGameThread());
+		if (!IsInGameThread() || !Test.TestNotNull(TEXT("Engine is initialized"), GEngine)) { return; }
+		for (const FWorldContext&amp; Context : GEngine-&gt;GetWorldContexts())</span>
+		{
+<span style = "background-color:#fdd">			PreviousContexts.Add(Context.ContextHandle, FWeakObjectPtr(Context.World()));</span>
+		}
+<span style = "background-color:#fdd">		UWorld::InitializationValues Values;
+		Values.AllowAudioPlayback(false).RequiresHitProxies(false).CreatePhysicsScene(false)</span>
+			.CreateNavigation(false).CreateAISystem(false).ShouldSimulatePhysics(false)
+			.SetTransactional(false).CreateFXSystem(false);
+<span style = "background-color:#fdd">		World.Reset(UWorld::CreateWorld(EWorldType::Game, false, MatrixName(TEXT("World")),</span>
+			nullptr, false, ERHIFeatureLevel::Num, &amp;Values));
+<span style = "background-color:#fdd">		Test.TestNotNull(TEXT("Owned Game world initializes"), World.Get());
+		if (World.IsValid())</span>
+		{
+<span style = "background-color:#fdd">			World-&gt;SetShouldTick(false);
+			FWorldContext&amp; Context = GEngine-&gt;CreateNewWorldContext(EWorldType::Game);</span>
+			OwnedContextHandle = Context.ContextHandle;
+<span style = "background-color:#fdd">			Context.SetCurrentWorld(World.Get());
+			Test.TestFalse(TEXT("Fixture context has a fresh handle"), PreviousContexts.Contains(OwnedContextHandle));</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	~FMatrixWorld()
+<span style = "background-color:#fdd">	{
+		if (World.IsValid())</span>
+		{
+<span style = "background-color:#fdd">			const FWorldContext* Context = GEngine-&gt;GetWorldContextFromWorld(World.Get());
+			Test.TestTrue(TEXT("Owned context survives actor cleanup"), Context &amp;&amp; Context-&gt;ContextHandle == OwnedContextHandle);
+			World-&gt;DestroyWorld(false);</span>
+			// Resolve again after cleanup; never retain a context pointer across it.
+<span style = "background-color:#fdd">			Context = GEngine-&gt;GetWorldContextFromWorld(World.Get());
+			Test.TestTrue(TEXT("Owned context survives world cleanup"), Context &amp;&amp; Context-&gt;ContextHandle == OwnedContextHandle);
+			if (Context &amp;&amp; Context-&gt;ContextHandle == OwnedContextHandle)</span>
+			{
+<span style = "background-color:#fdd">				GEngine-&gt;DestroyWorldContext(World.Get());</span>
+			}
+<span style = "background-color:#fdd">			Test.TestNull(TEXT("Only the owned context is retired"), GEngine-&gt;GetWorldContextFromHandle(OwnedContextHandle));
+			for (const auto&amp; Pair : PreviousContexts)</span>
+			{
+<span style = "background-color:#fdd">				const FWorldContext* Previous = GEngine-&gt;GetWorldContextFromHandle(Pair.Key);
+				Test.TestTrue(TEXT("Pre-existing context retains its original world"), Previous &amp;&amp;</span>
+					Pair.Value.HasSameIndexAndSerialNumber(FWeakObjectPtr(Previous-&gt;World())));
+			}
+		}
+<span style = "background-color:#fdd">	}</span>
+	FAutomationTestBase&amp; Test;
+	TStrongObjectPtr&lt;UWorld&gt; World;
+	FName OwnedContextHandle;
+	TMap&lt;FName, FWeakObjectPtr&gt; PreviousContexts;
+};
+
+TArray&lt;FWeakObjectPtr&gt; MatrixPending(AHorizonTweenSystem* System, FName PropertyName)
+<span style = "background-color:#fdd">{
+	TArray&lt;FWeakObjectPtr&gt; Result;
+	const auto* Array = FindFProperty&lt;FArrayProperty&gt;(System-&gt;GetClass(), PropertyName);
+	check(Array);
+	const auto* Inner = CastField&lt;FObjectPropertyBase&gt;(Array-&gt;Inner);
+	check(Inner);
+	FScriptArrayHelper Values(Array, Array-&gt;ContainerPtrToValuePtr&lt;void&gt;(System));
+	for (int32 Index = 0; Index &lt; Values.Num(); ++Index)</span>
+	{
+<span style = "background-color:#fdd">		Result.Emplace(Inner-&gt;GetObjectPropertyValue(Values.GetRawPtr(Index)));</span>
+	}
+<span style = "background-color:#fdd">	return Result;
+}</span>
+
+void ExpectMatrixPending(FAutomationTestBase&amp; Test, AHorizonTweenSystem* System,
+	FName PropertyName, const TArray&lt;FWeakObjectPtr&gt;&amp; Expected)
+<span style = "background-color:#fdd">{
+	const auto Actual = MatrixPending(System, PropertyName);
+	Test.TestEqual(*FString::Printf(TEXT("%s size"), *PropertyName.ToString()), Actual.Num(), Expected.Num());
+	for (int32 Index = 0; Index &lt; FMath::Min(Actual.Num(), Expected.Num()); ++Index)</span>
+	{
+<span style = "background-color:#fdd">		Test.TestTrue(TEXT("Pending identity and ordering are preserved"),</span>
+			Actual[Index].HasSameIndexAndSerialNumber(Expected[Index]));
+	}
+<span style = "background-color:#fdd">}</span>
+
+struct FMatrixSystem
+{
+	FMatrixSystem(FAutomationTestBase&amp; Test, UWorld* World, bool bDefault = false)
+<span style = "background-color:#fdd">		: DynamicAdd(NewObject&lt;UHorizonTweenFinishedTestObserver&gt;())
+	{</span>
+		if (!World) { return; }
+<span style = "background-color:#fdd">		System = bDefault ? UHorizonTweenSystemLibrary::GetDefaultTweenSystem(World)</span>
+			: UHorizonTweenSystemLibrary::GetTweenSystemWithName(World, MatrixName(TEXT("System")));
+<span style = "background-color:#fdd">		Identity = System;
+		if (Test.TestNotNull(TEXT("Owned tween manager exists"), System))</span>
+		{
+<span style = "background-color:#fdd">			System-&gt;OnAddTweenEventNative.AddLambda([this](UHorizonTweenEvent*) { ++NativeAdds; });
+			System-&gt;OnAddTweenEvent.AddDynamic(DynamicAdd.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	~FMatrixSystem()
+<span style = "background-color:#fdd">	{
+		if (auto* Live = Cast&lt;AHorizonTweenSystem&gt;(Identity.Get()))</span>
+		{
+<span style = "background-color:#fdd">			Live-&gt;OnAddTweenEventNative.Clear();
+			Live-&gt;OnAddTweenEvent.Clear();
+			Live-&gt;RemoveAllTweenEvent();</span>
+			// Fixture-only cleanup, after assertions and delegate cleanup. EndPlay's
+			// public removal path does not itself empty a not-yet-promoted add queue.
+<span style = "background-color:#fdd">			for (FName Name : {FName(TEXT("PendingAddTweenEvenList")), FName(TEXT("PendingKillTweenEvenList"))})</span>
+			{
+<span style = "background-color:#fdd">				if (const auto* Array = FindFProperty&lt;FArrayProperty&gt;(Live-&gt;GetClass(), Name))</span>
+				{
+<span style = "background-color:#fdd">					FScriptArrayHelper(Array, Array-&gt;ContainerPtrToValuePtr&lt;void&gt;(Live)).EmptyValues();</span>
+				}
+			}
+<span style = "background-color:#fdd">			Live-&gt;SetActorTickEnabled(false);
+			Live-&gt;Destroy();</span>
+		}
+<span style = "background-color:#fdd">	}
+	AHorizonTweenSystem* System = nullptr;</span>
+	FWeakObjectPtr Identity;
+	TStrongObjectPtr&lt;UHorizonTweenFinishedTestObserver&gt; DynamicAdd;
+<span style = "background-color:#fdd">	int32 NativeAdds = 0;</span>
+};
+
+struct FMatrixProbe
+{
+	explicit FMatrixProbe(UHorizonTweenEvent* Event)
+<span style = "background-color:#fdd">		: Identity(Event), DynamicStart(NewObject&lt;UHorizonTweenFinishedTestObserver&gt;()),
+		DynamicUpdate(NewObject&lt;UHorizonTweenFinishedTestObserver&gt;()),
+		DynamicLoop(NewObject&lt;UHorizonTweenFinishedTestObserver&gt;()),
+		DynamicFinished(NewObject&lt;UHorizonTweenFinishedTestObserver&gt;())
+	{
+		StartHandle = Event-&gt;OnTweenStartNative.AddLambda([this](UHorizonTweenEvent* Value) { ++Starts; Check(Value); });
+		UpdateHandle = Event-&gt;OnTweenUpdateNative.AddLambda([this](UHorizonTweenEvent* Value) { ++Updates; Check(Value); });
+		LoopHandle = Event-&gt;OnTweenLoopNative.AddLambda([this](UHorizonTweenEvent* Value) { ++Loops; Check(Value); });
+		FinishedHandle = Event-&gt;OnTweenFinishedNative.AddLambda([this](UHorizonTweenEvent* Value) { ++Finishes; Check(Value); });
+		Event-&gt;OnTweenStart.AddDynamic(DynamicStart.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);
+		Event-&gt;OnTweenUpdate.AddDynamic(DynamicUpdate.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);
+		Event-&gt;OnTweenLoop.AddDynamic(DynamicLoop.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);
+		Event-&gt;OnTweenFinished.AddDynamic(DynamicFinished.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);
+	}</span>
+	~FMatrixProbe()
+<span style = "background-color:#fdd">	{</span>
+		// Re-resolve after any factory call; a saved raw pointer is not identity.
+<span style = "background-color:#fdd">		if (auto* Event = Cast&lt;UHorizonTweenEvent&gt;(Identity.Get()))</span>
+		{
+<span style = "background-color:#fdd">			Event-&gt;OnTweenStartNative.Remove(StartHandle);
+			Event-&gt;OnTweenUpdateNative.Remove(UpdateHandle);
+			Event-&gt;OnTweenLoopNative.Remove(LoopHandle);
+			Event-&gt;OnTweenFinishedNative.Remove(FinishedHandle);
+			Event-&gt;OnTweenStart.RemoveDynamic(DynamicStart.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);
+			Event-&gt;OnTweenUpdate.RemoveDynamic(DynamicUpdate.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);
+			Event-&gt;OnTweenLoop.RemoveDynamic(DynamicLoop.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);
+			Event-&gt;OnTweenFinished.RemoveDynamic(DynamicFinished.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	void Check(UHorizonTweenEvent* Value)
+	{
+		bCallbacksMatch &amp;= IsInGameThread() &amp;&amp; Identity.HasSameIndexAndSerialNumber(FWeakObjectPtr(Value));
+	}
+	TArray&lt;int32&gt; Counts() const
+<span style = "background-color:#fdd">	{
+		return {Starts, Updates, Loops, Finishes, DynamicStart-&gt;FinishedCount, DynamicUpdate-&gt;FinishedCount,</span>
+			DynamicLoop-&gt;FinishedCount, DynamicFinished-&gt;FinishedCount};
+<span style = "background-color:#fdd">	}</span>
+	void ExpectCompletion(FAutomationTestBase&amp; Test, int32 ExpectedStarts = 1, int32 ExpectedFinishes = 1) const
+<span style = "background-color:#fdd">	{
+		Test.TestEqual(TEXT("Native Start count"), Starts, ExpectedStarts);
+		Test.TestEqual(TEXT("Dynamic Start count"), DynamicStart-&gt;FinishedCount, ExpectedStarts);
+		Test.TestEqual(TEXT("Native Finished count"), Finishes, ExpectedFinishes);
+		Test.TestEqual(TEXT("Dynamic Finished count"), DynamicFinished-&gt;FinishedCount, ExpectedFinishes);
+		Test.TestEqual(TEXT("Native/dynamic Update counts match"), Updates, DynamicUpdate-&gt;FinishedCount);
+		Test.TestEqual(TEXT("Finite single-pass event emits no Loop"), Loops, 0);
+		Test.TestEqual(TEXT("Dynamic Loop count"), DynamicLoop-&gt;FinishedCount, 0);
+		Test.TestTrue(TEXT("Callbacks retain exact identity on the game thread"), bCallbacksMatch);
+		Test.AddInfo(FString::Printf(TEXT("Callbacks: Start=%d/%d Update=%d/%d Loop=%d/%d Finished=%d/%d"),</span>
+			Starts, DynamicStart-&gt;FinishedCount, Updates, DynamicUpdate-&gt;FinishedCount,
+			Loops, DynamicLoop-&gt;FinishedCount, Finishes, DynamicFinished-&gt;FinishedCount));
+<span style = "background-color:#fdd">	}</span>
+	FWeakObjectPtr Identity;
+	TStrongObjectPtr&lt;UHorizonTweenFinishedTestObserver&gt; DynamicStart, DynamicUpdate, DynamicLoop, DynamicFinished;
+	FDelegateHandle StartHandle, UpdateHandle, LoopHandle, FinishedHandle;
+<span style = "background-color:#fdd">	int32 Starts = 0, Updates = 0, Loops = 0, Finishes = 0;
+	bool bCallbacksMatch = true;</span>
+};
+
+TArray&lt;bool&gt; MatrixBindings(UHorizonTweenEvent* Event)
+<span style = "background-color:#fdd">{
+	return {Event-&gt;OnTweenStartNative.IsBound(), Event-&gt;OnTweenUpdateNative.IsBound(),</span>
+		Event-&gt;OnTweenLoopNative.IsBound(), Event-&gt;OnTweenFinishedNative.IsBound(),
+		Event-&gt;OnTweenStart.IsBound(), Event-&gt;OnTweenUpdate.IsBound(),
+		Event-&gt;OnTweenLoop.IsBound(), Event-&gt;OnTweenFinished.IsBound()};
+<span style = "background-color:#fdd">}</span>
+
+struct FMatrixSnapshot
+{
+	FMatrixSnapshot(FMatrixSystem&amp; Fixture, UHorizonTweenEvent* Event, const FMatrixProbe&amp; Probe)
+<span style = "background-color:#fdd">		: Identity(Event), Address(reinterpret_cast&lt;UPTRINT&gt;(Event)), Index(GUObjectArray.ObjectToIndex(Event)),
+		Serial(GUObjectArray.GetSerialNumber(Index)), ObjectName(Event-&gt;GetFName()), Outer(Event-&gt;GetOuter()),
+		Manager(Event-&gt;GetTweenSystem()), EventClass(Event-&gt;GetClass()), ObjectFlags(Event-&gt;GetFlags()), Param(Event-&gt;GetTweenEventParam()),
+		Status(static_cast&lt;int32&gt;(Event-&gt;GetEventStatus())), Duration(Event-&gt;GetCurrentDuration()),
+		Alpha(Event-&gt;GetCurrentAlpha()), LoopCount(Event-&gt;GetCurrentNumOfLoop()),
+		bPlaying(Event-&gt;IsPlaying()), bFrozen(Event-&gt;IsFreeze()), bTicking(Fixture.System-&gt;IsActorTickEnabled()),
+		ManagedCount(Fixture.System-&gt;GetNumTweenEvent()), NativeAdds(Fixture.NativeAdds),
+		DynamicAdds(Fixture.DynamicAdd-&gt;FinishedCount), Counts(Probe.Counts()), Bindings(MatrixBindings(Event)),
+		PendingAdd(MatrixPending(Fixture.System, TEXT("PendingAddTweenEvenList"))),
+		PendingKill(MatrixPending(Fixture.System, TEXT("PendingKillTweenEvenList")))
+	{
+		for (const auto&amp; Pair : Fixture.System-&gt;GetTweenEventMap()) { Active.Add(Pair.Key, FWeakObjectPtr(Pair.Value)); }
+	}</span>
+	UHorizonTweenEvent* ExpectSame(FAutomationTestBase&amp; Test, FMatrixSystem&amp; Fixture, const FMatrixProbe&amp; Probe) const
+<span style = "background-color:#fdd">	{
+		auto* Event = Cast&lt;UHorizonTweenEvent&gt;(Identity.Get());
+		if (!Test.TestNotNull(TEXT("Incumbent resolves after rejected creation"), Event)) { return nullptr; }
+		Test.TestTrue(TEXT("Complete weak index/serial remains unchanged"), Identity.HasSameIndexAndSerialNumber(FWeakObjectPtr(Event)));
+		Test.TestEqual(TEXT("Address remains unchanged"), reinterpret_cast&lt;UPTRINT&gt;(Event), Address);
+		Test.TestEqual(TEXT("UObject index remains unchanged"), GUObjectArray.ObjectToIndex(Event), Index);
+		Test.TestEqual(TEXT("UObject serial remains unchanged"), GUObjectArray.GetSerialNumber(Index), Serial);
+		Test.TestEqual(TEXT("Actual UObject name remains unchanged"), Event-&gt;GetFName(), ObjectName);
+		Test.TestTrue(TEXT("Actual Outer identity remains unchanged"), Outer.HasSameIndexAndSerialNumber(FWeakObjectPtr(Event-&gt;GetOuter())));
+		Test.TestTrue(TEXT("Manager association remains unchanged"), Manager.HasSameIndexAndSerialNumber(FWeakObjectPtr(Event-&gt;GetTweenSystem())));
+		Test.TestTrue(TEXT("Incumbent class remains unchanged"), Event-&gt;GetClass() == EventClass);
+		Test.TestEqual(TEXT("Incumbent object flags remain unchanged"), Event-&gt;GetFlags(), ObjectFlags);
+		Test.TestTrue(TEXT("All lifecycle parameters remain unchanged"), FHorizonTweenEventParameters::StaticStruct()-&gt;CompareScriptStruct(&amp;Param, &amp;Event-&gt;GetTweenEventParam(), 0));
+		Test.TestEqual(TEXT("Lifecycle state remains unchanged"), static_cast&lt;int32&gt;(Event-&gt;GetEventStatus()), Status);
+		Test.TestEqual(TEXT("Duration remains unchanged"), Event-&gt;GetCurrentDuration(), Duration);
+		Test.TestEqual(TEXT("Alpha remains unchanged"), Event-&gt;GetCurrentAlpha(), Alpha);
+		Test.TestEqual(TEXT("Iteration count remains unchanged"), Event-&gt;GetCurrentNumOfLoop(), LoopCount);
+		Test.TestEqual(TEXT("Pause state remains unchanged"), Event-&gt;IsPlaying(), bPlaying);
+		Test.TestEqual(TEXT("Freeze state remains unchanged"), Event-&gt;IsFreeze(), bFrozen);
+		Test.TestTrue(TEXT("All native/dynamic bindings remain"), MatrixBindings(Event) == Bindings);
+		Test.TestTrue(TEXT("Rejection emits no incumbent lifecycle callback"), Probe.Counts() == Counts);
+		Test.TestEqual(TEXT("Rejection emits no native Add"), Fixture.NativeAdds, NativeAdds);
+		Test.TestEqual(TEXT("Rejection emits no dynamic Add"), Fixture.DynamicAdd-&gt;FinishedCount, DynamicAdds);
+		Test.TestEqual(TEXT("Manager count remains unchanged"), Fixture.System-&gt;GetNumTweenEvent(), ManagedCount);
+		Test.TestEqual(TEXT("Manager tick disposition remains unchanged"), Fixture.System-&gt;IsActorTickEnabled(), bTicking);
+		const auto&amp; ActualActive = Fixture.System-&gt;GetTweenEventMap();
+		Test.TestEqual(TEXT("Active map size remains unchanged"), ActualActive.Num(), Active.Num());
+		for (const auto&amp; Pair : Active)</span>
+		{
+<span style = "background-color:#fdd">			const auto* Value = ActualActive.Find(Pair.Key);
+			Test.TestTrue(TEXT("Active entry retains full object identity"), Value &amp;&amp; Pair.Value.HasSameIndexAndSerialNumber(FWeakObjectPtr(*Value)));</span>
+		}
+<span style = "background-color:#fdd">		ExpectMatrixPending(Test, Fixture.System, TEXT("PendingAddTweenEvenList"), PendingAdd);
+		ExpectMatrixPending(Test, Fixture.System, TEXT("PendingKillTweenEvenList"), PendingKill);
+		Test.AddInfo(FString::Printf(TEXT("Preserved: address=%p index=%d serial=%d state=%d duration=%f alpha=%f active=%d pendingAdd=%d pendingKill=%d Add=%d/%d"),</span>
+			Event, Index, Serial, Status, Duration, Alpha, Active.Num(), PendingAdd.Num(), PendingKill.Num(), NativeAdds, DynamicAdds));
+<span style = "background-color:#fdd">		return Event;
+	}</span>
+	FWeakObjectPtr Identity;
+	UPTRINT Address;
+	int32 Index, Serial;
+	FName ObjectName;
+	FWeakObjectPtr Outer, Manager;
+	UClass* EventClass;
+	EObjectFlags ObjectFlags;
+	FHorizonTweenEventParameters Param;
+	int32 Status;
+	float Duration, Alpha;
+	int32 LoopCount;
+	bool bPlaying, bFrozen, bTicking;
+	int32 ManagedCount, NativeAdds, DynamicAdds;
+	TArray&lt;int32&gt; Counts;
+	TArray&lt;bool&gt; Bindings;
+	TArray&lt;FWeakObjectPtr&gt; PendingAdd, PendingKill;
+	TMap&lt;FName, FWeakObjectPtr&gt; Active;
+};
+
+template &lt;typename TEvent, typename TParam&gt;
+void ExpectMatrixImplementation(FAutomationTestBase&amp; Test, TEvent* Event, const TParam&amp; Original)
+{
+	if (Event)
+	{
+		Test.TestTrue(TEXT("All typed implementation parameters remain unchanged"),
+			TParam::StaticStruct()-&gt;CompareScriptStruct(&amp;Original, &amp;Event-&gt;GetEventParam_Implementation(), 0));
+	}
+}
+
+FHorizonTweenEventParameters MatrixParam(const TCHAR* Name)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters Param;
+	Param.TweenEventName = MatrixName(Name);</span>
+	Param.Duration = 0.25f;
+	Param.NumOfLoop = 1;
+	return Param;
+<span style = "background-color:#fdd">}</span>
+
+void AdvanceMatrix(FMatrixSystem&amp; Fixture, UHorizonTweenEvent* Event)
+{
+	for (int32 Index = 0; Index &lt; 16 &amp;&amp; !Event-&gt;IsFinished(); ++Index) { Fixture.System-&gt;Tick(0.1f); }
+	Fixture.System-&gt;Tick(0.0f);
+}
+
+void ExpectMatrixDrained(FAutomationTestBase&amp; Test, FMatrixSystem&amp; Fixture)
+<span style = "background-color:#fdd">{
+	Test.TestEqual(TEXT("Manager drains normally"), Fixture.System-&gt;GetNumTweenEvent(), 0);
+	Test.TestEqual(TEXT("Active map drains normally"), Fixture.System-&gt;GetTweenEventMap().Num(), 0);
+	ExpectMatrixPending(Test, Fixture.System, TEXT("PendingAddTweenEvenList"), {});
+	ExpectMatrixPending(Test, Fixture.System, TEXT("PendingKillTweenEvenList"), {});
+	Test.TestFalse(TEXT("Drained manager is idle"), Fixture.System-&gt;IsActorTickEnabled());
+}</span>
+
+enum class EMatrixFloatState { PendingAdd, Active, Paused, Frozen, Delayed, FinishedRetained, DrainedLive };
+
+bool RunMatrixFloatState(FAutomationTestBase&amp; Test, EMatrixFloatState State)
+<span style = "background-color:#fdd">{
+	FMatrixWorld OwnedWorld(Test);
+	FMatrixSystem Fixture(Test, OwnedWorld.World.Get());
+	if (!Fixture.System) { return false; }
+	auto Param = MatrixParam(TEXT("FloatState"));
+	if (State == EMatrixFloatState::Delayed) { Param.DelayInit = 0.2f; }
+	TStrongObjectPtr&lt;UHorizonTweenFloatEvent&gt; Retained(Fixture.System-&gt;CreateTweenFloatFromToWithParam(Param, 2.0f, 7.0f));
+	if (!Test.TestNotNull(TEXT("Original Float exists"), Retained.Get())) { return false; }
+	FMatrixProbe Probe(Retained.Get());
+	if (State != EMatrixFloatState::PendingAdd)</span>
+	{
+<span style = "background-color:#fdd">		Fixture.System-&gt;Tick(0.0f);
+		Fixture.System-&gt;Tick(0.05f);</span>
+	}
+<span style = "background-color:#fdd">	if (State == EMatrixFloatState::Paused) { Retained-&gt;Pause(); }
+	if (State == EMatrixFloatState::Frozen) { Retained-&gt;SetFreeze(true); }
+	if (State == EMatrixFloatState::FinishedRetained || State == EMatrixFloatState::DrainedLive) { Retained-&gt;Finish(false); }
+	if (State == EMatrixFloatState::DrainedLive) { Fixture.System-&gt;Tick(0.0f); }
+	const bool bPending = State == EMatrixFloatState::PendingAdd;
+	const bool bDrained = State == EMatrixFloatState::DrainedLive;
+	const bool bFinished = State == EMatrixFloatState::FinishedRetained || bDrained;
+	Test.TestEqual(TEXT("State setup has the intended active ownership"), Fixture.System-&gt;GetTweenEventMap().Num(), bPending || bDrained ? 0 : 1);
+	ExpectMatrixPending(Test, Fixture.System, TEXT("PendingAddTweenEvenList"), bPending ? TArray&lt;FWeakObjectPtr&gt;{Probe.Identity} : TArray&lt;FWeakObjectPtr&gt;{});
+	ExpectMatrixPending(Test, Fixture.System, TEXT("PendingKillTweenEvenList"), State == EMatrixFloatState::FinishedRetained ? TArray&lt;FWeakObjectPtr&gt;{Probe.Identity} : TArray&lt;FWeakObjectPtr&gt;{});
+	Test.TestEqual(TEXT("State setup has the intended Finished state"), Retained-&gt;IsFinished(), bFinished);
+	Test.TestEqual(TEXT("State setup has the intended pause state"), Retained-&gt;IsPlaying(), State != EMatrixFloatState::Paused);
+	Test.TestEqual(TEXT("State setup has the intended freeze state"), Retained-&gt;IsFreeze(), State == EMatrixFloatState::Frozen);
+	Test.TestEqual(TEXT("State setup has the intended Add count"), Fixture.NativeAdds, bPending ? 0 : 1);
+	Test.TestEqual(TEXT("State setup has the intended Start count"), Probe.Starts, bPending || State == EMatrixFloatState::Delayed ? 0 : 1);
+	const auto OriginalImpl = Retained-&gt;GetEventParam_Implementation();
+	const FMatrixSnapshot Before(Fixture, Retained.Get(), Probe);
+	auto Request = Param;</span>
+	Request.Duration = 3.0f;
+<span style = "background-color:#fdd">	Test.TestNull(TEXT("Occupied Float name rejects without construction"), Fixture.System-&gt;CreateTweenFloatFromToWithParam(Request, 101.0f, 202.0f));
+	auto* Live = Cast&lt;UHorizonTweenFloatEvent&gt;(Before.ExpectSame(Test, Fixture, Probe));</span>
+	if (!Live) { return false; }
+<span style = "background-color:#fdd">	ExpectMatrixImplementation(Test, Live, OriginalImpl);
+	if (State == EMatrixFloatState::DrainedLive)</span>
+	{
+<span style = "background-color:#fdd">		Live-&gt;Play();
+		for (int32 Index = 0; Index &lt; 4; ++Index) { Fixture.System-&gt;Tick(0.1f); }
+		Before.ExpectSame(Test, Fixture, Probe);
+		Probe.ExpectCompletion(Test);
+		ExpectMatrixDrained(Test, Fixture);
+		return true;</span>
+	}
+<span style = "background-color:#fdd">	if (State == EMatrixFloatState::Paused || State == EMatrixFloatState::Frozen)</span>
+	{
+		const int32 Updates = Probe.Updates;
+<span style = "background-color:#fdd">		Fixture.System-&gt;Tick(0.1f);
+		Test.TestEqual(TEXT("Paused/frozen time does not advance"), Live-&gt;GetCurrentDuration(), Before.Duration);
+		Test.TestEqual(TEXT("Freeze keeps its existing Update behavior"), Probe.Updates, Updates + (State == EMatrixFloatState::Frozen ? 1 : 0));
+		Live-&gt;SetFreeze(false);
+		Live-&gt;Resume();</span>
+	}
+<span style = "background-color:#fdd">	if (State == EMatrixFloatState::Delayed)</span>
+	{
+<span style = "background-color:#fdd">		Fixture.System-&gt;Tick(0.1f);
+		Test.TestEqual(TEXT("Original delay has not elapsed"), Probe.Starts, 0);
+		Fixture.System-&gt;Tick(0.06f);
+		Test.TestEqual(TEXT("Rejection preserves accumulated delay"), Probe.Starts, 1);</span>
+	}
+<span style = "background-color:#fdd">	if (State == EMatrixFloatState::FinishedRetained)</span>
+	{
+<span style = "background-color:#fdd">		Live-&gt;Play();
+		Test.TestFalse(TEXT("Explicit retained replay remains eligible"), Live-&gt;IsFinished());
+		ExpectMatrixPending(Test, Fixture.System, TEXT("PendingKillTweenEvenList"), {});</span>
+	}
+<span style = "background-color:#fdd">	AdvanceMatrix(Fixture, Live);
+	Test.TestTrue(TEXT("Original Float completes"), Live-&gt;IsFinished());
+	Test.TestTrue(TEXT("Original Float progressed"), Probe.Updates &gt; 0);
+	Test.TestTrue(TEXT("Original terminal value is retained"), FMath::IsNearlyEqual(Live-&gt;GetCurrentLerp(), 7.0f));
+	Probe.ExpectCompletion(Test, State == EMatrixFloatState::FinishedRetained ? 2 : 1,</span>
+		State == EMatrixFloatState::FinishedRetained ? 2 : 1);
+<span style = "background-color:#fdd">	Test.TestEqual(TEXT("Only the original object is admitted"), Fixture.NativeAdds, 1);
+	Test.TestEqual(TEXT("Only the original reflected admission occurs"), Fixture.DynamicAdd-&gt;FinishedCount, 1);
+	ExpectMatrixDrained(Test, Fixture);
+	return true;
+}</span>
+}
+
+#define HORIZON_TWEEN_MATRIX_STATE_TEST(ClassName, TestPath, StateName) \
+	IMPLEMENT_SIMPLE_AUTOMATION_TEST(ClassName, TestPath, NamedMatrixFlags) \
+	bool ClassName::RunTest(const FString&amp; Parameters) { return RunMatrixFloatState(*this, EMatrixFloatState::StateName); }
+
+<span style = "background-color:#dfd">HORIZON_TWEEN_MATRIX_STATE_TEST(FHorizonTweenNamePendingAddTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.TypedNameMatrix.FloatPendingAdd", PendingAdd)
+HORIZON_TWEEN_MATRIX_STATE_TEST(FHorizonTweenNameActiveTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.TypedNameMatrix.FloatActive", Active)
+HORIZON_TWEEN_MATRIX_STATE_TEST(FHorizonTweenNamePausedTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.TypedNameMatrix.FloatPaused", Paused)
+HORIZON_TWEEN_MATRIX_STATE_TEST(FHorizonTweenNameFrozenTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.TypedNameMatrix.FloatFrozen", Frozen)
+HORIZON_TWEEN_MATRIX_STATE_TEST(FHorizonTweenNameDelayedTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.TypedNameMatrix.FloatDelayed", Delayed)
+HORIZON_TWEEN_MATRIX_STATE_TEST(FHorizonTweenNameFinishedRetainedTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.TypedNameMatrix.FloatFinishedRetained", FinishedRetained)
+HORIZON_TWEEN_MATRIX_STATE_TEST(FHorizonTweenNameDrainedLiveTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.TypedNameMatrix.FloatDrainedLive", DrainedLive)</span>
+
+#undef HORIZON_TWEEN_MATRIX_STATE_TEST
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenNameNamespaceTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.TypedNameMatrix.NamespaceControls", NamedMatrixFlags)</span>
+
+bool FHorizonTweenNameNamespaceTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	FMatrixWorld OwnedWorld(*this);
+	FMatrixSystem ASystem(*this, OwnedWorld.World.Get());
+	FMatrixSystem OtherSystem(*this, OwnedWorld.World.Get());
+	if (!ASystem.System || !OtherSystem.System) { return false; }
+	auto Named = MatrixParam(TEXT("Namespace"));
+	auto Unique = MatrixParam(TEXT("Unique"));
+	auto Unnamed = Named;
+	Unnamed.TweenEventName = NAME_None;
+	TStrongObjectPtr&lt;UHorizonTweenFloatEvent&gt; A(ASystem.System-&gt;CreateTweenFloatFromToWithParam(Named, 0.0f, 1.0f));
+	TStrongObjectPtr&lt;UHorizonTweenFloatEvent&gt; B(ASystem.System-&gt;CreateTweenFloatFromToWithParam(Unique, 2.0f, 3.0f));
+	TStrongObjectPtr&lt;UHorizonTweenFloatEvent&gt; C(ASystem.System-&gt;CreateTweenFloatFromToWithParam(Unnamed, 4.0f, 5.0f));
+	TStrongObjectPtr&lt;UHorizonTweenFloatEvent&gt; D(ASystem.System-&gt;CreateTweenFloatFromToWithParam(Unnamed, 6.0f, 7.0f));
+	TStrongObjectPtr&lt;UHorizonTweenFloatEvent&gt; Other(OtherSystem.System-&gt;CreateTweenFloatFromToWithParam(Named, 8.0f, 9.0f));</span>
+	if (!TestNotNull(TEXT("Explicit name succeeds"), A.Get()) || !TestNotNull(TEXT("Unique name succeeds"), B.Get()) ||
+<span style = "background-color:#fdd">		!TestNotNull(TEXT("First unnamed event succeeds"), C.Get()) || !TestNotNull(TEXT("Second unnamed event succeeds"), D.Get()) ||</span>
+		!TestNotNull(TEXT("Same name under another Outer succeeds"), Other.Get())) { return false; }
+<span style = "background-color:#fdd">	FMatrixProbe AProbe(A.Get()), BProbe(B.Get()), CProbe(C.Get()), DProbe(D.Get()), OtherProbe(Other.Get());
+	TestTrue(TEXT("Unnamed events receive different UObject names"), C-&gt;GetFName() != D-&gt;GetFName());
+	TestTrue(TEXT("Distinct Outers retain distinct complete identities"), !AProbe.Identity.HasSameIndexAndSerialNumber(OtherProbe.Identity));
+	TestTrue(TEXT("Same requested name is retained under each Outer"), A-&gt;GetFName() == Other-&gt;GetFName());
+	TestTrue(TEXT("Other event belongs to its actual Outer"), Other-&gt;GetOuter() == OtherSystem.System);
+	const auto OriginalImpl = A-&gt;GetEventParam_Implementation();
+	const FMatrixSnapshot Before(ASystem, A.Get(), AProbe);
+	TestNull(TEXT("Cross-type occupied name rejects before engine construction"),</span>
+		ASystem.System-&gt;CreateTweenVectorFromToWithParam(Named, FVector::ZeroVector, FVector::OneVector));
+<span style = "background-color:#fdd">	FHorizonTweenEventFloatParameters DirectImpl;
+	DirectImpl.TweenStartList.Add(11.0f);
+	DirectImpl.TweenEndList.Add(12.0f);
+	TestNull(TEXT("Direct static Create protects a manager-owned incumbent"), UHorizonTweenFloatEvent::Create(ASystem.System, Named, DirectImpl));
+	auto* LiveA = Cast&lt;UHorizonTweenFloatEvent&gt;(Before.ExpectSame(*this, ASystem, AProbe));</span>
+	if (!LiveA) { return false; }
+<span style = "background-color:#fdd">	ExpectMatrixImplementation(*this, LiveA, OriginalImpl);
+	auto OccupiedParam = MatrixParam(TEXT("OrdinaryObject"));
+	if (!TestFalse(TEXT("Non-event occupant class is concrete"), UImage::StaticClass()-&gt;HasAnyClassFlags(CLASS_Abstract))) { return false; }
+	TStrongObjectPtr&lt;UImage&gt; Occupant(NewObject&lt;UImage&gt;(ASystem.System, OccupiedParam.TweenEventName));
+	const FWeakObjectPtr OccupantIdentity(Occupant.Get());
+	const auto OccupantFlags = Occupant-&gt;GetFlags();
+	TestNull(TEXT("An ordinary UObject also owns its name"), ASystem.System-&gt;CreateTweenFloatFromToWithParam(OccupiedParam, 0.0f, 1.0f));
+	TestTrue(TEXT("Ordinary occupant identity remains intact"), OccupantIdentity.HasSameIndexAndSerialNumber(FWeakObjectPtr(Occupant.Get())));
+	TestEqual(TEXT("Ordinary occupant flags remain intact"), Occupant-&gt;GetFlags(), OccupantFlags);
+	TestTrue(TEXT("Ordinary occupant keeps its original class"), Occupant-&gt;GetClass() == UImage::StaticClass());
+	TestEqual(TEXT("Ordinary occupant is not renamed"), Occupant-&gt;GetFName(), OccupiedParam.TweenEventName);
+	TestTrue(TEXT("Ordinary occupant keeps its original Outer"), Occupant-&gt;GetOuter() == ASystem.System);
+	Before.ExpectSame(*this, ASystem, AProbe);</span>
+	// Direct static creation under a different valid Outer remains caller-owned.
+<span style = "background-color:#fdd">	TStrongObjectPtr&lt;UHorizonTweenFloatEvent&gt; Direct(UHorizonTweenFloatEvent::Create(Occupant.Get(), Named, DirectImpl));
+	if (!TestNotNull(TEXT("Direct static unique Outer is accepted"), Direct.Get())) { return false; }
+	FMatrixProbe DirectProbe(Direct.Get());
+	TestNull(TEXT("Static Create alone does not register a manager"), Direct-&gt;GetTweenSystem());
+	Direct-&gt;Processing(0.0f);
+	Direct-&gt;Processing(0.5f);
+	Direct-&gt;Processing(0.0f);
+	DirectProbe.ExpectCompletion(*this);
+	Before.ExpectSame(*this, ASystem, AProbe);
+	AdvanceMatrix(ASystem, LiveA);
+	AdvanceMatrix(OtherSystem, Other.Get());
+	AProbe.ExpectCompletion(*this);
+	BProbe.ExpectCompletion(*this);
+	CProbe.ExpectCompletion(*this);
+	DProbe.ExpectCompletion(*this);
+	OtherProbe.ExpectCompletion(*this);
+	TestEqual(TEXT("Only four successful objects enter the first manager"), ASystem.NativeAdds, 4);
+	TestEqual(TEXT("Reflected first-manager additions agree"), ASystem.DynamicAdd-&gt;FinishedCount, 4);
+	TestEqual(TEXT("Second Outer has its own one admission"), OtherSystem.NativeAdds, 1);
+	TestEqual(TEXT("Reflected second-manager additions agree"), OtherSystem.DynamicAdd-&gt;FinishedCount, 1);
+	ExpectMatrixDrained(*this, ASystem);
+	ExpectMatrixDrained(*this, OtherSystem);
+	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenNameWidgetAliasTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.TypedNameMatrix.WidgetInputAndOutput", NamedMatrixFlags)</span>
+
+bool FHorizonTweenNameWidgetAliasTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	FMatrixWorld OwnedWorld(*this);
+	FMatrixSystem Fixture(*this, OwnedWorld.World.Get());
+	if (!Fixture.System) { return false; }
+	TStrongObjectPtr&lt;UImage&gt; TargetA(NewObject&lt;UImage&gt;(OwnedWorld.World.Get()));
+	TStrongObjectPtr&lt;UImage&gt; TargetB(NewObject&lt;UImage&gt;(OwnedWorld.World.Get()));
+	TargetA-&gt;SetRenderTranslation(FVector2D(3.0f, 7.0f));
+	TargetB-&gt;SetRenderTranslation(FVector2D(9.0f, 11.0f));
+	auto Param = MatrixParam(TEXT("Widget"));
+	FHorizonTweenEventWidgetMoveFromToParameters Impl;
+	Impl.CoordinateSpaceType = EHorizonTweenCoordinateSpace::Local;
+	Impl.TweenStartList.Add(FVector2D(3.0f, 7.0f));
+	Impl.TweenEndList.Add(FVector2D(13.0f, 17.0f));
+	TStrongObjectPtr&lt;UHorizonTweenWidgetMoveFromToEvent&gt; Retained(Fixture.System-&gt;CreateTweenWidgetMoveFromToEventWithParam(TargetA.Get(), Param, Impl));
+	if (!TestNotNull(TEXT("Original Widget event exists"), Retained.Get())) { return false; }
+	FMatrixProbe Probe(Retained.Get());
+	Fixture.System-&gt;Tick(0.0f);
+	Fixture.System-&gt;Tick(0.05f);</span>
+	const auto OriginalImpl = Retained-&gt;GetEventParam_Implementation();
+<span style = "background-color:#fdd">	const FVector2D OriginalA = TargetA-&gt;GetRenderTransform().Translation;
+	const FVector2D OriginalB = TargetB-&gt;GetRenderTransform().Translation;
+	const FMatrixSnapshot Before(Fixture, Retained.Get(), Probe);
+	TestNull(TEXT("Raw factory rejects before mutating an aliased target reference"),</span>
+		Fixture.System-&gt;CreateTweenWidgetMoveFromToEventWithParam(TargetB.Get(), Param, Retained-&gt;GetEventParam_Implementation()));
+<span style = "background-color:#fdd">	auto* Live = Cast&lt;UHorizonTweenWidgetMoveFromToEvent&gt;(Before.ExpectSame(*this, Fixture, Probe));</span>
+	if (!Live) { return false; }
+<span style = "background-color:#fdd">	ExpectMatrixImplementation(*this, Live, OriginalImpl);
+	TestNull(TEXT("Different target is not a separate UObject name scope"),</span>
+		Fixture.System-&gt;CreateTweenWidgetMoveFromToWithParam(TargetB.Get(), Param, FVector2D(100.0f, 200.0f), FVector2D(300.0f, 400.0f)));
+<span style = "background-color:#fdd">	Live = Cast&lt;UHorizonTweenWidgetMoveFromToEvent&gt;(Before.ExpectSame(*this, Fixture, Probe));</span>
+	if (!Live) { return false; }
+<span style = "background-color:#fdd">	ExpectMatrixImplementation(*this, Live, OriginalImpl);
+	TestTrue(TEXT("Rejected convenience call preserves incumbent target output"), TargetA-&gt;GetRenderTransform().Translation.Equals(OriginalA));
+	TestTrue(TEXT("Rejected convenience call preserves requested target output"), TargetB-&gt;GetRenderTransform().Translation.Equals(OriginalB));
+	TestTrue(TEXT("Incumbent retains its target"), Live-&gt;GetEventParam_Implementation().TweenTargetWeakPtr.Get() == TargetA.Get());
+	AdvanceMatrix(Fixture, Live);
+	Probe.ExpectCompletion(*this);
+	TestTrue(TEXT("Original Widget reaches its original endpoint"), TargetA-&gt;GetRenderTransform().Translation.Equals(FVector2D(13.0f, 17.0f)));
+	TestTrue(TEXT("Rejected target stays untouched during later ticks"), TargetB-&gt;GetRenderTransform().Translation.Equals(OriginalB));
+	TestEqual(TEXT("Only the original Widget is admitted"), Fixture.NativeAdds, 1);
+	TestEqual(TEXT("Only one reflected Widget admission occurs"), Fixture.DynamicAdd-&gt;FinishedCount, 1);
+	ExpectMatrixDrained(*this, Fixture);
+	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenNameForwardingTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.TypedNameMatrix.FactoryNullForwarding", NamedMatrixFlags)</span>
+
+bool FHorizonTweenNameForwardingTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	FMatrixWorld OwnedWorld(*this);</span>
+	// The BP library always resolves a default manager. This one belongs solely
+	// to our owned fixture world, never to a user's running Game world.
+<span style = "background-color:#fdd">	FMatrixSystem Fixture(*this, OwnedWorld.World.Get(), true);
+	if (!Fixture.System) { return false; }
+	auto Param = MatrixParam(TEXT("Forwarding"));
+	TStrongObjectPtr&lt;UHorizonTweenFloatEvent&gt; Retained(UHorizonTweenSystemLibrary::CreateTweenFloatFromToWithParam(OwnedWorld.World.Get(), Param, 1.0f, 5.0f));
+	if (!TestNotNull(TEXT("Library creates the original event in the owned default manager"), Retained.Get())) { return false; }
+	FMatrixProbe Probe(Retained.Get());
+	TestTrue(TEXT("Library used only the owned default manager"), Retained-&gt;GetTweenSystem() == Fixture.System);
+	const auto OriginalImpl = Retained-&gt;GetEventParam_Implementation();
+	const FMatrixSnapshot Before(Fixture, Retained.Get(), Probe);
+	TestNull(TEXT("BP library preserves nullable collision failure"), UHorizonTweenSystemLibrary::CreateTweenFloatFromToWithParam(OwnedWorld.World.Get(), Param, 10.0f, 20.0f));
+	TestNull(TEXT("Explicit-manager async proxy preserves nullable failure"), UHorizonTweenSystemProxy::CreateTweenFloatFromToWithParam(OwnedWorld.World.Get(), Fixture.System, Param, 30.0f, 40.0f));
+	TestNull(TEXT("Default-manager async proxy preserves nullable failure"), UHorizonTweenSystemProxy::CreateTweenFloatFromToWithParam(OwnedWorld.World.Get(), nullptr, Param, 50.0f, 60.0f));
+	auto* Live = Cast&lt;UHorizonTweenFloatEvent&gt;(Before.ExpectSame(*this, Fixture, Probe));</span>
+	if (!Live) { return false; }
+<span style = "background-color:#fdd">	ExpectMatrixImplementation(*this, Live, OriginalImpl);
+	AdvanceMatrix(Fixture, Live);
+	Probe.ExpectCompletion(*this);
+	TestTrue(TEXT("Forwarding rejection leaves original progression intact"), FMath::IsNearlyEqual(Live-&gt;GetCurrentLerp(), 5.0f));
+	TestEqual(TEXT("No wrapper admitted a false success event"), Fixture.NativeAdds, 1);
+	TestEqual(TEXT("No wrapper emitted a reflected false admission"), Fixture.DynamicAdd-&gt;FinishedCount, 1);
+	ExpectMatrixDrained(*this, Fixture);
+	return true;
+}</span>
+
+namespace
+{
+struct FMatrixActor
+{
+<span style = "background-color:#fdd">	FMatrixActor(FAutomationTestBase&amp; Test, UWorld* World)
+	{
+		if (!World) { return; }
+		Actor = World-&gt;SpawnActor&lt;AActor&gt;();
+		Identity = Actor;
+		if (!Test.TestNotNull(TEXT("Owned plain target actor exists"), Actor)) { return; }
+		Root = NewObject&lt;USceneComponent&gt;(Actor);
+		Root-&gt;SetMobility(EComponentMobility::Movable);
+		Actor-&gt;AddInstanceComponent(Root);
+		Actor-&gt;SetRootComponent(Root);
+		Root-&gt;RegisterComponent();
+		Root-&gt;SetRelativeLocation(FVector::ZeroVector);
+	}</span>
+	~FMatrixActor()
+	{
+		if (auto* Live = Cast&lt;AActor&gt;(Identity.Get())) { Live-&gt;Destroy(); }
+	}
+<span style = "background-color:#fdd">	AActor* Actor = nullptr;
+	USceneComponent* Root = nullptr;</span>
+	FWeakObjectPtr Identity;
+};
+
+USplineComponent* AddMatrixSpline(AActor* Actor)
+<span style = "background-color:#fdd">{
+	auto* Spline = NewObject&lt;USplineComponent&gt;(Actor);
+	Spline-&gt;SetMobility(EComponentMobility::Movable);
+	Actor-&gt;AddInstanceComponent(Spline);
+	Spline-&gt;SetupAttachment(Actor-&gt;GetRootComponent());
+	Spline-&gt;RegisterComponent();
+	Spline-&gt;ClearSplinePoints(false);
+	Spline-&gt;AddSplinePoint(FVector::ZeroVector, ESplineCoordinateSpace::Local, false);
+	Spline-&gt;AddSplinePoint(FVector(100.0f, 0.0f, 0.0f), ESplineCoordinateSpace::Local, true);
+	return Spline;
+}</span>
+
+template &lt;typename TEvent, typename TAttempt&gt;
+void RejectMatrixSplineAlias(FAutomationTestBase&amp; Test, FMatrixSystem&amp; Fixture,
+	FMatrixProbe&amp; Probe, const TCHAR* Description, TAttempt&amp;&amp; Attempt)
+<span style = "background-color:#fdd">{
+	auto* Live = Cast&lt;TEvent&gt;(Probe.Identity.Get());
+	if (!Test.TestNotNull(TEXT("Spline incumbent resolves before request"), Live)) { return; }
+	const auto Original = Live-&gt;GetEventParam_Implementation();
+	const FMatrixSnapshot Before(Fixture, Live, Probe);
+	Test.AddInfo(FString::Printf(TEXT("Spline adapter: %s"), Description));
+	Test.TestNull(TEXT("Spline adapter rejects before modifying aliased input"), Attempt(Live-&gt;GetEventParam_Implementation()));
+	Live = Cast&lt;TEvent&gt;(Before.ExpectSame(Test, Fixture, Probe));
+	ExpectMatrixImplementation(Test, Live, Original);
+}</span>
+
+struct FMatrixTransformDelegateCleanup
+{
+	FMatrixTransformDelegateCleanup(USceneComponent* InComponent, FDelegateHandle InHandle)
+		: Identity(InComponent), Handle(InHandle) {}
+	~FMatrixTransformDelegateCleanup() { Remove(); }
+	void Remove()
+	{
+		if (auto* Component = Cast&lt;USceneComponent&gt;(Identity.Get())) { Component-&gt;TransformUpdated.Remove(Handle); }
+		Handle.Reset();
+	}
+	FWeakObjectPtr Identity;
+	FDelegateHandle Handle;
+};
+}
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenNameSplineAliasTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.TypedNameMatrix.SplineAdapterAliases", NamedMatrixFlags)</span>
+
+bool FHorizonTweenNameSplineAliasTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	FMatrixWorld OwnedWorld(*this);
+	FMatrixSystem Fixture(*this, OwnedWorld.World.Get());
+	if (!Fixture.System) { return false; }
+	FMatrixActor SourceA(*this, OwnedWorld.World.Get()), SourceB(*this, OwnedWorld.World.Get());
+	if (!SourceA.Root || !SourceB.Root) { return false; }
+	auto* SplineA = AddMatrixSpline(SourceA.Actor);
+	auto* SplineB = AddMatrixSpline(SourceB.Actor);</span>
+	const float UnusedSplineDuration = SplineB-&gt;Duration;
+<span style = "background-color:#fdd">	TStrongObjectPtr&lt;UImage&gt; Widget(NewObject&lt;UImage&gt;(OwnedWorld.World.Get()));
+	auto BaseParam = MatrixParam(TEXT("BaseSpline"));
+	auto ActorParam = MatrixParam(TEXT("ActorSpline"));
+	auto SceneParam = MatrixParam(TEXT("SceneSpline"));
+	auto WidgetParam = MatrixParam(TEXT("WidgetSpline"));
+	FHorizonTweenEventSplinePathParameters BaseImpl;
+	FHorizonTweenEventActorMoveSplinePathParameters ActorImpl;
+	FHorizonTweenEventSceneComponentMoveSplinePathParameters SceneImpl;
+	FHorizonTweenEventWidgetMoveSplinePathParameters WidgetImpl;
+	BaseImpl.SplineComponent = SplineA;
+	ActorImpl.SplineComponent = SplineA;
+	SceneImpl.SplineComponent = SplineA;
+	WidgetImpl.SplineComponent = SplineA;
+	TStrongObjectPtr&lt;UHorizonTweenSplinePathEvent&gt; Base(Fixture.System-&gt;CreateTweenSplinePathEventWithParam(BaseParam, BaseImpl));
+	TStrongObjectPtr&lt;UHorizonTweenActorMoveSplinePathEvent&gt; Actor(Fixture.System-&gt;CreateTweenActorMoveSplinePathEventWithParam(SourceA.Actor, ActorParam, ActorImpl));
+	TStrongObjectPtr&lt;UHorizonTweenSceneComponentMoveSplinePathEvent&gt; Scene(Fixture.System-&gt;CreateTweenSceneComponentMoveSplinePathEventWithParam(SourceA.Root, SceneParam, SceneImpl));
+	TStrongObjectPtr&lt;UHorizonTweenWidgetMoveSplinePathEvent&gt; WidgetEvent(Fixture.System-&gt;CreateTweenWidgetMoveSplinePathEventWithParam(Widget.Get(), WidgetParam, WidgetImpl));</span>
+	if (!TestNotNull(TEXT("Base spline event exists"), Base.Get()) || !TestNotNull(TEXT("Actor spline event exists"), Actor.Get()) ||
+<span style = "background-color:#fdd">		!TestNotNull(TEXT("Scene spline event exists"), Scene.Get()) || !TestNotNull(TEXT("Widget spline event exists"), WidgetEvent.Get())) { return false; }
+	FMatrixProbe BaseProbe(Base.Get()), ActorProbe(Actor.Get()), SceneProbe(Scene.Get()), WidgetProbe(WidgetEvent.Get());
+	RejectMatrixSplineAlias&lt;UHorizonTweenSplinePathEvent&gt;(*this, Fixture, BaseProbe, TEXT("Base/Actor"), [&amp;](auto&amp; Alias)</span>
+	{
+		return Fixture.System-&gt;CreateTweenSplinePathEventWithParamWithSplineActorAndParam(SourceB.Actor, BaseParam, Alias);
+	});
+<span style = "background-color:#fdd">	RejectMatrixSplineAlias&lt;UHorizonTweenSplinePathEvent&gt;(*this, Fixture, BaseProbe, TEXT("Base/Component"), [&amp;](auto&amp; Alias)</span>
+	{
+		return Fixture.System-&gt;CreateTweenSplinePathEventWithParamWithSplineComponentAndParam(SplineB, BaseParam, Alias);
+	});
+<span style = "background-color:#fdd">	RejectMatrixSplineAlias&lt;UHorizonTweenActorMoveSplinePathEvent&gt;(*this, Fixture, ActorProbe, TEXT("Actor/Actor"), [&amp;](auto&amp; Alias)</span>
+	{
+		return Fixture.System-&gt;CreateTweenActorMoveSplinePathEventWithSplineActorAndParam(SourceB.Actor, SourceB.Actor, ActorParam, Alias);
+	});
+<span style = "background-color:#fdd">	RejectMatrixSplineAlias&lt;UHorizonTweenActorMoveSplinePathEvent&gt;(*this, Fixture, ActorProbe, TEXT("Actor/Component"), [&amp;](auto&amp; Alias)</span>
+	{
+		return Fixture.System-&gt;CreateTweenActorMoveSplinePathEventWithSplineComponentAndParam(SourceB.Actor, SplineB, ActorParam, Alias);
+	});
+<span style = "background-color:#fdd">	RejectMatrixSplineAlias&lt;UHorizonTweenSceneComponentMoveSplinePathEvent&gt;(*this, Fixture, SceneProbe, TEXT("Scene/Actor"), [&amp;](auto&amp; Alias)</span>
+	{
+		return Fixture.System-&gt;CreateTweenSceneComponentMoveSplinePathEventWithSplineActorAndParam(SourceB.Root, SourceB.Actor, SceneParam, Alias);
+	});
+<span style = "background-color:#fdd">	RejectMatrixSplineAlias&lt;UHorizonTweenSceneComponentMoveSplinePathEvent&gt;(*this, Fixture, SceneProbe, TEXT("Scene/Component"), [&amp;](auto&amp; Alias)</span>
+	{
+		return Fixture.System-&gt;CreateTweenSceneComponentMoveSplinePathEventWithSplineComponentAndParam(SourceB.Root, SplineB, SceneParam, Alias);
+	});
+<span style = "background-color:#fdd">	RejectMatrixSplineAlias&lt;UHorizonTweenWidgetMoveSplinePathEvent&gt;(*this, Fixture, WidgetProbe, TEXT("Widget/Actor"), [&amp;](auto&amp; Alias)</span>
+	{
+		return Fixture.System-&gt;CreateTweenWidgetMoveSplinePathEventWithSplineActorAndParam(Widget.Get(), SourceB.Actor, WidgetParam, Alias);
+	});
+<span style = "background-color:#fdd">	RejectMatrixSplineAlias&lt;UHorizonTweenWidgetMoveSplinePathEvent&gt;(*this, Fixture, WidgetProbe, TEXT("Widget/Component"), [&amp;](auto&amp; Alias)</span>
+	{
+		return Fixture.System-&gt;CreateTweenWidgetMoveSplinePathEventWithSplineComponentAndParam(Widget.Get(), SplineB, WidgetParam, Alias);
+	});
+<span style = "background-color:#fdd">	TestEqual(TEXT("Rejected adapters leave the unused spline untouched"), SplineB-&gt;Duration, UnusedSplineDuration);
+	AdvanceMatrix(Fixture, Base.Get());
+	BaseProbe.ExpectCompletion(*this);
+	ActorProbe.ExpectCompletion(*this);
+	SceneProbe.ExpectCompletion(*this);
+	WidgetProbe.ExpectCompletion(*this);
+	TestEqual(TEXT("Four originals and no failed adapters are admitted"), Fixture.NativeAdds, 4);
+	TestEqual(TEXT("Reflected original admissions agree"), Fixture.DynamicAdd-&gt;FinishedCount, 4);
+	TestEqual(TEXT("Later ticks never use the rejected spline"), SplineB-&gt;Duration, UnusedSplineDuration);
+	ExpectMatrixDrained(*this, Fixture);
+	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenNameReentrantSetterTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.TypedNameMatrix.ReentrantSetterPreservesIncumbent", NamedMatrixFlags)</span>
+
+bool FHorizonTweenNameReentrantSetterTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	FMatrixWorld OwnedWorld(*this);
+	FMatrixSystem Fixture(*this, OwnedWorld.World.Get());
+	if (!Fixture.System) { return false; }
+	FMatrixActor Target(*this, OwnedWorld.World.Get());
+	if (!Target.Root) { return false; }
+	auto Param = MatrixParam(TEXT("ReentrantSetter"));
+	TStrongObjectPtr&lt;UHorizonTweenFloatEvent&gt; Incumbent;
+	TUniquePtr&lt;FMatrixProbe&gt; Probe;
+	TUniquePtr&lt;FMatrixSnapshot&gt; Snapshot;
+	FHorizonTweenEventFloatParameters OriginalImpl;
+	int32 TransformCallbacks = 0;
+	const FDelegateHandle Handle = Target.Root-&gt;TransformUpdated.AddLambda(</span>
+		[&amp;](USceneComponent*, EUpdateTransformFlags, ETeleportType)
+<span style = "background-color:#fdd">		{
+			if (++TransformCallbacks != 1) { return; }
+			Incumbent.Reset(Fixture.System-&gt;CreateTweenFloatFromToWithParam(Param, 4.0f, 9.0f));
+			if (TestNotNull(TEXT("Setter callback creates the sole incumbent"), Incumbent.Get()))</span>
+			{
+<span style = "background-color:#fdd">				Probe = MakeUnique&lt;FMatrixProbe&gt;(Incumbent.Get());
+				OriginalImpl = Incumbent-&gt;GetEventParam_Implementation();
+				Snapshot = MakeUnique&lt;FMatrixSnapshot&gt;(Fixture, Incumbent.Get(), *Probe);</span>
+			}
+<span style = "background-color:#fdd">		});
+	FMatrixTransformDelegateCleanup DelegateCleanup(Target.Root, Handle);
+	TestNull(TEXT("Outer Actor request rejects the callback-created occupied name before construction"),</span>
+		Fixture.System-&gt;CreateTweenActorMoveFromToWithParam(Target.Actor, Param, FVector(37.0f, 0.0f, 0.0f), FVector(111.0f, 0.0f, 0.0f)));
+<span style = "background-color:#fdd">	DelegateCleanup.Remove();
+	TestEqual(TEXT("The setter callback ran once"), TransformCallbacks, 1);
+	TestTrue(TEXT("Accepted boundary does not roll back the earlier setter"), Target.Root-&gt;GetRelativeLocation().Equals(FVector(37.0f, 0.0f, 0.0f)));
+	if (!Probe || !Snapshot) { return false; }
+	auto* Live = Cast&lt;UHorizonTweenFloatEvent&gt;(Snapshot-&gt;ExpectSame(*this, Fixture, *Probe));</span>
+	if (!Live) { return false; }
+<span style = "background-color:#fdd">	ExpectMatrixImplementation(*this, Live, OriginalImpl);
+	AdvanceMatrix(Fixture, Live);
+	Probe-&gt;ExpectCompletion(*this);
+	TestTrue(TEXT("The incumbent reaches its own endpoint"), FMath::IsNearlyEqual(Live-&gt;GetCurrentLerp(), 9.0f));
+	TestEqual(TEXT("Only the callback-created incumbent is admitted"), Fixture.NativeAdds, 1);
+	TestEqual(TEXT("Only the incumbent has reflected admission"), Fixture.DynamicAdd-&gt;FinishedCount, 1);
+	TestEqual(TEXT("The transform fixture delegate was removed before ticks"), TransformCallbacks, 1);
+	ExpectMatrixDrained(*this, Fixture);
+	return true;
+}</span>
+
+#endif // WITH_DEV_AUTOMATION_TESTS</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

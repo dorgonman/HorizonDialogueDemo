@@ -1,0 +1,190 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueAnimationTests.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "Test/HorizonDialogueAnimationTestTypes.h"
+#include "Test/HorizonDialogueGameInstanceTestTypes.h"
+#include "Animation/WidgetAnimation.h"
+#include "Animation/WidgetAnimationState.h"
+#include "Blueprint/WidgetBlueprintGeneratedClass.h"
+#include "Blueprint/WidgetTree.h"
+#include "Components/CanvasPanel.h"
+#include "Engine/World.h"
+#include "EntitySystem/MovieSceneEntitySystemRunner.h"
+#include "HorizonDialogueEngineProxy.h"
+#include "Event/Widget/HorizonDialogueEventDisplayUserWidget.h"
+#include "Misc/AutomationTest.h"
+#include "MovieScene.h"
+#include "Tests/EnsureScope.h"
+#include "UObject/Package.h"
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueSharedAnimationPlaybackTest,
+	"Plugin.UnitTests.HorizonDialogue.Event.SharedAnimationPlayback",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)</span>
+
+bool FHorizonDialogueSharedAnimationPlaybackTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#dfd">{
+	FScopedHorizonDialogueGameInstance Fixture(false);
+	UWorld* World = Fixture.GetWorld();
+	if (!TestNotNull(TEXT("Game world exists"), World))</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	AHorizonDialogueAnimationTestScene* Scene = World-&gt;SpawnActorDeferred&lt;AHorizonDialogueAnimationTestScene&gt;(</span>
+		AHorizonDialogueAnimationTestScene::StaticClass(), FTransform::Identity);
+<span style = "background-color:#dfd">	Scene-&gt;TweenSystemClass = nullptr;
+	Scene-&gt;FinishSpawning(FTransform::Identity);</span>
+
+<span style = "background-color:#dfd">	UWidgetBlueprintGeneratedClass* WidgetClass = NewObject&lt;UWidgetBlueprintGeneratedClass&gt;(</span>
+		GetTransientPackage(), NAME_None, RF_Transient);
+<span style = "background-color:#dfd">	WidgetClass-&gt;SetSuperStruct(UHorizonDialogueAnimationTestWidget::StaticClass());
+	WidgetClass-&gt;ClassWithin = UHorizonDialogueAnimationTestWidget::StaticClass()-&gt;ClassWithin;
+	WidgetClass-&gt;ClassFlags |= CLASS_CompiledFromBlueprint;
+	WidgetClass-&gt;Bind();
+	WidgetClass-&gt;StaticLink(true);
+	UWidgetAnimation* Animation = NewObject&lt;UWidgetAnimation&gt;(WidgetClass, NAME_None, RF_Transient);
+	Animation-&gt;MovieScene = NewObject&lt;UMovieScene&gt;(Animation, TEXT("TestPlayback"), RF_Transient);
+	Animation-&gt;MovieScene-&gt;SetTickResolutionDirectly(FFrameRate(24, 1));
+	Animation-&gt;MovieScene-&gt;SetDisplayRate(FFrameRate(24, 1));
+	Animation-&gt;MovieScene-&gt;SetPlaybackRange(0, 240);
+	WidgetClass-&gt;Animations.Add(Animation);
+	WidgetClass-&gt;GetDefaultObject();
+	WidgetClass-&gt;UpdateCustomPropertyListForPostConstruction();</span>
+
+<span style = "background-color:#dfd">	UHorizonDialogueAnimationTestWidget* Root = NewObject&lt;UHorizonDialogueAnimationTestWidget&gt;(World, WidgetClass);
+	Root-&gt;WidgetTree = NewObject&lt;UWidgetTree&gt;(Root, NAME_None, RF_Transient);
+	UCanvasPanel* Canvas = Root-&gt;WidgetTree-&gt;ConstructWidget&lt;UCanvasPanel&gt;();
+	Root-&gt;WidgetTree-&gt;RootWidget = Canvas;
+	UHorizonDialogueAnimationTestWidget* Nested = NewObject&lt;UHorizonDialogueAnimationTestWidget&gt;(</span>
+		Root-&gt;WidgetTree, WidgetClass, TEXT("NestedAnimationWidget"));
+<span style = "background-color:#dfd">	Nested-&gt;WidgetTree = NewObject&lt;UWidgetTree&gt;(Nested, NAME_None, RF_Transient);
+	Nested-&gt;WidgetTree-&gt;RootWidget = Nested-&gt;WidgetTree-&gt;ConstructWidget&lt;UCanvasPanel&gt;();
+	Canvas-&gt;AddChild(Nested);
+	Scene-&gt;SetTestWidget(Root);</span>
+
+<span style = "background-color:#dfd">	UHorizonDialogueAnimationTestEvent* Event = NewObject&lt;UHorizonDialogueAnimationTestEvent&gt;(Scene);
+	Event-&gt;Init(Scene-&gt;DialogueEngineComponent);
+	FHorizonDialogueEventUserWidgetParameters&amp; Param = Event-&gt;GetDialogueEventParam().DialogueEventUserWidgetList.AddDefaulted_GetRef();
+	Param.UserWidget = Root;
+	Param.UserWidgetClass = WidgetClass;
+	Param.WidgetName = Nested-&gt;GetFName();
+	Param.UserWidgetAnimeName = TEXT("TestPlayback");
+	Param.StartAtTime = 2.0f;
+	Param.NumLoopsToPlay = 3;
+	Param.PlayMode = EUMGSequencePlayMode::Reverse;
+	Param.PlaybackSpeed = 2.0f;</span>
+
+	const auto Flush = [](const TSharedPtr&lt;FWidgetAnimationState&gt;&amp; State)
+<span style = "background-color:#dfd">	{
+		if (const auto Playback = State-&gt;GetSharedPlaybackState())</span>
+		{
+<span style = "background-color:#dfd">			if (const auto Runner = Playback-&gt;GetRunner())</span>
+			{
+<span style = "background-color:#dfd">				Runner-&gt;Flush();
+			}
+		}
+	};</span>
+	const auto VerifyPlayback = [this, &amp;Flush, Animation](UHorizonDialogueAnimationTestWidget* Widget)
+<span style = "background-color:#dfd">	{
+		const TSharedPtr&lt;FWidgetAnimationState&gt; State = Widget-&gt;FindAnimationState(Animation);
+		if (!TestTrue(TEXT("Real animation state exists"), State.IsValid()))</span>
+		{
+			return;
+		}
+<span style = "background-color:#dfd">		Flush(State);
+		TestFalse(TEXT("Reverse mode reaches UMG"), State-&gt;IsPlayingForward());
+		TestTrue(TEXT("Nonzero reverse start reaches UMG"), FMath::IsNearlyEqual(State-&gt;GetCurrentTime().AsSeconds(), 8.0, 0.05));
+		int32 FinishedCount = 0;
+		const FDelegateHandle Handle = State-&gt;GetOnWidgetAnimationFinished().AddLambda(</span>
+			[&amp;FinishedCount](FWidgetAnimationState&amp;) { ++FinishedCount; });
+<span style = "background-color:#dfd">		State-&gt;Tick(0.25f);
+		Flush(State);
+		TestTrue(TEXT("Double speed advances half a second"), FMath::IsNearlyEqual(State-&gt;GetCurrentTime().AsSeconds(), 7.5, 0.05));
+		State-&gt;Tick(4.0f);
+		Flush(State);
+		TestEqual(TEXT("First loop does not finish"), FinishedCount, 0);
+		State-&gt;Tick(5.0f);
+		Flush(State);
+		TestEqual(TEXT("Second loop does not finish"), FinishedCount, 0);
+		State-&gt;Tick(5.0f);
+		Flush(State);
+		TestEqual(TEXT("Third loop finishes exactly once"), FinishedCount, 1);
+		State-&gt;GetOnWidgetAnimationFinished().Remove(Handle);
+		Widget-&gt;StopAllAnimations();
+	};</span>
+
+<span style = "background-color:#dfd">	for (const bool bRoot : {true, false})</span>
+	{
+		Param.bUseRootUserWidget = bRoot;
+<span style = "background-color:#dfd">		UHorizonDialogueAnimationTestWidget* Target = bRoot ? Root : Nested;
+		Param.bPlayUserWidgetAnimation = false;
+		Event-&gt;ApplyWidgetParameters(true);
+		TestFalse(TEXT("Disabled option does not play"), Target-&gt;IsAnimationPlaying(Animation));</span>
+		Param.bPlayUserWidgetAnimation = true;
+<span style = "background-color:#dfd">		Param.UserWidgetAnimeName = TEXT("MissingAnimation");
+		Event-&gt;ApplyWidgetParameters(true);
+		TestFalse(TEXT("Missing animation does not play"), Target-&gt;IsAnimationPlaying(Animation));
+		Param.UserWidgetAnimeName = TEXT("TestPlayback");
+		Event-&gt;ApplyWidgetParameters(true);
+		if (!bRoot)</span>
+		{
+<span style = "background-color:#dfd">			TestEqual(TEXT("Shared nested visibility is preserved"), Nested-&gt;GetVisibility(), ESlateVisibility::HitTestInvisible);</span>
+		}
+<span style = "background-color:#dfd">		VerifyPlayback(Target);</span>
+	}
+
+<span style = "background-color:#dfd">	Scene-&gt;SetTestWidget(nullptr);
+	Param.bUseRootUserWidget = true;
+	Event-&gt;ApplyWidgetParameters(true);
+	TestFalse(TEXT("Missing root widget does not play"), Root-&gt;IsAnimationPlaying(Animation));
+	Scene-&gt;SetTestWidget(Root);</span>
+	Param.bUseRootUserWidget = false;
+<span style = "background-color:#dfd">	Param.WidgetName = TEXT("MissingWidget");</span>
+	{
+<span style = "background-color:#dfd">		FEnsureScope ExpectedMissingWidget("oops! can't find UUserWidget, WidgetName: MissingWidget");
+		Event-&gt;ApplyWidgetParameters(true);
+		TestEqual(TEXT("Missing nested widget retains its diagnostic"), ExpectedMissingWidget.GetCount(), 1);
+	}
+	TestFalse(TEXT("Missing nested widget does not play"), Nested-&gt;IsAnimationPlaying(Animation));</span>
+
+	Param.bUseRootUserWidget = true;
+<span style = "background-color:#dfd">	UHorizonDialogueAnimationTestWidget* DedicatedWidget = NewObject&lt;UHorizonDialogueAnimationTestWidget&gt;(World, WidgetClass);
+	DedicatedWidget-&gt;WidgetTree = NewObject&lt;UWidgetTree&gt;(DedicatedWidget, NAME_None, RF_Transient);
+	DedicatedWidget-&gt;WidgetTree-&gt;RootWidget = DedicatedWidget-&gt;WidgetTree-&gt;ConstructWidget&lt;UCanvasPanel&gt;();
+	UHorizonDialogueEventDisplayUserWidget* Dedicated = UHorizonDialogueEngineProxy::CreateDialogueUserWidget(</span>
+		Scene, Param, DedicatedWidget);
+<span style = "background-color:#dfd">	if (TestNotNull(TEXT("Dedicated event exists"), Dedicated))</span>
+	{
+<span style = "background-color:#dfd">		Dedicated-&gt;Init(Scene-&gt;DialogueEngineComponent);
+		Dedicated-&gt;Processing(0.0f);
+		VerifyPlayback(DedicatedWidget);</span>
+	}
+<span style = "background-color:#dfd">	return true;
+}</span>
+
+#endif</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

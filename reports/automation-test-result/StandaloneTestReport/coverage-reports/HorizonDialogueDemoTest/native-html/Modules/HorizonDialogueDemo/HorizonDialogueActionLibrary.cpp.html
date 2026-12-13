@@ -1,0 +1,2233 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueActionLibrary.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved. 
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#include "HorizonDialogueActionLibrary.h"
+#include "HorizonDialoguePrivate.h"
+#include "Actor/Scene/HorizonDialogueScene.h"
+#include "Event/HorizonDialogueEvent.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonDialogueActionLibrary)
+#if 1 // CreateTweenActorTweenEvent
+
+
+UHorizonTweenActorMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorMoveFromToEventWithParam(
+	AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent,
+	AActor* InTarget, const FHorizonTweenEventParameters&amp; Param,
+	UPARAM(ref) FHorizonTweenEventActorMoveFromToParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorMoveFromToEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+UHorizonTweenActorRotatorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorRotatorFromToEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventActorRotatorFromToParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorRotatorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorRotatorFromToEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorScaleFromToEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventActorScaleFromToParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorScaleFromToEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorColorFromToEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventActorColorFromToParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorColorFromToEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorMoveSplinePathEvent* UHorizonDialogueActionLibrary::CreateTweenActorMoveSplinePathEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventActorMoveSplinePathParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorMoveSplinePathEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorMoveSplinePathEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+
+
+UHorizonTweenActorMoveSplinePathEvent* UHorizonDialogueActionLibrary::CreateTweenActorMoveSplinePathEventWithSplineActorAndParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, AActor* InActorWithSplineComponent, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventActorMoveSplinePathParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorMoveSplinePathEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorMoveSplinePathEventWithSplineActorAndParam(InTarget, InActorWithSplineComponent, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+UHorizonTweenActorMoveSplinePathEvent* UHorizonDialogueActionLibrary::CreateTweenActorMoveSplinePathEventWithSplineComponentAndParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, USplineComponent* InSplineComponent, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventActorMoveSplinePathParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorMoveSplinePathEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorMoveSplinePathEventWithSplineComponentAndParam(InTarget, InSplineComponent, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorShake(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, float Duration /*= 0.1f*/, int32 NumOfLoop /*= 0*/, FVector ShakeDelta /*= FVector(10.0f, 10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorShake(InTarget, Duration, NumOfLoop, ShakeDelta);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorShakeWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FVector ShakeDelta /*= FVector(10.0f, 10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorShakeWithParam(InTarget, Param, ShakeDelta);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorScaleIn(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorScaleIn(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorScaleOut(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorScaleOut(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorScaleInOut(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorScaleInOut(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorScaleFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FVector ScaleFrom /*= FVector::ZeroVector*/, FVector ScaleTo /*= FVector(1.0f, 1.0f, 1.0f)*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorScaleFromToWithParam(InTarget, Param, ScaleFrom, ScaleTo);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorRotatorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorRotatorFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FRotator RotateFrom /*= FRotator::ZeroRotator*/, FRotator RotateTo /*= FRotator(0.0f, 360.0f, 0.0f)*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorRotatorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorRotatorFromToWithParam(InTarget, Param, RotateFrom, RotateTo);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorMoveFromTo(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, FVector MoveFrom, FVector MoveTo, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorMoveFromTo(InTarget, MoveFrom, MoveTo, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorMoveFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FVector MoveFrom, FVector MoveTo)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorMoveFromToWithParam(InTarget, Param, MoveFrom, MoveTo);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorColorFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FLinearColor ColorFrom, FLinearColor ColorTo)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorColorFromToWithParam(InTarget, Param, ColorFrom, ColorTo);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorFadeFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, float AlphaFrom /*= 0.0f*/, float AlphaTo /*= 1.0f*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorFadeFromToWithParam(InTarget, Param, AlphaFrom, AlphaTo);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorFadeIn(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorFadeIn(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorFadeOut(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorFadeOut(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenActorColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenActorFadeInOut(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenActorColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenActorFadeInOut(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+
+#endif // CreateTweenActorTweenEvent
+
+
+#if 1 // CreateSceneComponentTweenEvent
+UHorizonTweenSceneComponentMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentMoveFromToEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventSceneComponentMoveFromToParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentMoveFromToEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentRotatorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentRotatorFromToEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventSceneComponentRotatorFromToParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentRotatorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentRotatorFromToEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentScaleFromToEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventSceneComponentScaleFromToParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentScaleFromToEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentColorFromToEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventSceneComponentColorFromToParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentColorFromToEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentMoveSplinePathEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentMoveSplinePathEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventSceneComponentMoveSplinePathParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentMoveSplinePathEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentMoveSplinePathEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentMoveSplinePathEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentMoveSplinePathEventWithSplineActorAndParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, AActor* InActorWithSplineComponent, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventSceneComponentMoveSplinePathParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentMoveSplinePathEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentMoveSplinePathEventWithSplineActorAndParam(InTarget, InActorWithSplineComponent, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentMoveSplinePathEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentMoveSplinePathEventWithSplineComponentAndParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, USplineComponent* InSplineComponent, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventSceneComponentMoveSplinePathParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentMoveSplinePathEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentMoveSplinePathEventWithSplineComponentAndParam(InTarget, InSplineComponent, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentShake(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, float Duration /*= 0.1f*/, int32 NumOfLoop /*= 0*/, FVector ShakeDelta /*= FVector(10.0f, 10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentShake(InTarget, Duration, NumOfLoop, ShakeDelta);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentShakeWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FVector ShakeDelta /*= FVector(10.0f, 10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentShakeWithParam(InTarget, Param, ShakeDelta);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentScaleIn(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentScaleIn(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentScaleOut(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentScaleOut(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentScaleInOut(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentScaleInOut(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentScaleFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FVector ScaleFrom /*= FVector::ZeroVector*/, FVector ScaleTo /*= FVector(1.0f, 1.0f, 1.0f)*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentScaleFromToWithParam(InTarget, Param, ScaleFrom, ScaleTo);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentRotatorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentRotatorFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FRotator RotateFrom /*= FRotator::ZeroRotator*/, FRotator RotateTo /*= FRotator(0.0f, 360.0f, 0.0f)*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentRotatorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentRotatorFromToWithParam(InTarget, Param, RotateFrom, RotateTo);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentMoveFromTo(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, FVector MoveFrom, FVector MoveTo, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentMoveFromTo(InTarget, MoveFrom, MoveTo, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentMoveFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FVector MoveFrom, FVector MoveTo)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentMoveFromToWithParam(InTarget, Param, MoveFrom, MoveTo);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentColorFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FLinearColor ColorFrom, FLinearColor ColorTo)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentColorFromToWithParam(InTarget, Param, ColorFrom, ColorTo);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentFadeFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, float AlphaFrom /*= 0.0f*/, float AlphaTo /*= 1.0f*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentFadeFromToWithParam(InTarget, Param, AlphaFrom, AlphaTo);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentFadeIn(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentFadeIn(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentFadeOut(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentFadeOut(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSceneComponentColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenSceneComponentFadeInOut(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USceneComponent* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSceneComponentColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenSceneComponentFadeInOut(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+#endif //CreateSceneComponentTweenEvent
+
+#if 1 //CreateWidgetTweenEvent
+
+UHorizonTweenWidgetMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetMoveFromToEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventWidgetMoveFromToParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetMoveFromToEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetRotatorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetRotatorFromToEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventWidgetRotatorFromToParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetRotatorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetRotatorFromToEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetScaleFromToEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventWidgetScaleFromToParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetScaleFromToEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetSheerFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetSheerFromToEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventWidgetSheerFromToParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetSheerFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetSheerFromToEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetColorFromToEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventWidgetColorFromToParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetColorFromToEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetMoveSplinePathEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetMoveSplinePathEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventWidgetMoveSplinePathParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetMoveSplinePathEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetMoveSplinePathEventWithParam(InTarget, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetMoveSplinePathEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetMoveSplinePathEventWithSplineActorAndParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, AActor* InWidgetWithSplineComponent, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventWidgetMoveSplinePathParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetMoveSplinePathEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetMoveSplinePathEventWithSplineActorAndParam(InTarget, InWidgetWithSplineComponent, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetMoveSplinePathEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetMoveSplinePathEventWithSplineComponentAndParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, USplineComponent* InSplineComponent, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventWidgetMoveSplinePathParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetMoveSplinePathEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetMoveSplinePathEventWithSplineComponentAndParam(InTarget, InSplineComponent, Param, ParamImpl);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetShake(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, float Duration /*= 0.1f*/, int32 NumOfLoop /*= 0*/, FVector2D ShakeDelta /*= FVector2D(10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetShake(InTarget, Duration, NumOfLoop, ShakeDelta);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetShakeWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FVector2D ShakeDelta /*= FVector2D(10.0f, 10.0f)*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetShakeWithParam(InTarget, Param, ShakeDelta);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetScaleIn(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetScaleIn(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetScaleOut(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetScaleOut(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetScaleInOut(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetScaleInOut(InTarget, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetScaleFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetScaleFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FVector2D ScaleFrom /*= FVector2D::ZeroVector*/, FVector2D ScaleTo /*= FVector2D(1.0f, 1.0f)*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetScaleFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetScaleFromToWithParam(InTarget, Param, ScaleFrom, ScaleTo);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetRotatorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetRotatorFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, float RotateFrom /*= 0.0f*/, float RotateTo /*= 360.0f*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetRotatorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetRotatorFromToWithParam(InTarget, Param, RotateFrom, RotateTo);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetMoveFromTo(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, FVector2D MoveFrom, FVector2D MoveTo, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetMoveFromTo(InTarget, MoveFrom, MoveTo, Duration, NumOfLoop);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetMoveFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetMoveFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FVector2D MoveFrom, FVector2D MoveTo)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetMoveFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetMoveFromToWithParam(InTarget, Param, MoveFrom, MoveTo);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetSheerFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetSheerFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FVector2D SheerFrom, FVector2D SheerTo)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetSheerFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+			if (pTweenSystem)</span>
+			{
+<span style = "background-color:#fdd">				pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetSheerFromToWithParam(InTarget, Param, SheerFrom, SheerTo);
+				DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetColorFromToWithParam(
+	AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, 
+	UWidget* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, FLinearColor ColorFrom, FLinearColor ColorTo)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pDialogueWidget = Cast&lt;UHorizonDialogueMsgTextBlock&gt;(InTarget);</span>
+			if (pDialogueWidget)
+			{
+<span style = "background-color:#fdd">				auto pEvent = CreateTweenLinearColorFromToWithParam(DialogueScene, </span>
+									DialogueEvent,Param, ColorFrom, ColorTo);
+<span style = "background-color:#fdd">				if (pEvent)</span>
+				{
+<span style = "background-color:#fdd">					pEvent-&gt;OnTweenUpdateNative.AddWeakLambda(DialogueScene, [pEvent, pDialogueWidget](UHorizonTweenEvent* InTweenEvent)</span>
+					{
+						pDialogueWidget-&gt;SetColorAndOpacity(pEvent-&gt;GetCurrentLerp());
+					});
+				}
+			}
+			else
+			{
+<span style = "background-color:#fdd">				auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+				if (pTweenSystem)</span>
+				{
+<span style = "background-color:#fdd">					pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetColorFromToWithParam(InTarget, Param, ColorFrom, ColorTo);
+					DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+				}
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetFadeFromToWithParam(
+		AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent,
+		UWidget* InTarget, UPARAM(ref) FHorizonTweenEventParameters&amp; Param, float AlphaFrom /*= 0.0f*/, float AlphaTo /*= 1.0f*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenWidgetColorFromToEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pDialogueWidget = Cast&lt;UHorizonDialogueMsgTextBlock&gt;(InTarget);</span>
+			if (pDialogueWidget)
+			{
+<span style = "background-color:#fdd">				FLinearColor colorFrom = pDialogueWidget-&gt;ColorAndOpacity.GetSpecifiedColor();</span>
+				colorFrom.A = AlphaFrom;
+<span style = "background-color:#fdd">				FLinearColor colorTo = pDialogueWidget-&gt;ColorAndOpacity.GetSpecifiedColor();</span>
+				colorTo.A = AlphaTo;
+<span style = "background-color:#fdd">				CreateTweenWidgetColorFromToWithParam(DialogueScene, DialogueEvent, InTarget, Param, colorFrom, colorTo);</span>
+			}
+			else
+			{
+<span style = "background-color:#fdd">				auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+				if (pTweenSystem)</span>
+				{
+<span style = "background-color:#fdd">					pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetFadeFromToWithParam(InTarget, Param, AlphaFrom, AlphaTo);
+					DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+				}
+			}
+		}
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenWidgetColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetFadeIn(
+	AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent,
+	UWidget* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	UHorizonTweenWidgetColorFromToEvent* pTweenEvent = nullptr;
+	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pDialogueWidget = Cast&lt;UHorizonDialogueMsgTextBlock&gt;(InTarget);</span>
+			if(pDialogueWidget)
+			{
+<span style = "background-color:#fdd">				FHorizonTweenEventParameters param;</span>
+				param.Duration = Duration;
+<span style = "background-color:#fdd">				param.NumOfLoop = NumOfLoop;
+				param.PlayMode = EHorizonTweenPlayMode::Forward;
+				CreateTweenWidgetFadeFromToWithParam(DialogueScene, DialogueEvent, InTarget, param, 0.0f, 1.0f);
+			}</span>
+			else
+			{ 
+<span style = "background-color:#fdd">				auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+				if (pTweenSystem)</span>
+				{
+<span style = "background-color:#fdd">					pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetFadeIn(InTarget, Duration, NumOfLoop);
+					DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+				}
+			}
+<span style = "background-color:#fdd">		}</span>
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+	return pTweenEvent;
+<span style = "background-color:#fdd">}</span>
+
+
+
+UHorizonTweenWidgetColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetFadeOut(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	UHorizonTweenWidgetColorFromToEvent* pTweenEvent = nullptr;
+	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		auto pDialogueWidget = Cast&lt;UHorizonDialogueMsgTextBlock&gt;(InTarget);</span>
+		if (pDialogueWidget)
+		{
+<span style = "background-color:#fdd">			FHorizonTweenEventParameters param;</span>
+			param.Duration = Duration;
+<span style = "background-color:#fdd">			param.NumOfLoop = NumOfLoop;
+			param.PlayMode = EHorizonTweenPlayMode::Forward;
+			CreateTweenWidgetFadeFromToWithParam(DialogueScene, DialogueEvent, InTarget, param, 1.0f, 0.0f);
+		}</span>
+		else
+		{
+			if (InTarget)
+			{
+<span style = "background-color:#fdd">				auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+				if (pTweenSystem)</span>
+				{
+<span style = "background-color:#fdd">					pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetFadeOut(InTarget, Duration, NumOfLoop);
+					DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+				}
+<span style = "background-color:#fdd">			}</span>
+			else
+			{
+<span style = "background-color:#fdd">				ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+			}
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+	return pTweenEvent;
+<span style = "background-color:#fdd">}</span>
+
+UHorizonTweenWidgetColorFromToEvent* UHorizonDialogueActionLibrary::CreateTweenWidgetFadeInOut(
+		AHorizonDialogueScene* DialogueScene, 
+		UHorizonDialogueEvent* DialogueEvent, UWidget* InTarget, float Duration /*= 1.0f*/, int32 NumOfLoop /*= 1*/)
+<span style = "background-color:#fdd">{
+	UHorizonTweenWidgetColorFromToEvent* pTweenEvent = nullptr;
+	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (InTarget)</span>
+		{
+<span style = "background-color:#fdd">			auto pDialogueWidget = Cast&lt;UHorizonDialogueMsgTextBlock&gt;(InTarget);</span>
+			if (pDialogueWidget)
+			{
+<span style = "background-color:#fdd">				FHorizonTweenEventParameters param;</span>
+				param.Duration = Duration;
+<span style = "background-color:#fdd">				param.NumOfLoop = NumOfLoop;
+				param.PlayMode = EHorizonTweenPlayMode::PingPong;
+				CreateTweenWidgetFadeFromToWithParam(DialogueScene, DialogueEvent, InTarget, param, 0.0f, 1.0f);
+			}</span>
+			else
+			{
+<span style = "background-color:#fdd">				auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+				if (pTweenSystem)</span>
+				{
+<span style = "background-color:#fdd">					pTweenEvent = pTweenSystem-&gt;CreateTweenWidgetFadeInOut(InTarget, Duration, NumOfLoop);
+					DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+				}
+			}
+<span style = "background-color:#fdd">		}</span>
+		else
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("InTarget is nullptr"));</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+	return pTweenEvent;
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+#endif //CreateWidgetTweenEvent
+
+
+#if 1 //CreateBaseTypeTweenEvent
+UHorizonTweenFloatEvent* UHorizonDialogueActionLibrary::CreateTweenFloatEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventFloatParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenFloatEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+		if (pTweenSystem)</span>
+		{
+<span style = "background-color:#fdd">			pTweenEvent = pTweenSystem-&gt;CreateTweenFloatEventWithParam(Param, ParamImpl);
+			DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+		}
+
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenFloatEvent* UHorizonDialogueActionLibrary::CreateTweenFloatFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, const FHorizonTweenEventParameters&amp; Param, float TweenFrom, float TweenTo)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenFloatEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+		if (pTweenSystem)</span>
+		{
+<span style = "background-color:#fdd">			pTweenEvent = pTweenSystem-&gt;CreateTweenFloatFromToWithParam(Param, TweenFrom, TweenTo);
+			DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+		}
+
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenVectorEvent* UHorizonDialogueActionLibrary::CreateTweenVectorEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventVectorParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenVectorEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+		if (pTweenSystem)</span>
+		{
+<span style = "background-color:#fdd">			pTweenEvent = pTweenSystem-&gt;CreateTweenVectorEventWithParam(Param, ParamImpl);
+			DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+		}
+
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenVectorEvent* UHorizonDialogueActionLibrary::CreateTweenVectorFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, const FHorizonTweenEventParameters&amp; Param, FVector TweenFrom, FVector TweenTo)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenVectorEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+		if (pTweenSystem)</span>
+		{
+<span style = "background-color:#fdd">			pTweenEvent = pTweenSystem-&gt;CreateTweenVectorFromToWithParam(Param, TweenFrom, TweenTo);
+			DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+		}
+
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenVector2DEvent* UHorizonDialogueActionLibrary::CreateTweenVector2DEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventWidgetVector2DParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenVector2DEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+		if (pTweenSystem)</span>
+		{
+<span style = "background-color:#fdd">			pTweenEvent = pTweenSystem-&gt;CreateTweenVector2DEventWithParam(Param, ParamImpl);
+			DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+		}
+
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenVector2DEvent* UHorizonDialogueActionLibrary::CreateTweenVector2DFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, const FHorizonTweenEventParameters&amp; Param, FVector2D TweenFrom, FVector2D TweenTo)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenVector2DEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+		if (pTweenSystem)</span>
+		{
+<span style = "background-color:#fdd">			pTweenEvent = pTweenSystem-&gt;CreateTweenVector2DFromToWithParam(Param, TweenFrom, TweenTo);
+			DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+		}
+
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenLinearColorEvent* UHorizonDialogueActionLibrary::CreateTweenLinearColorEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventLinearColorParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenLinearColorEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+		if (pTweenSystem)</span>
+		{
+<span style = "background-color:#fdd">			pTweenEvent = pTweenSystem-&gt;CreateTweenLinearColorEventWithParam(Param, ParamImpl);
+			DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+		}
+
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenLinearColorEvent* UHorizonDialogueActionLibrary::CreateTweenLinearColorFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, const FHorizonTweenEventParameters&amp; Param, FLinearColor TweenFrom /*= FLinearColor::White*/, FLinearColor TweenTo /*= FLinearColor::Black*/)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenLinearColorEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+		if (pTweenSystem)</span>
+		{
+<span style = "background-color:#fdd">			pTweenEvent = pTweenSystem-&gt;CreateTweenLinearColorFromToWithParam(Param, TweenFrom, TweenTo);
+			DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+		}
+
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenRotatorEvent* UHorizonDialogueActionLibrary::CreateTweenRotatorEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventRotatorParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenRotatorEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+		if (pTweenSystem)</span>
+		{
+<span style = "background-color:#fdd">			pTweenEvent = pTweenSystem-&gt;CreateTweenRotatorEventWithParam(Param, ParamImpl);
+			DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+		}
+
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenRotatorEvent* UHorizonDialogueActionLibrary::CreateTweenRotatorFromToWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, const FHorizonTweenEventParameters&amp; Param, FRotator TweenFrom, FRotator TweenTo)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenRotatorEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+		if (pTweenSystem)</span>
+		{
+<span style = "background-color:#fdd">			pTweenEvent = pTweenSystem-&gt;CreateTweenRotatorFromToWithParam(Param, TweenFrom, TweenTo);
+			DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+		}
+
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSplinePathEvent* UHorizonDialogueActionLibrary::CreateTweenSplinePathEventWithParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventSplinePathParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSplinePathEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+		if (pTweenSystem)</span>
+		{
+<span style = "background-color:#fdd">			pTweenEvent = pTweenSystem-&gt;CreateTweenSplinePathEventWithParam(Param, ParamImpl);
+			DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+		}
+
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSplinePathEvent* UHorizonDialogueActionLibrary::CreateTweenSplinePathEventWithParamWithSplineActorAndParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, AActor* InActorWithSplineComponent, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventSplinePathParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSplinePathEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+		if (pTweenSystem)</span>
+		{
+<span style = "background-color:#fdd">			pTweenEvent = pTweenSystem-&gt;CreateTweenSplinePathEventWithParamWithSplineActorAndParam(InActorWithSplineComponent, Param, ParamImpl);
+			DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+
+
+UHorizonTweenSplinePathEvent* UHorizonDialogueActionLibrary::CreateTweenSplinePathEventWithParamWithSplineComponentAndParam(AHorizonDialogueScene* DialogueScene, UHorizonDialogueEvent* DialogueEvent, USplineComponent* InSplineComponent, const FHorizonTweenEventParameters&amp; Param, UPARAM(ref) FHorizonTweenEventSplinePathParameters&amp; ParamImpl)
+<span style = "background-color:#fdd">{</span>
+	UHorizonTweenSplinePathEvent* pTweenEvent = nullptr;
+<span style = "background-color:#fdd">	if (DialogueScene &amp;&amp; DialogueEvent)</span>
+	{
+<span style = "background-color:#fdd">		auto pTweenSystem = DialogueScene-&gt;GetTweenSystem();
+		if (pTweenSystem)</span>
+		{
+<span style = "background-color:#fdd">			pTweenEvent = pTweenSystem-&gt;CreateTweenSplinePathEventWithParamWithSplineComponentAndParam(InSplineComponent, Param, ParamImpl);
+			DialogueEvent-&gt;AddTweenEvent(pTweenEvent);</span>
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		ensureMsgf(false, TEXT("Invalidated World Context, you need call this function in AHorizonDialogueScene"));</span>
+	}
+
+<span style = "background-color:#fdd">	return pTweenEvent;
+}</span>
+#endif // CreateBaseTypeTweenEvent</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

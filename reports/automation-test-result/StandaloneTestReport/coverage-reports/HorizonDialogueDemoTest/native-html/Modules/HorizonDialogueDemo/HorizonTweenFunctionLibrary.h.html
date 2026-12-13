@@ -1,0 +1,766 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenFunctionLibrary.h</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#pragma once
+
+// Engine
+#include "Kismet/BlueprintFunctionLibrary.h"
+#include "Misc/EngineVersionComparison.h"
+
+// UMG
+#include "Components/TextBlock.h"
+
+// HorizonTween
+#include "Param/HorizonTweenEventParam.h"
+#include "Param/Implement/HorizonTweenEventImplementActorParam.h"
+#include "Param/Implement/HorizonTweenEventImplementSceneComponentParam.h"
+#include "Param/Implement/HorizonTweenEventImplementWidgetParam.h"
+#include "HorizonTweenFunctionLibrary.generated.h"
+
+namespace horizon_tween_plugin
+{
+
+    //lerp implement
+    template &lt;typename T&gt;
+    static T LerpImplement(const T&amp; InA, const T&amp; InB, float InAlpha)
+    {
+        return FMath::Lerp(InA, InB, InAlpha);
+    };
+
+
+    template&lt;&gt;
+    FRotator LerpImplement(const FRotator&amp; InA, const FRotator&amp; InB, float InAlpha)
+<span style = "background-color:#fdd">    {</span>
+        //	// Similar to Lerp, but does not take the shortest path. Allows interpolation over more than 180 degrees.
+<span style = "background-color:#fdd">        return FMath::LerpRange(InA, InB, InAlpha);
+    };</span>
+
+	template &lt;typename T&gt;
+	static void TrySetColorAndOpacity(UWidget* InWidget, const FLinearColor&amp; InColor)
+	{
+		auto pTarget = Cast&lt;T&gt;(InWidget);
+		if (pTarget) 
+		{
+			pTarget-&gt;SetColorAndOpacity(InColor);
+		}
+	}
+
+	template &lt;typename T&gt;
+	static void TryGetColorAndOpacity(UWidget* InWidget, FLinearColor&amp; OutColor)
+	{
+		auto pTarget = Cast&lt;T&gt;(InWidget);
+		if (pTarget) 
+		{
+#if UE_VERSION_OLDER_THAN(5,2,0)
+			OutColor = pTarget-&gt;ColorAndOpacity;
+#else
+			OutColor = pTarget-&gt;GetColorAndOpacity();
+#endif		
+		}
+	};
+
+	template&lt;&gt;
+	void TryGetColorAndOpacity&lt;UTextBlock&gt;(UWidget* InWidget, FLinearColor&amp; OutColor)
+	{
+		auto pTarget = Cast&lt;UTextBlock&gt;(InWidget);
+		if (pTarget) 
+		{
+#if UE_VERSION_OLDER_THAN(5,1,0)
+			OutColor = pTarget-&gt;ColorAndOpacity.GetSpecifiedColor();
+#else
+			OutColor = pTarget-&gt;GetColorAndOpacity().GetSpecifiedColor();
+#endif	
+			
+		}
+	};
+
+}
+
+
+
+
+
+UCLASS()
+class HORIZONTWEEN_API UHorizonTweenFunctionLibrary : public UBlueprintFunctionLibrary {
+private:
+	GENERATED_BODY()
+public:
+
+	template &lt;typename T&gt;
+	static T Lerp(EHorizonTweenLerpMode::Type InLerpType,
+		const T&amp; InStart,
+		const T&amp; InEnd,
+<span style = "background-color:#dfd">		float InAlpha, TArray&lt;float&gt; InExtraParameterList) {
+		if (InExtraParameterList.Num() == 0) {
+			InExtraParameterList.Add(1.0f);</span>
+		}
+
+<span style = "background-color:#dfd">		T result = InEnd;
+		switch (InLerpType) {</span>
+		case EHorizonTweenLerpMode::Lerp:
+		{
+<span style = "background-color:#dfd">			result = horizon_tween_plugin::LerpImplement(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#dfd">			break;</span>
+		case EHorizonTweenLerpMode::LerpStable:
+		{
+<span style = "background-color:#fdd">			result = FMath::LerpStable(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::InterpSinIn:
+		{
+<span style = "background-color:#fdd">			result = InterpSinIn(InStart, InEnd, InAlpha);</span>
+			//result = FMath::InterpSinIn(InStart, InEnd, InAlpha);
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::InterpSinOut:
+		{
+<span style = "background-color:#fdd">			result = InterpSinOut(InStart, InEnd, InAlpha);</span>
+			//result = FMath::InterpSinOut(InStart, InEnd, InAlpha);
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::InterpSinInOut:
+		{
+<span style = "background-color:#fdd">			result = InterpSinInOut(InStart, InEnd, InAlpha);</span>
+			//result = FMath::InterpSinInOut(InStart, InEnd, InAlpha);
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::InterpExpoIn:
+		{
+<span style = "background-color:#fdd">			result = InterpExpoIn(InStart, InEnd, InAlpha);</span>
+			//result = FMath::InterpExpoIn(InStart, InEnd, InAlpha);
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::InterpExpoOut:
+		{
+<span style = "background-color:#fdd">			result = InterpExpoOut(InStart, InEnd, InAlpha);</span>
+			//result = FMath::InterpExpoOut(InStart, InEnd, InAlpha);
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::InterpExpoInOut:
+		{
+<span style = "background-color:#fdd">			result = InterpExpoInOut(InStart, InEnd, InAlpha);</span>
+			//result = FMath::InterpExpoInOut(InStart, InEnd, InAlpha);
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::InterpCircularIn:
+		{
+<span style = "background-color:#fdd">			result = InterpCircularIn(InStart, InEnd, InAlpha);</span>
+			//result = FMath::InterpCircularIn(InStart, InEnd, InAlpha);
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::InterpCircularOut:
+		{
+<span style = "background-color:#fdd">			result = InterpCircularOut(InStart, InEnd, InAlpha);</span>
+			//result = FMath::InterpCircularOut(InStart, InEnd, InAlpha);
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::InterpCircularInOut:
+		{
+<span style = "background-color:#fdd">			result = InterpCircularInOut(InStart, InEnd, InAlpha);</span>
+			//result = FMath::InterpCircularInOut(InStart, InEnd, InAlpha);
+		}
+<span style = "background-color:#fdd">			break;</span>
+
+		case EHorizonTweenLerpMode::InterpEaseIn:
+		{
+<span style = "background-color:#fdd">			result = InterpEaseIn(InStart, InEnd, InAlpha, InExtraParameterList.Last());</span>
+			//result = FMath::InterpEaseIn(InStart, InEnd, InAlpha, InExtraParameterList.Last());
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::InterpEaseOut:
+		{
+<span style = "background-color:#fdd">			result = InterpEaseOut(InStart, InEnd, InAlpha, InExtraParameterList.Last());</span>
+			//result = FMath::InterpEaseOut(InStart, InEnd, InAlpha, InExtraParameterList.Last());
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::InterpEaseInOut:
+		{
+<span style = "background-color:#fdd">			result = InterpEaseInOut(InStart, InEnd, InAlpha, InExtraParameterList.Last());</span>
+			//result = FMath::InterpEaseInOut(InStart, InEnd, InAlpha, InExtraParameterList.Last());
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::BounceIn:
+		{
+<span style = "background-color:#fdd">			result = InterpBounceIn(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::BounceOut:
+		{
+<span style = "background-color:#fdd">			result = InterpBounceOut(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::BounceInOut:
+		{
+<span style = "background-color:#fdd">			result = InterpBounceInOut(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::ElasticIn:
+		{
+<span style = "background-color:#fdd">			result = InterpElasticIn(InStart, InEnd, InAlpha, InExtraParameterList.Last());</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::ElasticOut:
+		{
+<span style = "background-color:#fdd">			result = InterpElasticOut(InStart, InEnd, InAlpha, InExtraParameterList.Last());</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::ElasticInOut:
+		{
+<span style = "background-color:#fdd">			result = InterpElasticInOut(InStart, InEnd, InAlpha, InExtraParameterList.Last());</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+
+		case EHorizonTweenLerpMode::BackIn:
+		{
+<span style = "background-color:#fdd">			result = InterpBackIn(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::BackOut:
+		{
+<span style = "background-color:#fdd">			result = InterpBackOut(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::BackInOut:
+		{
+<span style = "background-color:#fdd">			result = InterpBackInOut(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+
+		case EHorizonTweenLerpMode::QuadIn:
+		{
+<span style = "background-color:#fdd">			result = InterpQuadIn(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+
+		case EHorizonTweenLerpMode::QuadOut:
+		{
+<span style = "background-color:#fdd">			result = InterpQuadOut(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::QuadInOut:
+		{
+<span style = "background-color:#fdd">			result = InterpQuadInOut(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::CubicIn:
+		{
+<span style = "background-color:#fdd">			result = InterpCubicIn(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+
+		case EHorizonTweenLerpMode::CubicOut:
+		{
+<span style = "background-color:#fdd">			result = InterpCubicOut(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+
+		case EHorizonTweenLerpMode::CubicInOut:
+		{
+<span style = "background-color:#fdd">			result = InterpCubicInOut(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+
+
+		case EHorizonTweenLerpMode::QuartIn:
+		{
+<span style = "background-color:#fdd">			result = InterpQuartIn(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+
+		case EHorizonTweenLerpMode::QuartOut:
+		{
+<span style = "background-color:#fdd">			result = InterpQuartOut(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+
+		case EHorizonTweenLerpMode::QuartInOut:
+		{
+<span style = "background-color:#fdd">			result = InterpQuartInOut(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+
+
+		case EHorizonTweenLerpMode::QuintIn:
+		{
+<span style = "background-color:#fdd">			result = InterpQuintIn(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::QuintOut:
+		{
+<span style = "background-color:#fdd">			result = InterpQuintOut(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+		case EHorizonTweenLerpMode::QuintInOut:
+		{
+<span style = "background-color:#fdd">			result = InterpQuintInOut(InStart, InEnd, InAlpha);</span>
+		}
+<span style = "background-color:#fdd">			break;</span>
+		default:
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("LerpMode not supported:%d"), (int32)InLerpType);</span>
+			break;
+		}
+
+<span style = "background-color:#dfd">		return result;
+	};</span>
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+		static FVector VLerp(EHorizonTweenLerpMode::Type InLerpType,
+			const FVector&amp; InStart,
+			const FVector&amp; InEnd, float InAlpha, TArray&lt;float&gt; InExtraParameterList);
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+		static FVector2D V2DLerp(EHorizonTweenLerpMode::Type InLerpType,
+			const FVector2D&amp; InStart,
+			const FVector2D&amp; InEnd, float InAlpha, TArray&lt;float&gt; InExtraParameterList);
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+		static FRotator RLerp(EHorizonTweenLerpMode::Type InLerpType,
+			const FRotator&amp; InStart,
+			const FRotator&amp; InEnd,
+			float InAlpha, TArray&lt;float&gt; InExtraParameterList);
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+		static FLinearColor LinearColorLerp(EHorizonTweenLerpMode::Type InLerpType,
+			const FLinearColor&amp; InStart,
+			const FLinearColor&amp; InEnd,
+			float InAlpha, TArray&lt;float&gt; InExtraParameterList);
+
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+		static float FloatLerp(EHorizonTweenLerpMode::Type InLerpType,
+			const float InStart,
+			const float InEnd,
+			float InAlpha, TArray&lt;float&gt; InExtraParameterList);
+
+	//==================Bounce implement==========================
+
+
+	/** Interpolation between A and B, applying a sinusoidal in function. */
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpSinIn(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = -1.f * FMath::Cos(InAlpha * HALF_PI) + 1.f;
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	/** Interpolation between A and B, applying a sinusoidal out function. */
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpSinOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = FMath::Sin(InAlpha * HALF_PI);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	/** Interpolation between A and B, applying a sinusoidal in/out function. */
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpSinInOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		return horizon_tween_plugin::LerpImplement(InA, InB, (InAlpha &lt; 0.5f) ?
+			InterpSinIn(0.f, 1.f, InAlpha * 2.f) * 0.5f :
+			InterpSinOut(0.f, 1.f, InAlpha * 2.f - 1.f) * 0.5f + 0.5f);
+	}
+
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpExpoIn(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = (InAlpha == 0.f) ? 0.f : FMath::Pow(2.f, 10.f * (InAlpha - 1.f));
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	/** Interpolation between A and B, applying an exponential out function. */
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpExpoOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = (InAlpha == 1.f) ? 1.f : -FMath::Pow(2.f, -10.f * InAlpha) + 1.f;
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	/** Interpolation between A and B, applying an exponential in/out function. */
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpExpoInOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		return horizon_tween_plugin::LerpImplement(InA, InA, (InAlpha &lt; 0.5f) ?
+			InterpExpoIn(0.f, 1.f, InAlpha * 2.f) * 0.5f :
+			InterpExpoOut(0.f, 1.f, InAlpha * 2.f - 1.f) * 0.5f + 0.5f);
+	}
+
+
+
+	/** Interpolation between A and B, applying a circular in function. */
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpCircularIn(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = -1.f * (FMath::Sqrt(1.f - InAlpha * InAlpha) - 1.f);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	/** Interpolation between A and B, applying a circular out function. */
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpCircularOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		InAlpha -= 1.f;
+		float const modifiedAlpha = FMath::Sqrt(1.f - InAlpha * InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	/** Interpolation between A and B, applying a circular in/out function. */
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpCircularInOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		return horizon_tween_plugin::LerpImplement(InA, InB, (InAlpha &lt; 0.5f) ?
+			InterpCircularIn(0.f, 1.f, InAlpha * 2.f) * 0.5f :
+			InterpCircularOut(0.f, 1.f, InAlpha * 2.f - 1.f) * 0.5f + 0.5f);
+	}
+
+
+
+	/** Interpolate between A and B, applying an ease in function.  Exp controls the degree of the curve. */
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpEaseIn(const T&amp; InA, const T&amp; InB, float InAlpha, float InExp)
+	{
+		float const modifiedAlpha = FMath::Pow(InAlpha, InExp);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	/** Interpolate between A and B, applying an ease out function.  Exp controls the degree of the curve. */
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpEaseOut(const T&amp; InA, const T&amp; InB, float InAlpha, float InExp)
+	{
+		float const modifiedAlpha = 1.f - FMath::Pow(1.f - InAlpha, InExp);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	/** Interpolate between A and B, applying an ease in/out function.  Exp controls the degree of the curve. */
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpEaseInOut(const T&amp; InA, const T&amp; InB, float InAlpha, float InExp)
+	{
+		return horizon_tween_plugin::LerpImplement(InA, InB, (InAlpha &lt; 0.5f) ?
+			InterpEaseIn(0.f, 1.f, InAlpha * 2.f, InExp) * 0.5f :
+			InterpEaseOut(0.f, 1.f, InAlpha * 2.f - 1.f, InExp) * 0.5f + 0.5f);
+	}
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpBounceIn(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = BounceEaseIn(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpBounceOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = BounceEaseOut(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpBounceInOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = BounceEaseInOut(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+	static float BounceEaseIn(float InTime);
+	static float BounceEaseOut(float InTime);
+	static float BounceEaseInOut(float InTime);
+	static float BounceTime(float InTime);
+
+
+	//======================Elastic Implement==================================
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpElasticIn(const T&amp; InA, const T&amp; InB, float InAlpha, float InPeriod)
+	{
+		float const modifiedAlpha = ElasticEaseIn(InAlpha, InPeriod);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpElasticOut(const T&amp; InA, const T&amp; InB, float InAlpha, float InPeriod)
+	{
+		float const modifiedAlpha = ElasticEaseOut(InAlpha, InPeriod);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpElasticInOut(const T&amp; InA, const T&amp; InB, float InAlpha, float InPeriod)
+	{
+		float const modifiedAlpha = ElasticEaseInOut(InAlpha, InPeriod);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+	static float ElasticEaseIn(float InTime, float InPeriod);
+	static float ElasticEaseOut(float InTime, float InPeriod);
+	static float ElasticEaseInOut(float InTime, float InPeriod);
+
+
+	//======================Back Implement==================================
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpBackIn(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = BackEaseIn(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpBackOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = BackEaseOut(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpBackInOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = BackEaseInOut(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+	static float BackEaseIn(float InTime);
+	static float BackEaseOut(float InTime);
+	static float BackEaseInOut(float InTime);
+
+	//========================QuadIn implement=====================================
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpQuadIn(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = QuadEaseIn(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpQuadOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = QuadEaseOut(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpQuadInOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = QuadEaseInOut(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	static float QuadEaseIn(float InTime);
+	static float QuadEaseOut(float InTime);
+	static float QuadEaseInOut(float InTime);
+
+	//====================Cubic Implement=========================
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpCubicIn(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = CubicEaseIn(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpCubicOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = CubicEaseOut(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpCubicInOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = CubicEaseInOut(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	static float CubicEaseIn(float InTime);
+	static float CubicEaseOut(float InTime);
+	static float CubicEaseInOut(float InTime);
+
+
+	//====================Quart Implement=========================
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpQuartIn(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = QuartEaseIn(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpQuartOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = QuartEaseOut(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpQuartInOut(const T&amp; InA, const T&amp; InB, float Alpha)
+	{
+		float const modifiedAlpha = QuartEaseInOut(Alpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	static float QuartEaseIn(float InTime);
+	static float QuartEaseOut(float InTime);
+	static float QuartEaseInOut(float InTime);
+
+
+	//====================Quint Implement=========================
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpQuintIn(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = QuintEaseIn(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpQuintOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = QuintEaseOut(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	template&lt; class T &gt;
+	[[nodiscard]] static FORCEINLINE_DEBUGGABLE T InterpQuintInOut(const T&amp; InA, const T&amp; InB, float InAlpha)
+	{
+		float const modifiedAlpha = QuintEaseInOut(InAlpha);
+		return horizon_tween_plugin::LerpImplement(InA, InB, modifiedAlpha);
+	}
+
+	static float QuintEaseIn(float InTime);
+	static float QuintEaseOut(float InTime);
+	static float QuintEaseInOut(float InTime);
+
+
+
+	//=============================Spline===================================
+
+
+	template &lt;typename T&gt;
+	static bool SetTweenSplineComponentByActor(
+		T&amp; InParamImpl,
+		AActor* InActor)
+<span style = "background-color:#fdd">	{
+		bool bResult = false;
+		if (InActor) </span>
+		{
+<span style = "background-color:#fdd">			auto componentList = InActor-&gt;GetComponents();
+			for (auto&amp; it : componentList) </span>
+			{
+<span style = "background-color:#fdd">				auto pSplineComponent = Cast&lt;USplineComponent&gt;(it);</span>
+				if (pSplineComponent) 
+				{
+<span style = "background-color:#fdd">					bResult = SetTweenSplineComponentByComponent(InParamImpl, pSplineComponent);</span>
+					break;
+				}
+			}
+<span style = "background-color:#fdd">		}</span>
+		return bResult;
+<span style = "background-color:#fdd">	}</span>
+
+	template &lt;typename T&gt;
+	static bool SetTweenSplineComponentByComponent(
+		T&amp; InParamImpl,
+		USplineComponent* InSplineComponent)
+	{
+		bool bResult = true;
+		InParamImpl.SplineComponent = InSplineComponent;
+		return bResult;
+	}
+
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+		static bool SetTweenActorSplineComponentByActor(
+			UPARAM(ref) FHorizonTweenEventActorMoveSplinePathParameters&amp; InParamImpl,
+			AActor* InActor);
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+		static bool SetTweenActorSplineComponentByComponent(
+			UPARAM(ref) FHorizonTweenEventActorMoveSplinePathParameters&amp; InParamImpl,
+			USplineComponent* InSplineComponent);
+
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+		static bool SetTweenSceneComponentSplineComponentByActor(
+			UPARAM(ref) FHorizonTweenEventSceneComponentMoveSplinePathParameters&amp; InParamImpl,
+			AActor* InActor);
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+		static bool SetTweenSceneComponentSplineComponentByComponent(
+			UPARAM(ref) FHorizonTweenEventSceneComponentMoveSplinePathParameters&amp; InParamImpl,
+			USplineComponent* InSplineComponent);
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+		static bool SetTweenWidgetSplineComponentByActor(
+			UPARAM(ref) FHorizonTweenEventWidgetMoveSplinePathParameters&amp; InParamImpl,
+			AActor* InActor);
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+		static bool SetTweenWidgetSplineComponentByComponent(
+			UPARAM(ref) FHorizonTweenEventWidgetMoveSplinePathParameters&amp; InParamImpl,
+			USplineComponent* InSplineComponent);
+	//===========================Constrains============================
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+		static void ConstrainsVector(EHorizonTweenVectorConstraints::Type InType,
+			const FVector&amp; InOriginVec, FVector&amp; InReplacedVec);
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+		static void ConstrainsVector2D(EHorizonTweenVector2DConstraints::Type InType,
+			const FVector2D&amp; InOriginVec, FVector2D&amp; InReplacedVec);
+
+	static void ConstrainsRotator(EHorizonTweenRotatorConstraints::Type InType,
+		const FRotator&amp; InOriginRotator, FRotator&amp; InReplacedRotator);
+
+
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+		static USceneComponent* GetChildComponentByName(USceneComponent* InParent, 
+					FName InName, bool bIncludeAllDescendants = false);
+
+	//======================util======================
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+	static bool ProcessCollision(UHorizonTweenEvent* InTweenEvent, 
+				const FHorizonTweenEventTransformParam&amp; InTransformParam);
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+	static FLinearColor GetActorLinearColor(AActor* InActor);
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+	static void SetActorLinearColor(AActor* InActor, const FLinearColor&amp; InColor, bool bSRGB = false);
+
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+	static FLinearColor GetSceneComponentLinearColor(USceneComponent* InSceneComponent);
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Library")
+	static void SetSceneComponentLinearColor(USceneComponent* InSceneComponent, const FLinearColor&amp; InColor, bool bSRGB = false);
+};
+</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

@@ -1,0 +1,332 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenEvent.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+
+#include "Event/HorizonTweenEvent.h"
+#include "HorizonTweenPrivate.h"
+#include "Actor/HorizonTweenSystem.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonTweenEvent)
+
+void UHorizonTweenEvent::Init(AHorizonTweenSystem* InTweenSystem) 
+<span style = "background-color:#dfd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	TweenSystemWeakPtr = InTweenSystem;
+}</span>
+
+
+
+void UHorizonTweenEvent::SetEventStatus(ETweenEvent InEventStatus)
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	EventStatus = InEventStatus;</span>
+
+
+<span style = "background-color:#fdd">	if (EventStatus == ETweenEvent::InitProcess)</span>
+	{
+<span style = "background-color:#fdd">		DelayCurrentDuration = 0.0f;</span>
+	}
+<span style = "background-color:#fdd">	if (EventStatus == ETweenEvent::Finished)</span>
+	{
+<span style = "background-color:#fdd">		TweenFinished();</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+bool UHorizonTweenEvent::CompleteCurrentIteration()
+<span style = "background-color:#fdd">{
+	if (CurrentNumOfLoop &lt; TNumericLimits&lt;int32&gt;::Max())</span>
+	{
+<span style = "background-color:#fdd">		CurrentNumOfLoop += 1;</span>
+	}
+
+	// Zero and negative loop counts intentionally repeat forever.
+<span style = "background-color:#fdd">	if (TweenEventParam.NumOfLoop &lt;= 0)</span>
+	{
+		bTweenLoopNotificationPending = true;
+		SetEventStatus(ETweenEvent::InitProcess);
+		return false;
+	}
+
+<span style = "background-color:#fdd">	if (CurrentNumOfLoop &gt;= TweenEventParam.NumOfLoop)</span>
+	{
+<span style = "background-color:#fdd">		CurrentNumOfLoop = TweenEventParam.NumOfLoop;
+		SetEventStatus(ETweenEvent::Finished);
+		return true;</span>
+	}
+
+	ensureMsgf(CurrentNumOfLoop &lt; TweenEventParam.NumOfLoop, TEXT("oops! something error"));
+	bTweenLoopNotificationPending = true;
+<span style = "background-color:#fdd">	SetEventStatus(ETweenEvent::InitProcess);</span>
+	return false;
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenEvent::Play()
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	if (EventStatus == ETweenEvent::Finished)</span>
+	{
+<span style = "background-color:#fdd">		if (!TweenSystemWeakPtr.IsExplicitlyNull())</span>
+		{
+<span style = "background-color:#fdd">			auto pTweenSystem = TweenSystemWeakPtr.Get();
+			if (!pTweenSystem || !pTweenSystem-&gt;TryPrepareFinishedReplay(this))</span>
+			{
+				return;
+			}
+		}
+
+<span style = "background-color:#fdd">		CurrentAlpha = 0.0f;</span>
+		CurrentDuration = 0.0f;
+<span style = "background-color:#fdd">		CurrentNumOfLoop = 0;
+		bTweenLoopNotificationPending = false;</span>
+	}
+<span style = "background-color:#fdd">	SetEventStatus(ETweenEvent::InitProcess);
+	Resume();
+}</span>
+void UHorizonTweenEvent::Stop()
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	SetEventStatus(ETweenEvent::InitProcess);
+	TweenStart();
+	TweenUpdate();
+	Pause();
+}</span>
+
+
+void UHorizonTweenEvent::Pause()
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();</span>
+	bPause = true;
+<span style = "background-color:#fdd">}</span>
+void UHorizonTweenEvent::Resume()
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();</span>
+	bPause = false;
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenEvent::Finish(bool bTweenToEnd)
+<span style = "background-color:#dfd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	if (bFinishTransitionInProgress)</span>
+	{
+		return;
+	}
+
+<span style = "background-color:#dfd">	TGuardValue&lt;bool&gt; FinishTransitionGuard(bFinishTransitionInProgress, true);</span>
+
+<span style = "background-color:#dfd">	if (bTweenToEnd) </span>
+	{
+<span style = "background-color:#dfd">		CurrentDuration = TweenEventParam.Duration;
+		if (TweenEventParam.PlayMode == EHorizonTweenPlayMode::Forward)</span>
+		{
+<span style = "background-color:#dfd">			CurrentAlpha = 1.0f;</span>
+			
+<span style = "background-color:#dfd">		}</span>
+		else
+		{
+			CurrentAlpha = 0.0f;
+		}
+<span style = "background-color:#dfd">		TweenUpdate();</span>
+	}
+<span style = "background-color:#dfd">	SetEventStatus(ETweenEvent::Finished);
+}</span>
+
+float UHorizonTweenEvent::GetCurrentAlpha() 
+<span style = "background-color:#dfd">{
+	return FMath::Clamp(CurrentAlpha, 0.0f, 1.0f);
+};</span>
+
+
+void UHorizonTweenEvent::SetCurrentAlpha(float InNewAlpha)
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	CurrentAlpha = FMath::Clamp(InNewAlpha, 0.0f, 1.0f);
+}</span>
+
+void UHorizonTweenEvent::Processing(float InDeltaTime)
+<span style = "background-color:#dfd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	if (bPause) {return;}</span>
+
+<span style = "background-color:#dfd">	if (bFreeze)</span>
+	{
+<span style = "background-color:#fdd">		TweenUpdate(); </span>
+		return;
+	}
+
+<span style = "background-color:#dfd">	auto eventStatus = GetEventStatus();
+	if (eventStatus == ETweenEvent::InitProcess) </span>
+	{
+
+<span style = "background-color:#dfd">		DelayCurrentDuration += InDeltaTime;
+		if (CurrentNumOfLoop == 0)</span>
+		{
+<span style = "background-color:#dfd">			if (DelayCurrentDuration &gt;= TweenEventParam.DelayInit)</span>
+			{
+<span style = "background-color:#dfd">				TweenStart();
+				SetEventStatus(ETweenEvent::Processing);</span>
+			}
+		}
+		else 
+		{
+<span style = "background-color:#fdd">			if (DelayCurrentDuration &gt;= TweenEventParam.DelayLoop)</span>
+			{
+<span style = "background-color:#fdd">				TweenStart();
+				SetEventStatus(ETweenEvent::Processing);</span>
+			}
+<span style = "background-color:#fdd">			if (bTweenLoopNotificationPending)</span>
+			{
+				bTweenLoopNotificationPending = false;
+<span style = "background-color:#fdd">				TweenLoop();</span>
+			}
+		}
+
+	
+
+	}
+<span style = "background-color:#fdd">	else if (eventStatus == ETweenEvent::Processing)</span>
+	{
+		do {
+<span style = "background-color:#fdd">			TweenUpdate();
+			if (GetEventStatus() != ETweenEvent::Processing)</span>
+			{
+				// A synchronous update callback can explicitly finish the event.
+				// That request must win over automatic iteration completion.
+				break;
+			}
+
+<span style = "background-color:#fdd">			if (CurrentAlpha &gt; 1.0f || CurrentAlpha &lt; 0) {
+				if (CompleteCurrentIteration())</span>
+				{
+					break;
+				}
+			}
+
+
+<span style = "background-color:#fdd">			CurrentDuration += InDeltaTime;</span>
+
+<span style = "background-color:#fdd">			if (TweenEventParam.Duration &gt; KINDA_SMALL_NUMBER)</span>
+			{
+<span style = "background-color:#fdd">				switch (TweenEventParam.PlayMode) {</span>
+					case EHorizonTweenPlayMode::Forward:
+					{
+<span style = "background-color:#fdd">						CurrentAlpha = CurrentDuration / TweenEventParam.Duration;</span>
+					}
+					break;
+					case EHorizonTweenPlayMode::Reverse:
+					{
+<span style = "background-color:#fdd">						CurrentAlpha = 1 - (CurrentDuration / TweenEventParam.Duration);</span>
+					}
+					break;
+					case EHorizonTweenPlayMode::PingPong:
+					{
+						float halfAlpha = CurrentDuration / TweenEventParam.Duration;
+<span style = "background-color:#fdd">						if (halfAlpha &lt;= 0.5f) {
+							CurrentAlpha = halfAlpha / 0.5f; //normalize to 1</span>
+						}
+						else {
+<span style = "background-color:#fdd">							CurrentAlpha = 1 - ((halfAlpha - 0.5f) / 0.5f); //reverse action</span>
+						}
+					}
+					break;
+
+				}
+			}
+			else
+			{
+				// Advance beyond the terminal boundary without dividing by zero.
+				// GetCurrentAlpha clamps the public value, and the next Processing
+				// call uses the existing completion transition exactly once.
+<span style = "background-color:#fdd">				CurrentAlpha = TweenEventParam.PlayMode == EHorizonTweenPlayMode::Forward</span>
+					? 1.0f + KINDA_SMALL_NUMBER
+					: -KINDA_SMALL_NUMBER;
+			}
+		} while(0);
+	}
+
+<span style = "background-color:#dfd">}</span>
+
+
+void UHorizonTweenEvent::TweenStart()
+<span style = "background-color:#dfd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	DECLARE_HORIZONTWEEN_QUICK_SCOPE_CYCLE_COUNTER(UHorizonTweenEvent, TweenStart)
+	CurrentDuration = 0.0f;
+	if (TweenEventParam.PlayMode == EHorizonTweenPlayMode::Reverse) </span>
+	{
+<span style = "background-color:#fdd">		CurrentAlpha = 1.0f;
+	}</span>
+	else
+	{
+		CurrentAlpha = 0.0f;
+	}
+<span style = "background-color:#dfd">	OnTweenStartNative.Broadcast(this);
+	OnTweenStart.Broadcast(this);</span>
+
+	
+
+<span style = "background-color:#dfd">}</span>
+void UHorizonTweenEvent::TweenUpdate()
+<span style = "background-color:#dfd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	DECLARE_HORIZONTWEEN_QUICK_SCOPE_CYCLE_COUNTER(UHorizonTweenEvent, TweenUpdate)
+	OnTweenUpdateNative.Broadcast(this);
+	OnTweenUpdate.Broadcast(this);
+}</span>
+void UHorizonTweenEvent::TweenLoop()
+<span style = "background-color:#fdd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	DECLARE_HORIZONTWEEN_QUICK_SCOPE_CYCLE_COUNTER(UHorizonTweenEvent, TweenLoop)
+	if (TweenEventParam.bPauseOnTweenLoop)</span>
+	{
+<span style = "background-color:#fdd">		Pause();</span>
+	}
+
+<span style = "background-color:#fdd">	OnTweenLoopNative.Broadcast(this);
+	OnTweenLoop.Broadcast(this);</span>
+
+
+
+<span style = "background-color:#fdd">}</span>
+void UHorizonTweenEvent::TweenFinished()
+<span style = "background-color:#dfd">{
+	HORIZONTWEEN_CHECK_GAME_THREAD();
+	DECLARE_HORIZONTWEEN_QUICK_SCOPE_CYCLE_COUNTER(UHorizonTweenEvent, TweenFinished)
+	OnTweenFinishedNative.Broadcast(this);
+	OnTweenFinished.Broadcast(this);
+	if (IsFinished() &amp;&amp; TweenSystemWeakPtr.IsValid())</span>
+	{
+<span style = "background-color:#dfd">		TweenSystemWeakPtr-&gt;MarkAsPendingKill(this);</span>
+	}
+<span style = "background-color:#dfd">}</span>
+
+
+//==========================================
+</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

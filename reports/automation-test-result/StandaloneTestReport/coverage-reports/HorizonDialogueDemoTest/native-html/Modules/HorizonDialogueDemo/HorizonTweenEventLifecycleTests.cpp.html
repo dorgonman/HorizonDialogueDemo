@@ -1,0 +1,1388 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenEventLifecycleTests.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+#include "Tests/HorizonTweenAutomationCommon.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "Event/HorizonTweenActorEvent.h"
+#include "Event/HorizonTweenEvent.h"
+#include "FunctionLibrary/HorizonTweenFunctionLibrary.h"
+#include "UObject/StrongObjectPtr.h"
+
+#if WITH_EDITOR
+#include "Tests/HorizonTweenFinishedTestObserver.h"
+#endif
+
+namespace
+{
+constexpr float TestDeltaTime = 1.0f / 60.0f;
+
+float GetExpectedTerminalAlpha(EHorizonTweenPlayMode::Type PlayMode)
+{
+	return PlayMode == EHorizonTweenPlayMode::Forward ? 1.0f : 0.0f;
+}
+
+TStrongObjectPtr&lt;UHorizonTweenEvent&gt; CreateLifecycleTestEvent(
+	EHorizonTweenPlayMode::Type PlayMode,
+	float Duration,
+	int32 NumOfLoop)
+<span style = "background-color:#fdd">{
+	FHorizonTweenEventParameters Parameters;</span>
+	Parameters.PlayMode = PlayMode;
+	Parameters.Duration = Duration;
+	Parameters.NumOfLoop = NumOfLoop;
+
+<span style = "background-color:#fdd">	TStrongObjectPtr&lt;UHorizonTweenEvent&gt; TweenEvent(NewObject&lt;UHorizonTweenEvent&gt;());
+	TweenEvent-&gt;SetTweenEventParam(Parameters);
+	return TweenEvent;
+}</span>
+}
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenNonpositiveDurationFiniteTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.NonpositiveDurationFiniteCompletes",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonTweenNonpositiveDurationFiniteTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.NonpositiveDurationFiniteCompletes",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)</span>
+#endif
+
+bool FHorizonTweenNonpositiveDurationFiniteTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{</span>
+	const EHorizonTweenPlayMode::Type PlayModes[] = {
+		EHorizonTweenPlayMode::Forward,
+		EHorizonTweenPlayMode::Reverse,
+		EHorizonTweenPlayMode::PingPong
+	};
+	const float Durations[] = {
+<span style = "background-color:#fdd">		0.0f,</span>
+		-1.0f,
+		KINDA_SMALL_NUMBER * 0.5f,
+		KINDA_SMALL_NUMBER
+	};
+	const int32 LoopCounts[] = {1, 2};
+
+<span style = "background-color:#fdd">	for (const EHorizonTweenPlayMode::Type PlayMode : PlayModes)</span>
+	{
+<span style = "background-color:#fdd">		for (const float Duration : Durations)</span>
+		{
+<span style = "background-color:#fdd">			for (const int32 LoopCount : LoopCounts)</span>
+			{
+<span style = "background-color:#fdd">				auto TweenEvent = CreateLifecycleTestEvent(PlayMode, Duration, LoopCount);
+				int32 FinishedCount = 0;
+				int32 LoopCallbackCount = 0;
+				int32 UpdateCount = 0;
+				int32 CallbackSequence = 0;
+				int32 LastUpdateSequence = 0;
+				int32 FinishedSequence = 0;
+				float LastUpdateAlpha = -1.0f;
+				TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</span>
+					[&amp;FinishedCount, &amp;CallbackSequence, &amp;FinishedSequence](UHorizonTweenEvent*)
+					{
+						FinishedCount += 1;
+						FinishedSequence = ++CallbackSequence;
+					});
+<span style = "background-color:#fdd">				TweenEvent-&gt;OnTweenLoopNative.AddLambda(</span>
+					[&amp;LoopCallbackCount](UHorizonTweenEvent*) { LoopCallbackCount += 1; });
+<span style = "background-color:#fdd">				TweenEvent-&gt;OnTweenUpdateNative.AddLambda(</span>
+					[&amp;UpdateCount, &amp;CallbackSequence, &amp;LastUpdateSequence, &amp;LastUpdateAlpha](
+						UHorizonTweenEvent* InTweenEvent)
+					{
+						UpdateCount += 1;
+						LastUpdateSequence = ++CallbackSequence;
+						LastUpdateAlpha = InTweenEvent-&gt;GetCurrentAlpha();
+					});
+
+<span style = "background-color:#fdd">				const int32 MaxProcessingCalls = LoopCount * 3 + 1;
+				for (int32 CallIndex = 0;
+					CallIndex &lt; MaxProcessingCalls &amp;&amp; !TweenEvent-&gt;IsFinished();</span>
+					++CallIndex)
+				{
+<span style = "background-color:#fdd">					TweenEvent-&gt;Processing(TestDeltaTime);</span>
+				}
+
+<span style = "background-color:#fdd">				const FString CaseDescription = FString::Printf(</span>
+					TEXT("PlayMode=%d Duration=%f NumOfLoop=%d"),
+					static_cast&lt;int32&gt;(PlayMode),
+					Duration,
+					LoopCount);
+<span style = "background-color:#fdd">				TestTrue(</span>
+					FString::Printf(TEXT("Finite event finishes: %s"), *CaseDescription),
+					TweenEvent-&gt;IsFinished());
+<span style = "background-color:#fdd">				TestEqual(</span>
+					FString::Printf(TEXT("Completed iteration count: %s"), *CaseDescription),
+					TweenEvent-&gt;GetCurrentNumOfLoop(),
+					LoopCount);
+<span style = "background-color:#fdd">				TestEqual(</span>
+					FString::Printf(TEXT("Finished callback count: %s"), *CaseDescription),
+					FinishedCount,
+					1);
+<span style = "background-color:#fdd">				TestEqual(</span>
+					FString::Printf(TEXT("Loop callback count: %s"), *CaseDescription),
+					LoopCallbackCount,
+					LoopCount - 1);
+<span style = "background-color:#fdd">				TestTrue(</span>
+					FString::Printf(TEXT("Terminal update was delivered: %s"), *CaseDescription),
+					UpdateCount &gt; 0);
+<span style = "background-color:#fdd">				TestTrue(</span>
+					FString::Printf(TEXT("Terminal update alpha: %s"), *CaseDescription),
+					FMath::IsNearlyEqual(
+						LastUpdateAlpha,
+						GetExpectedTerminalAlpha(PlayMode)));
+<span style = "background-color:#fdd">				TestEqual(</span>
+					FString::Printf(TEXT("Terminal update immediately precedes finish: %s"), *CaseDescription),
+					LastUpdateSequence + 1,
+					FinishedSequence);
+<span style = "background-color:#fdd">				TestTrue(</span>
+					FString::Printf(TEXT("Terminal alpha: %s"), *CaseDescription),
+					FMath::IsNearlyEqual(
+						TweenEvent-&gt;GetCurrentAlpha(),
+						GetExpectedTerminalAlpha(PlayMode)));
+<span style = "background-color:#fdd">			}</span>
+		}
+	}
+
+	return true;
+<span style = "background-color:#fdd">}</span>
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenPositiveDurationLifecycleControlTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.PositiveDurationLifecycleControl",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonTweenPositiveDurationLifecycleControlTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.PositiveDurationLifecycleControl",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)</span>
+#endif
+
+bool FHorizonTweenPositiveDurationLifecycleControlTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{</span>
+	const EHorizonTweenPlayMode::Type PlayModes[] = {
+		EHorizonTweenPlayMode::Forward,
+		EHorizonTweenPlayMode::Reverse,
+		EHorizonTweenPlayMode::PingPong
+	};
+
+<span style = "background-color:#fdd">	for (const EHorizonTweenPlayMode::Type PlayMode : PlayModes)</span>
+	{
+<span style = "background-color:#fdd">		auto TweenEvent = CreateLifecycleTestEvent(PlayMode, 1.0f, 1);
+		int32 FinishedCount = 0;
+		TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</span>
+			[&amp;FinishedCount](UHorizonTweenEvent*) { FinishedCount += 1; });
+
+<span style = "background-color:#fdd">		for (int32 CallIndex = 0; CallIndex &lt; 8 &amp;&amp; !TweenEvent-&gt;IsFinished(); ++CallIndex)</span>
+		{
+<span style = "background-color:#fdd">			TweenEvent-&gt;Processing(0.5f);</span>
+		}
+
+<span style = "background-color:#fdd">		const FString CaseDescription = FString::Printf(</span>
+			TEXT("PlayMode=%d"),
+			static_cast&lt;int32&gt;(PlayMode));
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Positive-duration event finishes: %s"), *CaseDescription),
+			TweenEvent-&gt;IsFinished());
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Positive-duration iteration count: %s"), *CaseDescription),
+			TweenEvent-&gt;GetCurrentNumOfLoop(),
+			1);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Positive-duration Finished callback: %s"), *CaseDescription),
+			FinishedCount,
+			1);
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Positive-duration terminal alpha: %s"), *CaseDescription),
+			FMath::IsNearlyEqual(
+				TweenEvent-&gt;GetCurrentAlpha(),
+				GetExpectedTerminalAlpha(PlayMode)));
+<span style = "background-color:#fdd">	}</span>
+
+<span style = "background-color:#fdd">	return true;
+}</span>
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenNonpositiveDurationInfiniteTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.NonpositiveDurationInfiniteAdvances",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonTweenNonpositiveDurationInfiniteTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.NonpositiveDurationInfiniteAdvances",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)</span>
+#endif
+
+bool FHorizonTweenNonpositiveDurationInfiniteTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{</span>
+	const EHorizonTweenPlayMode::Type PlayModes[] = {
+		EHorizonTweenPlayMode::Forward,
+		EHorizonTweenPlayMode::Reverse,
+		EHorizonTweenPlayMode::PingPong
+	};
+	const float Durations[] = {
+<span style = "background-color:#fdd">		0.0f,</span>
+		-1.0f,
+		KINDA_SMALL_NUMBER * 0.5f,
+		KINDA_SMALL_NUMBER
+	};
+	const int32 LoopCounts[] = {0, -1};
+	constexpr int32 ProcessingCallCount = 6;
+
+<span style = "background-color:#fdd">	for (const EHorizonTweenPlayMode::Type PlayMode : PlayModes)</span>
+	{
+<span style = "background-color:#fdd">		for (const float Duration : Durations)</span>
+		{
+<span style = "background-color:#fdd">			for (const int32 LoopCount : LoopCounts)</span>
+			{
+<span style = "background-color:#fdd">				auto TweenEvent = CreateLifecycleTestEvent(PlayMode, Duration, LoopCount);
+				int32 FinishedCount = 0;
+				int32 LoopCallbackCount = 0;
+				TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</span>
+					[&amp;FinishedCount](UHorizonTweenEvent*) { FinishedCount += 1; });
+<span style = "background-color:#fdd">				TweenEvent-&gt;OnTweenLoopNative.AddLambda(</span>
+					[&amp;LoopCallbackCount](UHorizonTweenEvent*) { LoopCallbackCount += 1; });
+
+<span style = "background-color:#fdd">				for (int32 CallIndex = 0; CallIndex &lt; ProcessingCallCount; ++CallIndex)</span>
+				{
+<span style = "background-color:#fdd">					TweenEvent-&gt;Processing(TestDeltaTime);</span>
+				}
+
+<span style = "background-color:#fdd">				const FString CaseDescription = FString::Printf(</span>
+					TEXT("PlayMode=%d Duration=%f NumOfLoop=%d"),
+					static_cast&lt;int32&gt;(PlayMode),
+					Duration,
+					LoopCount);
+<span style = "background-color:#fdd">				TestFalse(</span>
+					FString::Printf(TEXT("Infinite event remains active: %s"), *CaseDescription),
+					TweenEvent-&gt;IsFinished());
+<span style = "background-color:#fdd">				TestTrue(</span>
+					FString::Printf(TEXT("Infinite event advances iterations: %s"), *CaseDescription),
+					TweenEvent-&gt;GetCurrentNumOfLoop() &gt;= 1);
+<span style = "background-color:#fdd">				TestTrue(</span>
+					FString::Printf(TEXT("At most one iteration per call: %s"), *CaseDescription),
+					TweenEvent-&gt;GetCurrentNumOfLoop() &lt;= ProcessingCallCount);
+<span style = "background-color:#fdd">				TestTrue(</span>
+					FString::Printf(TEXT("Loop callbacks advance: %s"), *CaseDescription),
+					LoopCallbackCount &gt;= 1);
+<span style = "background-color:#fdd">				TestTrue(</span>
+					FString::Printf(TEXT("Loop callbacks remain bounded: %s"), *CaseDescription),
+					LoopCallbackCount &lt;= TweenEvent-&gt;GetCurrentNumOfLoop());
+<span style = "background-color:#fdd">				TestEqual(</span>
+					FString::Printf(TEXT("No automatic Finished callback: %s"), *CaseDescription),
+					FinishedCount,
+					0);
+
+<span style = "background-color:#fdd">				TweenEvent-&gt;Finish(true);
+				TestTrue(</span>
+					FString::Printf(TEXT("Manual Finish terminates infinite event: %s"), *CaseDescription),
+					TweenEvent-&gt;IsFinished());
+<span style = "background-color:#fdd">				TestEqual(</span>
+					FString::Printf(TEXT("Manual Finished callback count: %s"), *CaseDescription),
+					FinishedCount,
+					1);
+<span style = "background-color:#fdd">				TestTrue(</span>
+					FString::Printf(TEXT("Manual terminal alpha: %s"), *CaseDescription),
+					FMath::IsNearlyEqual(
+						TweenEvent-&gt;GetCurrentAlpha(),
+						GetExpectedTerminalAlpha(PlayMode)));
+<span style = "background-color:#fdd">			}</span>
+		}
+	}
+
+	return true;
+<span style = "background-color:#fdd">}</span>
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenUpdateFinishWinsTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.UpdateFinishWins",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonTweenUpdateFinishWinsTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.UpdateFinishWins",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)</span>
+#endif
+
+bool FHorizonTweenUpdateFinishWinsTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{</span>
+	const int32 LoopCounts[] = {1, 0};
+
+<span style = "background-color:#fdd">	for (const int32 LoopCount : LoopCounts)</span>
+	{
+<span style = "background-color:#fdd">		auto TweenEvent = CreateLifecycleTestEvent(</span>
+			EHorizonTweenPlayMode::Forward,
+			0.0f,
+			LoopCount);
+<span style = "background-color:#fdd">		bool bFinishRequested = false;
+		int32 FinishedCount = 0;
+		TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</span>
+			[&amp;FinishedCount](UHorizonTweenEvent*) { FinishedCount += 1; });
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenUpdateNative.AddLambda(</span>
+			[&amp;bFinishRequested](UHorizonTweenEvent* InTweenEvent)
+			{
+				if (!bFinishRequested &amp;&amp; FMath::IsNearlyEqual(InTweenEvent-&gt;GetCurrentAlpha(), 1.0f))
+				{
+					bFinishRequested = true;
+					InTweenEvent-&gt;Finish(false);
+				}
+			});
+
+<span style = "background-color:#fdd">		for (int32 CallIndex = 0; CallIndex &lt; 4 &amp;&amp; !TweenEvent-&gt;IsFinished(); ++CallIndex)</span>
+		{
+<span style = "background-color:#fdd">			TweenEvent-&gt;Processing(TestDeltaTime);</span>
+		}
+
+<span style = "background-color:#fdd">		const FString CaseDescription = FString::Printf(TEXT("NumOfLoop=%d"), LoopCount);
+		TestTrue(</span>
+			FString::Printf(TEXT("Update callback requested Finish: %s"), *CaseDescription),
+			bFinishRequested);
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Update callback Finish remains final: %s"), *CaseDescription),
+			TweenEvent-&gt;IsFinished());
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Update callback Finished once: %s"), *CaseDescription),
+			FinishedCount,
+			1);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Automatic completion did not overwrite Finish: %s"), *CaseDescription),
+			TweenEvent-&gt;GetCurrentNumOfLoop(),
+			0);
+<span style = "background-color:#fdd">	}</span>
+
+	return true;
+<span style = "background-color:#fdd">}</span>
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenFinishReentrancyTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.FinishReentrancy",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonTweenFinishReentrancyTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.FinishReentrancy",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)</span>
+#endif
+
+bool FHorizonTweenFinishReentrancyTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	auto TweenEvent = CreateLifecycleTestEvent(</span>
+		EHorizonTweenPlayMode::Forward,
+		1.0f,
+		1);
+<span style = "background-color:#fdd">	int32 UpdateCount = 0;
+	int32 FinishedCount = 0;
+	bool bUpdateObservedFinished = false;
+	bool bFinishedObservedFinished = false;
+	TweenEvent-&gt;OnTweenUpdateNative.AddLambda(</span>
+		[&amp;UpdateCount, &amp;bUpdateObservedFinished](UHorizonTweenEvent* InTweenEvent)
+		{
+			UpdateCount += 1;
+			bUpdateObservedFinished |= InTweenEvent-&gt;IsFinished();
+			if (UpdateCount == 1)
+			{
+				InTweenEvent-&gt;Finish(true);
+			}
+		});
+<span style = "background-color:#fdd">	TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</span>
+		[&amp;FinishedCount, &amp;bFinishedObservedFinished](UHorizonTweenEvent* InTweenEvent)
+		{
+			FinishedCount += 1;
+			bFinishedObservedFinished |= InTweenEvent-&gt;IsFinished();
+			if (FinishedCount == 1)
+			{
+				InTweenEvent-&gt;Finish(true);
+			}
+		});
+
+<span style = "background-color:#fdd">	TweenEvent-&gt;Finish(true);</span>
+
+<span style = "background-color:#fdd">	TestTrue(TEXT("Outer Finish completes"), TweenEvent-&gt;IsFinished());
+	TestEqual(TEXT("Terminal Update broadcasts once"), UpdateCount, 1);
+	TestEqual(TEXT("Finished broadcasts once"), FinishedCount, 1);
+	TestFalse(TEXT("Update precedes Finished state"), bUpdateObservedFinished);
+	TestTrue(TEXT("Finished callback observes Finished state"), bFinishedObservedFinished);
+	TestTrue(</span>
+		TEXT("Terminal alpha remains Forward endpoint"),
+		FMath::IsNearlyEqual(TweenEvent-&gt;GetCurrentAlpha(), 1.0f));
+
+<span style = "background-color:#fdd">	TweenEvent-&gt;Finish(false);
+	TestEqual(TEXT("A later independent Finish remains supported"), FinishedCount, 2);
+	TestEqual(TEXT("Finish(false) does not add a terminal Update"), UpdateCount, 1);</span>
+
+<span style = "background-color:#fdd">	return true;
+}</span>
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenCollisionFinishReentrancyTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.CollisionFinishReentrancy",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonTweenCollisionFinishReentrancyTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.CollisionFinishReentrancy",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)</span>
+#endif
+
+bool FHorizonTweenCollisionFinishReentrancyTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	TStrongObjectPtr&lt;UHorizonTweenActorMoveFromToEvent&gt; TweenEvent(</span>
+		NewObject&lt;UHorizonTweenActorMoveFromToEvent&gt;());
+<span style = "background-color:#fdd">	FHorizonTweenEventParameters EventParameters;</span>
+	EventParameters.PlayMode = EHorizonTweenPlayMode::Forward;
+<span style = "background-color:#fdd">	TweenEvent-&gt;SetTweenEventParam(EventParameters);</span>
+
+<span style = "background-color:#fdd">	auto&amp; TransformParameters = TweenEvent-&gt;GetEventParamImpl().TransformParam;
+	TransformParameters.SweepHitResult.bBlockingHit = true;
+	TransformParameters.bCollideAndFinishEvent = true;</span>
+	TransformParameters.bCollideAndFinishEventTweenToEnd = true;
+
+	int32 UpdateCount = 0;
+	int32 FinishedCount = 0;
+<span style = "background-color:#fdd">	TweenEvent-&gt;OnTweenUpdateNative.AddLambda(</span>
+		[&amp;UpdateCount](UHorizonTweenEvent* InTweenEvent)
+<span style = "background-color:#fdd">		{
+			UpdateCount += 1;
+			if (UpdateCount == 1)</span>
+			{
+<span style = "background-color:#fdd">				auto* ActorTweenEvent = CastChecked&lt;UHorizonTweenActorMoveFromToEvent&gt;(InTweenEvent);
+				UHorizonTweenFunctionLibrary::ProcessCollision(</span>
+					ActorTweenEvent,
+					ActorTweenEvent-&gt;GetEventParamImpl().TransformParam);
+			}
+<span style = "background-color:#fdd">		});
+	TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</span>
+		[&amp;FinishedCount](UHorizonTweenEvent*) { FinishedCount += 1; });
+
+<span style = "background-color:#fdd">	TweenEvent-&gt;Finish(true);</span>
+
+<span style = "background-color:#fdd">	TestTrue(TEXT("Collision-enabled actor event finishes"), TweenEvent-&gt;IsFinished());
+	TestTrue(TEXT("Blocking collision path was exercised"), TransformParameters.SweepHitResult.bBlockingHit);
+	TestEqual(TEXT("Collision reentry coalesces terminal Update"), UpdateCount, 1);
+	TestEqual(TEXT("Collision reentry coalesces Finished"), FinishedCount, 1);</span>
+
+<span style = "background-color:#fdd">	return true;
+}</span>
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenLoopNotificationTimingTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.LoopNotificationTiming",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonTweenLoopNotificationTimingTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.LoopNotificationTiming",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)</span>
+#endif
+
+bool FHorizonTweenLoopNotificationTimingTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{</span>
+	const float LoopDelays[] = {0.0f, TestDeltaTime * 2.5f};
+
+<span style = "background-color:#fdd">	for (const float LoopDelay : LoopDelays)</span>
+	{
+<span style = "background-color:#fdd">		auto TweenEvent = CreateLifecycleTestEvent(</span>
+			EHorizonTweenPlayMode::Forward,
+			0.0f,
+			3);
+<span style = "background-color:#fdd">		TweenEvent-&gt;GetTweenEventParam().DelayLoop = LoopDelay;</span>
+
+<span style = "background-color:#fdd">		int32 StartCount = 0;
+		int32 LoopCount = 0;</span>
+		int32 FinishedCount = 0;
+<span style = "background-color:#fdd">		FString CallbackSequence;
+		TweenEvent-&gt;OnTweenStartNative.AddLambda(</span>
+			[&amp;StartCount, &amp;CallbackSequence](UHorizonTweenEvent*)
+			{
+				StartCount += 1;
+				CallbackSequence.AppendChar(TEXT('S'));
+			});
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenLoopNative.AddLambda(</span>
+			[&amp;LoopCount, &amp;CallbackSequence](UHorizonTweenEvent*)
+			{
+				LoopCount += 1;
+				CallbackSequence.AppendChar(TEXT('L'));
+			});
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</span>
+			[&amp;FinishedCount](UHorizonTweenEvent*) { FinishedCount += 1; });
+
+<span style = "background-color:#fdd">		for (int32 CallIndex = 0; CallIndex &lt; 24 &amp;&amp; !TweenEvent-&gt;IsFinished(); ++CallIndex)</span>
+		{
+<span style = "background-color:#fdd">			TweenEvent-&gt;Processing(TestDeltaTime);</span>
+		}
+
+<span style = "background-color:#fdd">		const FString CaseDescription = FString::Printf(TEXT("DelayLoop=%f"), LoopDelay);
+		TestTrue(</span>
+			FString::Printf(TEXT("Finite delayed event finishes: %s"), *CaseDescription),
+			TweenEvent-&gt;IsFinished());
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Start once per iteration: %s"), *CaseDescription),
+			StartCount,
+			3);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Loop once per non-final iteration: %s"), *CaseDescription),
+			LoopCount,
+			2);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Finished once: %s"), *CaseDescription),
+			FinishedCount,
+			1);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Callback order: %s"), *CaseDescription),
+			CallbackSequence,
+			LoopDelay &lt;= 0.0f ? FString(TEXT("SSLSL")) : FString(TEXT("SLSLS")));
+<span style = "background-color:#fdd">	}</span>
+
+	return true;
+<span style = "background-color:#fdd">}</span>
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenLoopPauseResumeTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.LoopPauseResume",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonTweenLoopPauseResumeTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.LoopPauseResume",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)</span>
+#endif
+
+bool FHorizonTweenLoopPauseResumeTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	auto TweenEvent = CreateLifecycleTestEvent(</span>
+		EHorizonTweenPlayMode::Forward,
+		0.0f,
+		2);
+<span style = "background-color:#fdd">	TweenEvent-&gt;GetTweenEventParam().DelayLoop = TestDeltaTime * 2.5f;
+	TweenEvent-&gt;GetTweenEventParam().bPauseOnTweenLoop = true;</span>
+
+	int32 StartCount = 0;
+	int32 LoopCount = 0;
+	int32 FinishedCount = 0;
+	bool bLoopObservedPaused = false;
+<span style = "background-color:#fdd">	TweenEvent-&gt;OnTweenStartNative.AddLambda(</span>
+		[&amp;StartCount](UHorizonTweenEvent*) { StartCount += 1; });
+<span style = "background-color:#fdd">	TweenEvent-&gt;OnTweenLoopNative.AddLambda(</span>
+		[&amp;LoopCount, &amp;bLoopObservedPaused](UHorizonTweenEvent* InTweenEvent)
+		{
+			LoopCount += 1;
+			bLoopObservedPaused |= !InTweenEvent-&gt;IsPlaying();
+		});
+<span style = "background-color:#fdd">	TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</span>
+		[&amp;FinishedCount](UHorizonTweenEvent*) { FinishedCount += 1; });
+
+<span style = "background-color:#fdd">	TweenEvent-&gt;Processing(TestDeltaTime);
+	TweenEvent-&gt;Processing(TestDeltaTime);
+	TweenEvent-&gt;Processing(TestDeltaTime);</span>
+
+<span style = "background-color:#fdd">	TestEqual(</span>
+		TEXT("Completing the first iteration advances the loop count"),
+		TweenEvent-&gt;GetCurrentNumOfLoop(),
+		1);
+<span style = "background-color:#fdd">	TestEqual(TEXT("Completion tick does not emit Loop early"), LoopCount, 0);
+	TestTrue(TEXT("Completion tick does not pause before Loop"), TweenEvent-&gt;IsPlaying());</span>
+
+<span style = "background-color:#fdd">	TweenEvent-&gt;Processing(TestDeltaTime);</span>
+
+<span style = "background-color:#fdd">	TestEqual(TEXT("First waiting tick emits one Loop"), LoopCount, 1);
+	TestTrue(TEXT("Pause happens before Loop callback"), bLoopObservedPaused);
+	TestFalse(TEXT("Loop notification pauses the event"), TweenEvent-&gt;IsPlaying());</span>
+
+<span style = "background-color:#fdd">	TweenEvent-&gt;Resume();
+	TweenEvent-&gt;Processing(TestDeltaTime);
+	TestTrue(TEXT("One Resume remains effective while waiting"), TweenEvent-&gt;IsPlaying());
+	TestEqual(TEXT("Waiting tick does not rebroadcast Loop"), LoopCount, 1);</span>
+
+<span style = "background-color:#fdd">	TweenEvent-&gt;Processing(TestDeltaTime);
+	TestEqual(TEXT("Second iteration starts after the delay"), StartCount, 2);
+	TestEqual(TEXT("Starting after the delay does not rebroadcast Loop"), LoopCount, 1);</span>
+
+<span style = "background-color:#fdd">	for (int32 CallIndex = 0; CallIndex &lt; 4 &amp;&amp; !TweenEvent-&gt;IsFinished(); ++CallIndex)</span>
+	{
+<span style = "background-color:#fdd">		TweenEvent-&gt;Processing(TestDeltaTime);</span>
+	}
+
+<span style = "background-color:#fdd">	TestTrue(TEXT("Paused loop event finishes after one Resume"), TweenEvent-&gt;IsFinished());
+	TestEqual(TEXT("Paused loop event finishes once"), FinishedCount, 1);
+	TestEqual(TEXT("Final iteration has no Loop callback"), LoopCount, 1);</span>
+
+<span style = "background-color:#fdd">	return true;
+}</span>
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenLoopNotificationInfiniteTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.LoopNotificationInfinite",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonTweenLoopNotificationInfiniteTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.LoopNotificationInfinite",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)</span>
+#endif
+
+bool FHorizonTweenLoopNotificationInfiniteTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{</span>
+	const int32 InfiniteLoopCounts[] = {0, -1};
+	const float LoopDelays[] = {0.0f, TestDeltaTime * 2.5f};
+
+<span style = "background-color:#fdd">	for (const int32 InfiniteLoopCount : InfiniteLoopCounts)</span>
+	{
+<span style = "background-color:#fdd">		for (const float LoopDelay : LoopDelays)</span>
+		{
+<span style = "background-color:#fdd">			auto TweenEvent = CreateLifecycleTestEvent(</span>
+				EHorizonTweenPlayMode::Forward,
+				0.0f,
+				InfiniteLoopCount);
+<span style = "background-color:#fdd">			TweenEvent-&gt;GetTweenEventParam().DelayLoop = LoopDelay;</span>
+
+<span style = "background-color:#fdd">			int32 LoopCount = 0;
+			int32 FinishedCount = 0;
+			TweenEvent-&gt;OnTweenLoopNative.AddLambda(</span>
+				[&amp;LoopCount](UHorizonTweenEvent*) { LoopCount += 1; });
+<span style = "background-color:#fdd">			TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</span>
+				[&amp;FinishedCount](UHorizonTweenEvent*) { FinishedCount += 1; });
+
+<span style = "background-color:#fdd">			for (int32 CallIndex = 0;
+				CallIndex &lt; 48 &amp;&amp;</span>
+				(TweenEvent-&gt;GetCurrentNumOfLoop() &lt; 3 || LoopCount &lt; 3);
+				++CallIndex)
+			{
+<span style = "background-color:#fdd">				TweenEvent-&gt;Processing(TestDeltaTime);</span>
+			}
+
+<span style = "background-color:#fdd">			const FString CaseDescription = FString::Printf(</span>
+				TEXT("NumOfLoop=%d DelayLoop=%f"),
+				InfiniteLoopCount,
+				LoopDelay);
+<span style = "background-color:#fdd">			TestFalse(</span>
+				FString::Printf(TEXT("Infinite event remains active: %s"), *CaseDescription),
+				TweenEvent-&gt;IsFinished());
+<span style = "background-color:#fdd">			TestEqual(</span>
+				FString::Printf(TEXT("Infinite event completes three iterations: %s"), *CaseDescription),
+				TweenEvent-&gt;GetCurrentNumOfLoop(),
+				3);
+<span style = "background-color:#fdd">			TestEqual(</span>
+				FString::Printf(TEXT("Infinite event emits one Loop per iteration: %s"), *CaseDescription),
+				LoopCount,
+				3);
+<span style = "background-color:#fdd">			TestEqual(</span>
+				FString::Printf(TEXT("Infinite event has no automatic Finished: %s"), *CaseDescription),
+				FinishedCount,
+				0);
+
+<span style = "background-color:#fdd">			TweenEvent-&gt;Finish(true);
+			TestTrue(</span>
+				FString::Printf(TEXT("Manual Finish ends infinite event: %s"), *CaseDescription),
+				TweenEvent-&gt;IsFinished());
+<span style = "background-color:#fdd">			TestEqual(</span>
+				FString::Printf(TEXT("Manual Finish broadcasts once: %s"), *CaseDescription),
+				FinishedCount,
+				1);
+<span style = "background-color:#fdd">		}</span>
+	}
+
+	return true;
+<span style = "background-color:#fdd">}</span>
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenNonFinishedPlayRearmTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.NonFinishedPlayRearms",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonTweenNonFinishedPlayRearmTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.NonFinishedPlayRearms",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)</span>
+#endif
+
+bool FHorizonTweenNonFinishedPlayRearmTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{</span>
+	{
+<span style = "background-color:#fdd">		auto TweenEvent = CreateLifecycleTestEvent(</span>
+			EHorizonTweenPlayMode::Forward,
+			1.0f,
+			2);
+<span style = "background-color:#fdd">		TweenEvent-&gt;GetTweenEventParam().DelayInit = 0.5f;</span>
+
+<span style = "background-color:#fdd">		int32 StartCount = 0;
+		TweenEvent-&gt;OnTweenStartNative.AddLambda(</span>
+			[&amp;StartCount](UHorizonTweenEvent*) { StartCount += 1; });
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;Processing(0.3f);
+		TweenEvent-&gt;SetFreeze(true);
+		TweenEvent-&gt;Play();</span>
+
+<span style = "background-color:#fdd">		TestEqual(TEXT("Play from Init emits no synchronous Start"), StartCount, 0);
+		TestTrue(TEXT("Play from Init preserves freeze"), TweenEvent-&gt;IsFreeze());
+		TestTrue(TEXT("Play from Init leaves the event resumed"), TweenEvent-&gt;IsPlaying());</span>
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;SetFreeze(false);
+		TweenEvent-&gt;Processing(0.3f);
+		TestEqual(</span>
+			TEXT("Play from Init restarts DelayInit instead of retaining partial delay"),
+			StartCount,
+			0);
+<span style = "background-color:#fdd">		TweenEvent-&gt;Processing(0.2f);
+		TestEqual(TEXT("Play from Init starts after the restarted DelayInit"), StartCount, 1);</span>
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenStartNative.Clear();
+	}</span>
+
+	{
+<span style = "background-color:#fdd">		auto TweenEvent = CreateLifecycleTestEvent(</span>
+			EHorizonTweenPlayMode::Forward,
+			1.0f,
+			2);
+<span style = "background-color:#fdd">		TweenEvent-&gt;GetTweenEventParam().DelayInit = 0.4f;</span>
+
+		int32 StartCount = 0;
+		int32 UpdateCount = 0;
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenStartNative.AddLambda(</span>
+			[&amp;StartCount](UHorizonTweenEvent*) { StartCount += 1; });
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenUpdateNative.AddLambda(</span>
+			[&amp;UpdateCount](UHorizonTweenEvent*) { UpdateCount += 1; });
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;Processing(0.4f);
+		TweenEvent-&gt;Processing(0.25f);
+		TestEqual(TEXT("Processing setup starts once"), StartCount, 1);
+		TestEqual(TEXT("Processing setup updates once"), UpdateCount, 1);</span>
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;Play();
+		TestEqual(TEXT("Play from Processing emits no synchronous Start"), StartCount, 1);
+		TestTrue(TEXT("Play from Processing leaves the event resumed"), TweenEvent-&gt;IsPlaying());</span>
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;Processing(0.2f);
+		TestEqual(</span>
+			TEXT("Play from Processing re-arms through InitProcess and restarts DelayInit"),
+			StartCount,
+			1);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			TEXT("The restarted DelayInit does not process an Update"),
+			UpdateCount,
+			1);
+<span style = "background-color:#fdd">		TweenEvent-&gt;Processing(0.2f);
+		TestEqual(TEXT("Play from Processing starts after the restarted DelayInit"), StartCount, 2);</span>
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenStartNative.Clear();
+		TweenEvent-&gt;OnTweenUpdateNative.Clear();
+	}</span>
+
+	{
+<span style = "background-color:#fdd">		auto TweenEvent = CreateLifecycleTestEvent(</span>
+			EHorizonTweenPlayMode::Forward,
+			0.0f,
+			2);
+<span style = "background-color:#fdd">		TweenEvent-&gt;GetTweenEventParam().DelayLoop = 0.5f;</span>
+
+		int32 StartCount = 0;
+		int32 LoopCount = 0;
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenStartNative.AddLambda(</span>
+			[&amp;StartCount](UHorizonTweenEvent*) { StartCount += 1; });
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenLoopNative.AddLambda(</span>
+			[&amp;LoopCount](UHorizonTweenEvent*) { LoopCount += 1; });
+
+<span style = "background-color:#fdd">		for (int32 CallIndex = 0;
+			CallIndex &lt; 4 &amp;&amp; TweenEvent-&gt;GetCurrentNumOfLoop() == 0;</span>
+			++CallIndex)
+		{
+<span style = "background-color:#fdd">			TweenEvent-&gt;Processing(TestDeltaTime);</span>
+		}
+
+<span style = "background-color:#fdd">		TestEqual(TEXT("Paused setup completes one iteration"), TweenEvent-&gt;GetCurrentNumOfLoop(), 1);
+		TestEqual(TEXT("The completed iteration still has a pending Loop"), LoopCount, 0);</span>
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;Pause();
+		TweenEvent-&gt;SetFreeze(true);
+		TweenEvent-&gt;Play();</span>
+
+<span style = "background-color:#fdd">		TestTrue(TEXT("Play clears pause"), TweenEvent-&gt;IsPlaying());
+		TestTrue(TEXT("Play from a paused event preserves freeze"), TweenEvent-&gt;IsFreeze());
+		TestEqual(</span>
+			TEXT("Play preserves the completed-loop count for a non-Finished event"),
+			TweenEvent-&gt;GetCurrentNumOfLoop(),
+			1);
+<span style = "background-color:#fdd">		TestEqual(TEXT("Play from a paused event emits no synchronous Start"), StartCount, 1);
+		TestEqual(TEXT("Play does not synchronously consume the pending Loop"), LoopCount, 0);</span>
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;SetFreeze(false);
+		TweenEvent-&gt;Processing(0.3f);
+		TestEqual(TEXT("The preserved pending Loop is delivered on later processing"), LoopCount, 1);
+		TestEqual(TEXT("Play restarts DelayLoop for the completed iteration"), StartCount, 1);
+		TweenEvent-&gt;Processing(0.2f);
+		TestEqual(TEXT("The restarted DelayLoop eventually starts the next iteration"), StartCount, 2);</span>
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenStartNative.Clear();
+		TweenEvent-&gt;OnTweenLoopNative.Clear();
+	}</span>
+
+	return true;
+<span style = "background-color:#fdd">}</span>
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenFinishedPlayFreshReplayTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.FinishedPlayFreshReplay",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonTweenFinishedPlayFreshReplayTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.FinishedPlayFreshReplay",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)</span>
+#endif
+
+bool FHorizonTweenFinishedPlayFreshReplayTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{</span>
+	const EHorizonTweenPlayMode::Type PlayModes[] = {
+		EHorizonTweenPlayMode::Forward,
+		EHorizonTweenPlayMode::Reverse,
+		EHorizonTweenPlayMode::PingPong
+	};
+
+<span style = "background-color:#fdd">	for (const EHorizonTweenPlayMode::Type PlayMode : PlayModes)</span>
+	{
+<span style = "background-color:#fdd">		auto TweenEvent = CreateLifecycleTestEvent(PlayMode, 0.25f, 2);
+		auto&amp; EventParameters = TweenEvent-&gt;GetTweenEventParam();
+		EventParameters.TweenEventName = FName(*FString::Printf(</span>
+			TEXT("HT_TSK_0005_DirectReplay_%d"),
+			static_cast&lt;int32&gt;(PlayMode)));
+<span style = "background-color:#fdd">		EventParameters.LerpMode = EHorizonTweenLerpMode::BounceOut;
+		EventParameters.LerpModeExtraParameterList.Add(2.5f);
+		EventParameters.DelayInit = 0.5f;
+		EventParameters.DelayLoop = 0.75f;
+		const FHorizonTweenEventParameters ExpectedParameters = EventParameters;</span>
+
+<span style = "background-color:#fdd">		int32 StartCount = 0;
+		int32 LoopCount = 0;
+		int32 FinishedCount = 0;
+		float ReplayStartAlpha = -1.0f;
+		TweenEvent-&gt;OnTweenStartNative.AddLambda(</span>
+			[&amp;StartCount, &amp;ReplayStartAlpha](UHorizonTweenEvent* InTweenEvent)
+			{
+				StartCount += 1;
+				if (StartCount == 2)
+				{
+					ReplayStartAlpha = InTweenEvent-&gt;GetCurrentAlpha();
+				}
+			});
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenLoopNative.AddLambda(</span>
+			[&amp;LoopCount](UHorizonTweenEvent*) { LoopCount += 1; });
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</span>
+			[&amp;FinishedCount](UHorizonTweenEvent*) { FinishedCount += 1; });
+
+<span style = "background-color:#fdd">		for (int32 CallIndex = 0;
+			CallIndex &lt; 6 &amp;&amp; TweenEvent-&gt;GetCurrentNumOfLoop() == 0;</span>
+			++CallIndex)
+		{
+<span style = "background-color:#fdd">			TweenEvent-&gt;Processing(0.5f);</span>
+		}
+
+<span style = "background-color:#fdd">		const FString CaseDescription = FString::Printf(</span>
+			TEXT("PlayMode=%d"),
+			static_cast&lt;int32&gt;(PlayMode));
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Replay setup completes one iteration: %s"), *CaseDescription),
+			TweenEvent-&gt;GetCurrentNumOfLoop(),
+			1);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Replay setup retains a stale pending Loop: %s"), *CaseDescription),
+			LoopCount,
+			0);
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;Pause();
+		TweenEvent-&gt;SetFreeze(true);
+		TweenEvent-&gt;Finish(true);
+		TestTrue(</span>
+			FString::Printf(TEXT("Replay setup reaches Finished: %s"), *CaseDescription),
+			TweenEvent-&gt;IsFinished());
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Replay setup broadcasts Finished once: %s"), *CaseDescription),
+			FinishedCount,
+			1);
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;Play();</span>
+
+<span style = "background-color:#fdd">		TestFalse(</span>
+			FString::Printf(TEXT("Eligible caller-owned Finished Play begins replay: %s"), *CaseDescription),
+			TweenEvent-&gt;IsFinished());
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Finished Play fresh-resets the loop count: %s"), *CaseDescription),
+			TweenEvent-&gt;GetCurrentNumOfLoop(),
+			0);
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Finished Play fresh-resets duration: %s"), *CaseDescription),
+			FMath::IsNearlyZero(TweenEvent-&gt;GetCurrentDuration()));
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Finished Play resets alpha before deferred Start: %s"), *CaseDescription),
+			FMath::IsNearlyZero(TweenEvent-&gt;GetCurrentAlpha()));
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Finished Play preserves freeze: %s"), *CaseDescription),
+			TweenEvent-&gt;IsFreeze());
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Finished Play clears pause: %s"), *CaseDescription),
+			TweenEvent-&gt;IsPlaying());
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Finished Play emits no synchronous Start: %s"), *CaseDescription),
+			StartCount,
+			1);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Finished Play emits no synchronous Loop: %s"), *CaseDescription),
+			LoopCount,
+			0);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Finished Play does not rebroadcast Finished: %s"), *CaseDescription),
+			FinishedCount,
+			1);
+
+<span style = "background-color:#fdd">		const auto&amp; PreservedParameters = TweenEvent-&gt;GetTweenEventParam();
+		TestEqual(</span>
+			FString::Printf(TEXT("Finished Play preserves the event name: %s"), *CaseDescription),
+			PreservedParameters.TweenEventName,
+			ExpectedParameters.TweenEventName);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Finished Play preserves the play mode: %s"), *CaseDescription),
+			static_cast&lt;int32&gt;(PreservedParameters.PlayMode.GetValue()),
+			static_cast&lt;int32&gt;(ExpectedParameters.PlayMode.GetValue()));
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Finished Play preserves the configured loop count: %s"), *CaseDescription),
+			PreservedParameters.NumOfLoop,
+			ExpectedParameters.NumOfLoop);
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Finished Play preserves Duration: %s"), *CaseDescription),
+			FMath::IsNearlyEqual(PreservedParameters.Duration, ExpectedParameters.Duration));
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Finished Play preserves DelayInit: %s"), *CaseDescription),
+			FMath::IsNearlyEqual(PreservedParameters.DelayInit, ExpectedParameters.DelayInit));
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Finished Play preserves DelayLoop: %s"), *CaseDescription),
+			FMath::IsNearlyEqual(PreservedParameters.DelayLoop, ExpectedParameters.DelayLoop));
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Finished Play preserves the lerp mode: %s"), *CaseDescription),
+			static_cast&lt;int32&gt;(PreservedParameters.LerpMode.GetValue()),
+			static_cast&lt;int32&gt;(ExpectedParameters.LerpMode.GetValue()));
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Finished Play preserves lerp parameters: %s"), *CaseDescription),
+			PreservedParameters.LerpModeExtraParameterList.Num(),
+			ExpectedParameters.LerpModeExtraParameterList.Num());
+<span style = "background-color:#fdd">		if (PreservedParameters.LerpModeExtraParameterList.Num() ==</span>
+			ExpectedParameters.LerpModeExtraParameterList.Num())
+		{
+<span style = "background-color:#fdd">			TestTrue(</span>
+				FString::Printf(TEXT("Finished Play preserves lerp parameter values: %s"), *CaseDescription),
+				FMath::IsNearlyEqual(
+					PreservedParameters.LerpModeExtraParameterList[0],
+					ExpectedParameters.LerpModeExtraParameterList[0]));
+		}
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Finished Play preserves loop-pause configuration: %s"), *CaseDescription),
+			PreservedParameters.bPauseOnTweenLoop == ExpectedParameters.bPauseOnTweenLoop);
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;Processing(0.25f);
+		TestEqual(</span>
+			FString::Printf(TEXT("Freeze blocks replay Start: %s"), *CaseDescription),
+			StartCount,
+			1);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Freeze does not release a stale Loop: %s"), *CaseDescription),
+			LoopCount,
+			0);
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Freeze leaves replay duration at zero: %s"), *CaseDescription),
+			FMath::IsNearlyZero(TweenEvent-&gt;GetCurrentDuration()));
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;SetFreeze(false);
+		TweenEvent-&gt;Processing(0.25f);
+		TestEqual(</span>
+			FString::Printf(TEXT("Fresh replay applies DelayInit before Start: %s"), *CaseDescription),
+			StartCount,
+			1);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Fresh replay discards the stale pending Loop: %s"), *CaseDescription),
+			LoopCount,
+			0);
+<span style = "background-color:#fdd">		TweenEvent-&gt;Processing(0.25f);
+		TestEqual(</span>
+			FString::Printf(TEXT("The preserved Start delegate observes replay normally after DelayInit: %s"), *CaseDescription),
+			StartCount,
+			2);
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Replay Start restores play-mode alpha: %s"), *CaseDescription),
+			FMath::IsNearlyEqual(
+				ReplayStartAlpha,
+				PlayMode == EHorizonTweenPlayMode::Reverse ? 1.0f : 0.0f));
+
+<span style = "background-color:#fdd">		for (int32 CallIndex = 0; CallIndex &lt; 12 &amp;&amp; !TweenEvent-&gt;IsFinished(); ++CallIndex)</span>
+		{
+<span style = "background-color:#fdd">			TweenEvent-&gt;Processing(0.5f);</span>
+		}
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Fresh replay completes a second lifecycle: %s"), *CaseDescription),
+			TweenEvent-&gt;IsFinished());
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("The preserved Start delegate observes both replay iterations: %s"), *CaseDescription),
+			StartCount,
+			3);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("The preserved Loop delegate observes replay: %s"), *CaseDescription),
+			LoopCount,
+			1);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("The preserved Finished delegate observes replay: %s"), *CaseDescription),
+			FinishedCount,
+			2);
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(TEXT("Replay reaches play-mode terminal alpha: %s"), *CaseDescription),
+			FMath::IsNearlyEqual(TweenEvent-&gt;GetCurrentAlpha(), GetExpectedTerminalAlpha(PlayMode)));
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenStartNative.Clear();
+		TweenEvent-&gt;OnTweenLoopNative.Clear();
+		TweenEvent-&gt;OnTweenFinishedNative.Clear();
+	}</span>
+
+<span style = "background-color:#fdd">	return true;
+}</span>
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenFinishedCallbackPlayAcrossModesTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.FinishedCallbackPlayAcrossModes",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonTweenFinishedCallbackPlayAcrossModesTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.FinishedCallbackPlayAcrossModes",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)</span>
+#endif
+
+bool FHorizonTweenFinishedCallbackPlayAcrossModesTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	TestTrue(TEXT("Finished-callback replay starts on the game thread"), IsInGameThread());</span>
+	const EHorizonTweenPlayMode::Type PlayModes[] = {
+		EHorizonTweenPlayMode::Forward,
+		EHorizonTweenPlayMode::Reverse,
+		EHorizonTweenPlayMode::PingPong
+	};
+
+<span style = "background-color:#fdd">	for (const EHorizonTweenPlayMode::Type PlayMode : PlayModes)</span>
+	{
+<span style = "background-color:#fdd">		auto TweenEvent = CreateLifecycleTestEvent(PlayMode, TestDeltaTime, 1);
+		int32 StartCount = 0;
+		int32 FinishedCount = 0;
+		float ReplayStartAlpha = -1.0f;
+		bool bReplayRequested = false;
+		bool bSynchronousStart = false;
+		bool bCallbacksStayedOnGameThread = true;
+		TweenEvent-&gt;OnTweenStartNative.AddLambda(</span>
+			[&amp;](UHorizonTweenEvent* InTweenEvent)
+			{
+				bCallbacksStayedOnGameThread &amp;= IsInGameThread();
+				if (++StartCount == 2)
+				{
+					ReplayStartAlpha = InTweenEvent-&gt;GetCurrentAlpha();
+				}
+			});
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</span>
+			[&amp;](UHorizonTweenEvent* InTweenEvent)
+			{
+				bCallbacksStayedOnGameThread &amp;= IsInGameThread();
+				if (++FinishedCount == 1)
+				{
+					InTweenEvent-&gt;Pause();
+					const int32 StartCountBeforePlay = StartCount;
+					InTweenEvent-&gt;Play();
+					bReplayRequested = true;
+					bSynchronousStart |= StartCount != StartCountBeforePlay;
+				}
+			});
+
+<span style = "background-color:#fdd">		for (int32 CallIndex = 0; CallIndex &lt; 8 &amp;&amp; FinishedCount == 0; ++CallIndex)</span>
+		{
+<span style = "background-color:#fdd">			TweenEvent-&gt;Processing(TestDeltaTime);</span>
+		}
+<span style = "background-color:#fdd">		const FString CaseDescription = FString::Printf(</span>
+			TEXT("PlayMode=%d"), static_cast&lt;int32&gt;(PlayMode));
+<span style = "background-color:#fdd">		TestEqual(FString::Printf(TEXT("First run finishes once: %s"), *CaseDescription), FinishedCount, 1);
+		TestTrue(FString::Printf(TEXT("Finished callback requests replay: %s"), *CaseDescription), bReplayRequested);
+		TestFalse(FString::Printf(TEXT("Play emits no synchronous Start: %s"), *CaseDescription), bSynchronousStart);
+		TestFalse(FString::Printf(TEXT("Replay leaves Finished: %s"), *CaseDescription), TweenEvent-&gt;IsFinished());
+		TestTrue(FString::Printf(TEXT("Replay clears pause: %s"), *CaseDescription), TweenEvent-&gt;IsPlaying());
+		TestEqual(FString::Printf(TEXT("Replay resets loop count: %s"), *CaseDescription),</span>
+			TweenEvent-&gt;GetCurrentNumOfLoop(), 0);
+<span style = "background-color:#fdd">		TestTrue(FString::Printf(TEXT("Replay resets duration: %s"), *CaseDescription),</span>
+			FMath::IsNearlyZero(TweenEvent-&gt;GetCurrentDuration()));
+<span style = "background-color:#fdd">		TestTrue(FString::Printf(TEXT("Replay resets alpha before Start: %s"), *CaseDescription),</span>
+			FMath::IsNearlyZero(TweenEvent-&gt;GetCurrentAlpha()));
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;Processing(TestDeltaTime);
+		TestEqual(FString::Printf(TEXT("Replay starts on the next Processing call: %s"), *CaseDescription),</span>
+			StartCount, 2);
+<span style = "background-color:#fdd">		TestTrue(FString::Printf(TEXT("Replay Start has play-mode alpha: %s"), *CaseDescription),</span>
+			FMath::IsNearlyEqual(ReplayStartAlpha,
+				PlayMode == EHorizonTweenPlayMode::Reverse ? 1.0f : 0.0f));
+<span style = "background-color:#fdd">		for (int32 CallIndex = 0; CallIndex &lt; 8 &amp;&amp; FinishedCount &lt; 2; ++CallIndex)</span>
+		{
+<span style = "background-color:#fdd">			TweenEvent-&gt;Processing(TestDeltaTime);</span>
+		}
+<span style = "background-color:#fdd">		TestEqual(FString::Printf(TEXT("Replayed run finishes once more: %s"), *CaseDescription),</span>
+			FinishedCount, 2);
+<span style = "background-color:#fdd">		TestEqual(FString::Printf(TEXT("Each run starts once: %s"), *CaseDescription), StartCount, 2);
+		TestTrue(FString::Printf(TEXT("Replayed run has terminal alpha: %s"), *CaseDescription),</span>
+			FMath::IsNearlyEqual(TweenEvent-&gt;GetCurrentAlpha(), GetExpectedTerminalAlpha(PlayMode)));
+<span style = "background-color:#fdd">		TestTrue(FString::Printf(TEXT("Callbacks stay on game thread: %s"), *CaseDescription),</span>
+			bCallbacksStayedOnGameThread);
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenStartNative.Clear();
+		TweenEvent-&gt;OnTweenFinishedNative.Clear();
+	}</span>
+
+<span style = "background-color:#fdd">	return true;
+}</span>
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenInfiniteFinishedReplayResetsLoopCountTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.InfiniteFinishedReplayResetsLoopCount",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonTweenInfiniteFinishedReplayResetsLoopCountTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.InfiniteFinishedReplayResetsLoopCount",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)</span>
+#endif
+
+bool FHorizonTweenInfiniteFinishedReplayResetsLoopCountTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{</span>
+	const int32 InfiniteLoopCounts[] = {0, -1};
+<span style = "background-color:#fdd">	for (const int32 InfiniteLoopCount : InfiniteLoopCounts)</span>
+	{
+<span style = "background-color:#fdd">		auto TweenEvent = CreateLifecycleTestEvent(</span>
+			EHorizonTweenPlayMode::Forward, 0.0f, InfiniteLoopCount);
+<span style = "background-color:#fdd">		int32 LoopCallbackCount = 0;
+		int32 FinishedCount = 0;
+		TweenEvent-&gt;OnTweenLoopNative.AddLambda(</span>
+			[&amp;LoopCallbackCount](UHorizonTweenEvent*) { LoopCallbackCount += 1; });
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</span>
+			[&amp;FinishedCount](UHorizonTweenEvent*) { FinishedCount += 1; });
+
+<span style = "background-color:#fdd">		for (int32 CallIndex = 0; CallIndex &lt; 7; ++CallIndex)</span>
+		{
+<span style = "background-color:#fdd">			TweenEvent-&gt;Processing(TestDeltaTime);</span>
+		}
+<span style = "background-color:#fdd">		const FString CaseDescription = FString::Printf(TEXT("NumOfLoop=%d"), InfiniteLoopCount);
+		TestEqual(FString::Printf(TEXT("Infinite event advances before Finish: %s"), *CaseDescription),</span>
+			TweenEvent-&gt;GetCurrentNumOfLoop(), 2);
+<span style = "background-color:#fdd">		TweenEvent-&gt;Finish(false);
+		TestEqual(FString::Printf(TEXT("Explicit Finish broadcasts once: %s"), *CaseDescription),</span>
+			FinishedCount, 1);
+<span style = "background-color:#fdd">		const int32 LoopCountBeforePlay = LoopCallbackCount;
+		TweenEvent-&gt;Play();
+		TestEqual(FString::Printf(TEXT("Finished Play emits no synchronous Loop: %s"), *CaseDescription),</span>
+			LoopCallbackCount, LoopCountBeforePlay);
+<span style = "background-color:#fdd">		LoopCallbackCount = 0;
+		TestFalse(FString::Printf(TEXT("Infinite replay leaves Finished: %s"), *CaseDescription),</span>
+			TweenEvent-&gt;IsFinished());
+<span style = "background-color:#fdd">		TestEqual(FString::Printf(TEXT("Infinite replay resets loop count: %s"), *CaseDescription),</span>
+			TweenEvent-&gt;GetCurrentNumOfLoop(), 0);
+<span style = "background-color:#fdd">		TestEqual(FString::Printf(TEXT("Infinite replay keeps configured loop count: %s"), *CaseDescription),</span>
+			TweenEvent-&gt;GetTweenEventParam().NumOfLoop, InfiniteLoopCount);
+
+<span style = "background-color:#fdd">		for (int32 CallIndex = 0; CallIndex &lt; 6; ++CallIndex)</span>
+		{
+<span style = "background-color:#fdd">			TweenEvent-&gt;Processing(TestDeltaTime);</span>
+		}
+<span style = "background-color:#fdd">		TestFalse(FString::Printf(TEXT("Infinite replay remains active: %s"), *CaseDescription),</span>
+			TweenEvent-&gt;IsFinished());
+<span style = "background-color:#fdd">		TestEqual(FString::Printf(TEXT("Infinite replay advances from zero: %s"), *CaseDescription),</span>
+			TweenEvent-&gt;GetCurrentNumOfLoop(), 2);
+<span style = "background-color:#fdd">		TestEqual(FString::Printf(TEXT("Infinite replay emits only a fresh Loop: %s"), *CaseDescription),</span>
+			LoopCallbackCount, 1);
+<span style = "background-color:#fdd">		TestEqual(FString::Printf(TEXT("Infinite replay has no second Finished: %s"), *CaseDescription),</span>
+			FinishedCount, 1);
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenLoopNative.Clear();
+		TweenEvent-&gt;OnTweenFinishedNative.Clear();
+	}</span>
+
+	return true;
+<span style = "background-color:#fdd">}</span>
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenPositiveFiniteReachOrExceedTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.PositiveFiniteReachOrExceedCompletes",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonTweenPositiveFiniteReachOrExceedTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.PositiveFiniteReachOrExceedCompletes",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)</span>
+#endif
+
+bool FHorizonTweenPositiveFiniteReachOrExceedTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{</span>
+	const EHorizonTweenPlayMode::Type PlayModes[] = {
+		EHorizonTweenPlayMode::Forward,
+		EHorizonTweenPlayMode::Reverse,
+		EHorizonTweenPlayMode::PingPong
+	};
+	constexpr int32 ReducedPositiveLoopCount = 1;
+
+<span style = "background-color:#fdd">	for (const EHorizonTweenPlayMode::Type PlayMode : PlayModes)</span>
+	{
+<span style = "background-color:#fdd">		auto TweenEvent = CreateLifecycleTestEvent(PlayMode, 0.25f, 3);
+		int32 FinishedCount = 0;
+		TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</span>
+			[&amp;FinishedCount](UHorizonTweenEvent*) { FinishedCount += 1; });
+
+<span style = "background-color:#fdd">		for (int32 CallIndex = 0;
+			CallIndex &lt; 6 &amp;&amp; TweenEvent-&gt;GetCurrentNumOfLoop() == 0;</span>
+			++CallIndex)
+		{
+<span style = "background-color:#fdd">			TweenEvent-&gt;Processing(0.5f);</span>
+		}
+
+<span style = "background-color:#fdd">		const FString CaseDescription = FString::Printf(</span>
+			TEXT("PlayMode=%d"),
+			static_cast&lt;int32&gt;(PlayMode));
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Overshoot setup completes one iteration: %s"), *CaseDescription),
+			TweenEvent-&gt;GetCurrentNumOfLoop(),
+			1);
+<span style = "background-color:#fdd">		TestFalse(</span>
+			FString::Printf(TEXT("Overshoot setup remains active: %s"), *CaseDescription),
+			TweenEvent-&gt;IsFinished());
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;GetTweenEventParam().NumOfLoop = ReducedPositiveLoopCount;
+		for (int32 CallIndex = 0; CallIndex &lt; 8 &amp;&amp; !TweenEvent-&gt;IsFinished(); ++CallIndex)</span>
+		{
+<span style = "background-color:#fdd">			TweenEvent-&gt;Processing(0.5f);</span>
+		}
+
+<span style = "background-color:#fdd">		TestTrue(</span>
+			FString::Printf(
+				TEXT("A positive finite event finishes when completed iterations reach or exceed the mutable configured count: %s"),
+				*CaseDescription),
+			TweenEvent-&gt;IsFinished());
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Reach-or-exceed broadcasts Finished exactly once: %s"), *CaseDescription),
+			FinishedCount,
+			1);
+<span style = "background-color:#fdd">		TestEqual(</span>
+			FString::Printf(TEXT("Reach-or-exceed clamps the terminal loop count to the positive configured count: %s"), *CaseDescription),
+			TweenEvent-&gt;GetCurrentNumOfLoop(),
+			ReducedPositiveLoopCount);
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;Processing(0.5f);
+		TestEqual(</span>
+			FString::Printf(TEXT("Terminal processing does not rebroadcast Finished: %s"), *CaseDescription),
+			FinishedCount,
+			1);
+
+<span style = "background-color:#fdd">		TweenEvent-&gt;OnTweenFinishedNative.Clear();
+	}</span>
+
+<span style = "background-color:#fdd">	return true;
+}</span>
+
+#if WITH_EDITOR
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenNativeBeforeBlueprintFinishedTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.NativeBeforeBlueprintFinished",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#else
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(
+	FHorizonTweenNativeBeforeBlueprintFinishedTest,
+	"Plugin.SmokeTest.HorizonTween.TweenEvent.NativeBeforeBlueprintFinished",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::SmokeFilter)
+#endif
+
+bool FHorizonTweenNativeBeforeBlueprintFinishedTest::RunTest(const FString&amp; Parameters)
+{
+	TestTrue(TEXT("Finished delegate ordering runs on the game thread"), IsInGameThread());
+	TStrongObjectPtr&lt;UHorizonTweenEvent&gt; TweenEvent =
+		CreateLifecycleTestEvent(EHorizonTweenPlayMode::Forward, 1.0f, 1);
+	TStrongObjectPtr&lt;UHorizonTweenFinishedTestObserver&gt; Observer(
+		NewObject&lt;UHorizonTweenFinishedTestObserver&gt;());
+	if (!TestNotNull(TEXT("A caller-owned event is created"), TweenEvent.Get()) ||
+		!TestNotNull(TEXT("A private dynamic observer is created"), Observer.Get()))
+	{
+		return true;
+	}
+
+	int32 NativeFinishedCount = 0;
+	UHorizonTweenEvent* NativeFinishedEvent = nullptr;
+	bool bNativeFinishedAtCallback = false;
+	bool bNativeCallbackOnGameThread = false;
+	const FDelegateHandle NativeHandle = TweenEvent-&gt;OnTweenFinishedNative.AddLambda(
+		[&amp;](UHorizonTweenEvent* InTweenEvent)
+		{
+			Observer-&gt;CallbackOrder.Add(FName(TEXT("Native")));
+			NativeFinishedCount += 1;
+			NativeFinishedEvent = InTweenEvent;
+			bNativeFinishedAtCallback = InTweenEvent &amp;&amp; InTweenEvent-&gt;IsFinished();
+			bNativeCallbackOnGameThread = IsInGameThread();
+		});
+	TweenEvent-&gt;OnTweenFinished.AddDynamic(
+		Observer.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);
+
+	TweenEvent-&gt;Finish(false);
+	TestEqual(TEXT("One Finish delivers exactly two callbacks"), Observer-&gt;CallbackOrder.Num(), 2);
+	if (Observer-&gt;CallbackOrder.Num() == 2)
+	{
+		TestEqual(TEXT("Native Finished is first"), Observer-&gt;CallbackOrder[0], FName(TEXT("Native")));
+		TestEqual(TEXT("Blueprint dynamic Finished is second"), Observer-&gt;CallbackOrder[1], FName(TEXT("Blueprint")));
+	}
+	TestEqual(TEXT("Native Finished fires once"), NativeFinishedCount, 1);
+	TestEqual(TEXT("The actual dynamic UFUNCTION fires once"), Observer-&gt;FinishedCount, 1);
+	TestTrue(TEXT("Native Finished receives the caller-owned event"), NativeFinishedEvent == TweenEvent.Get());
+	TestTrue(TEXT("Dynamic Finished receives the same event"), Observer-&gt;FinishedEvent == TweenEvent.Get());
+	TestTrue(TEXT("Native Finished observes Finished state"), bNativeFinishedAtCallback);
+	TestTrue(TEXT("Dynamic Finished observes Finished state"), Observer-&gt;bFinishedAtCallback);
+	TestTrue(TEXT("Native Finished runs on the game thread"), bNativeCallbackOnGameThread);
+	TestTrue(TEXT("Dynamic Finished runs on the game thread"), Observer-&gt;bCallbackOnGameThread);
+	TestTrue(TEXT("The caller-owned event remains Finished"), TweenEvent-&gt;IsFinished());
+
+	TweenEvent-&gt;OnTweenFinished.RemoveDynamic(
+		Observer.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);
+	TweenEvent-&gt;OnTweenFinishedNative.Remove(NativeHandle);
+	TestFalse(TEXT("Dynamic test binding is removed"), TweenEvent-&gt;OnTweenFinished.IsBound());
+	TestFalse(TEXT("Native test binding is removed"), TweenEvent-&gt;OnTweenFinishedNative.IsBound());
+	return true;
+}
+
+#endif // WITH_EDITOR
+
+#endif // WITH_DEV_AUTOMATION_TESTS</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

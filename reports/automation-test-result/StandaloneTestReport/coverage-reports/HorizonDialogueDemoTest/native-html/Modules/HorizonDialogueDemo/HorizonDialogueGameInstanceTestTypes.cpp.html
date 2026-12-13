@@ -1,0 +1,169 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueGameInstanceTestTypes.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+#include "Test/HorizonDialogueGameInstanceTestTypes.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonDialogueGameInstanceTestTypes)
+
+// Engine
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+
+// HorizonDialogue
+#include "Settings/HorizonDialogueRuntimeSettings.h"
+
+FScopedHorizonDialogueGameInstance::FScopedHorizonDialogueGameInstance(
+	bool bEnableHistory)
+<span style = "background-color:#dfd">	: RuntimeSettings(GetMutableDefault&lt;UHorizonDialogueRuntimeSettings&gt;())
+	, bOriginalEnableHistory(RuntimeSettings ? RuntimeSettings-&gt;bEnableHistory : false)
+{
+	if (RuntimeSettings)</span>
+	{
+<span style = "background-color:#dfd">		RuntimeSettings-&gt;bEnableHistory = bEnableHistory;</span>
+	}
+
+<span style = "background-color:#dfd">	if (!GEngine)</span>
+	{
+		return;
+	}
+
+<span style = "background-color:#dfd">	GameInstance.Reset(NewObject&lt;UHorizonDialogueGameInstanceTestDouble&gt;(</span>
+		GEngine,
+		NAME_None,
+		RF_Transient));
+<span style = "background-color:#fdd">	if (!GameInstance)</span>
+	{
+		return;
+	}
+
+<span style = "background-color:#dfd">	const FName WorldName = MakeUniqueObjectName(</span>
+		GetTransientPackage(),
+		UWorld::StaticClass(),
+		TEXT("HorizonDialogueGameInstanceTestWorld"));
+<span style = "background-color:#dfd">	GameInstance-&gt;InitializeStandalone(WorldName);
+	bInitialized = true;
+	World = GameInstance-&gt;GetWorld();
+	GameInstance-&gt;OnStart();
+}</span>
+
+FScopedHorizonDialogueGameInstance::~FScopedHorizonDialogueGameInstance()
+<span style = "background-color:#fdd">{
+	Teardown();
+	if (RuntimeSettings)</span>
+	{
+<span style = "background-color:#fdd">		RuntimeSettings-&gt;bEnableHistory = bOriginalEnableHistory;</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+UHorizonDialogueGameInstanceTestDouble*
+FScopedHorizonDialogueGameInstance::GetGameInstance() const
+<span style = "background-color:#fdd">{
+	return GameInstance.Get();
+}</span>
+
+UWorld* FScopedHorizonDialogueGameInstance::GetWorld() const
+<span style = "background-color:#fdd">{
+	return World;
+}</span>
+
+void FScopedHorizonDialogueGameInstance::Shutdown()
+<span style = "background-color:#fdd">{
+	if (bInitialized &amp;&amp; !bShutdown &amp;&amp; GameInstance)</span>
+	{
+<span style = "background-color:#fdd">		GameInstance-&gt;Shutdown();
+		bShutdown = true;</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+void FScopedHorizonDialogueGameInstance::Teardown()
+<span style = "background-color:#fdd">{
+	Shutdown();
+	if (World &amp;&amp; GEngine)</span>
+	{
+<span style = "background-color:#fdd">		GEngine-&gt;ShutdownWorldNetDriver(World);
+		World-&gt;DestroyWorld(false);
+		GEngine-&gt;DestroyWorldContext(World);
+		World = nullptr;</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonDialogueGameInstanceTestDouble::InvokeApplicationWillEnterBackground()
+<span style = "background-color:#fdd">{
+	ApplicationWillEnterBackground();</span>
+}
+
+bool UHorizonDialogueGameInstanceTestDouble::AreLoadingDelegatesRegistered() const
+<span style = "background-color:#fdd">{
+	return AreLoadingScreenDelegatesRegistered();</span>
+}
+
+bool UHorizonDialogueGameInstanceTestDouble::IsBackgroundDelegateRegistered() const
+<span style = "background-color:#fdd">{
+	return IsApplicationLifecycleDelegateRegistered();</span>
+}
+
+void UHorizonDialogueGameInstanceTestDouble::OnPrepareLoadingScreen_Implementation()
+<span style = "background-color:#dfd">{
+	++PrepareLoadingCallCount;
+}</span>
+
+void UHorizonDialogueGameInstanceTestDouble::OnBeginLoadingScreen_Implementation(
+	const FString&amp; InMapName)
+<span style = "background-color:#dfd">{
+	++BeginLoadingCallCount;
+	LastBeginLoadingMapName = InMapName;</span>
+}
+
+void UHorizonDialogueGameInstanceTestDouble::OnEndLoadingScreen_Implementation(
+	UWorld* InLoadedWorld)
+<span style = "background-color:#dfd">{
+	++EndLoadingCallCount;
+	LastEndLoadingWorld = InLoadedWorld;</span>
+}
+
+UHorizonSaveGame* UHorizonDialogueGameInstanceTestDouble::CreateSaveGameObject(
+	TSubclassOf&lt;UHorizonSaveGame&gt; InSaveGameClass)
+<span style = "background-color:#dfd">{
+	++CreateSaveGameCallCount;
+	return NewObject&lt;UHorizonSaveGame&gt;(this, InSaveGameClass.Get(), NAME_None, RF_Transient);
+}</span>
+
+UHorizonSaveGame* UHorizonDialogueGameInstanceTestDouble::LoadSaveGameObject(
+	const FString&amp; InSlotName,
+	int32 InUserIndex)
+<span style = "background-color:#dfd">{
+	++LoadSaveGameCallCount;
+	return nullptr;
+}</span>
+
+bool UHorizonDialogueGameInstanceTestDouble::WriteSaveGameObject(
+	UHorizonSaveGame* InSaveGame,
+	const FString&amp; InSlotName,
+	int32 InUserIndex)
+<span style = "background-color:#dfd">{
+	++WriteSaveGameCallCount;
+	return bWriteSaveGameSucceeds;
+}</span></pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

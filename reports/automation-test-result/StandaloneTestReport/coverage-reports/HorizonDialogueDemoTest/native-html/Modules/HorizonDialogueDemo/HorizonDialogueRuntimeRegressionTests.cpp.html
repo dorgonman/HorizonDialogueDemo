@@ -1,0 +1,641 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueRuntimeRegressionTests.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "HorizonDialoguePrivate.h"
+
+// Core
+#include "Misc/AutomationTest.h"
+#include "Misc/EngineVersionComparison.h"
+#include "Misc/ScopeExit.h"
+#include "Templates/UnrealTemplate.h"
+#include "Tests/EnsureScope.h"
+
+// Engine
+#include "Blueprint/WidgetTree.h"
+#include "Components/ChildActorComponent.h"
+#include "Components/CanvasPanel.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+
+// HorizonDialogue
+#include "Actor/Scene/HorizonDialogueScene.h"
+#include "Component/HorizonDialogueEngine.h"
+#include "Component/HorizonDialogueQueueComponent.h"
+#include "Event/Widget/HorizonDialogueEventDisplayChoice.h"
+#include "Event/Widget/HorizonDialogueEventDisplayDialogueMsgTextBlock.h"
+#include "Event/Widget/HorizonDialogueEventSetWidgetList.h"
+#include "HorizonDialogueEngineProxy.h"
+#include "Settings/HorizonDialogueRuntimeSettings.h"
+#include "Test/HorizonDialogueGameInstanceTestTypes.h"
+#include "HorizonDialogueFunctionLibrary.h"
+#include "Actor/HorizonSceneManager.h"
+#include "Struct/HorizonDialogueTableRow.h"
+#include "UObject/Package.h"
+
+// HorizonTween
+#include "Actor/HorizonTweenSystem.h"
+#include "Event/HorizonTweenEvent.h"
+
+// HorizonUI
+#include "Widget/Blueprint/HorizonUserWidget.h"
+#include "Widget/Components/HorizonDialogueMsgTextBlock.h"
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+#define HORIZON_DIALOGUE_TEST_FLAGS \
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter
+#else
+#define HORIZON_DIALOGUE_TEST_FLAGS \
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter
+#endif
+
+namespace
+{
+	class FScopedHorizonDialogueTestWorld
+	{
+	public:
+<span style = "background-color:#dfd">		FScopedHorizonDialogueTestWorld()</span>
+		{
+			if (!GEngine)
+			{
+				return;
+			}
+
+<span style = "background-color:#dfd">			World = UWorld::CreateWorld(EWorldType::Game, false);
+			if (!World)</span>
+			{
+				return;
+			}
+
+<span style = "background-color:#dfd">			FWorldContext&amp; WorldContext = GEngine-&gt;CreateNewWorldContext(EWorldType::Game);
+			WorldContext.SetCurrentWorld(World);
+			World-&gt;InitializeActorsForPlay(FURL{});
+			World-&gt;BeginPlay();
+		}</span>
+
+		~FScopedHorizonDialogueTestWorld()
+		{
+			if (World)
+			{
+				World-&gt;EndPlay(EEndPlayReason::Quit);
+				World-&gt;DestroyWorld(false);
+				GEngine-&gt;DestroyWorldContext(World);
+			}
+		}
+
+		UWorld* GetWorld() const
+		{
+			return World;
+		}
+
+		AHorizonDialogueScene* SpawnDialogueScene() const
+		{
+			if (!World)
+			{
+				return nullptr;
+			}
+
+			AHorizonDialogueScene* Scene = World-&gt;SpawnActorDeferred&lt;AHorizonDialogueScene&gt;(
+				AHorizonDialogueScene::StaticClass(), FTransform::Identity);
+			if (Scene)
+			{
+				Scene-&gt;TweenSystemClass = nullptr;
+				Scene-&gt;FinishSpawning(FTransform::Identity);
+			}
+			return Scene;
+		}
+
+	private:
+<span style = "background-color:#dfd">		UWorld* World = nullptr;</span>
+	};
+
+	UHorizonUserWidget* MakeDialogueWidget(UWorld* World, AHorizonDialogueScene* Scene)
+<span style = "background-color:#dfd">	{
+		if (!World || !Scene)</span>
+		{
+<span style = "background-color:#fdd">			return nullptr;</span>
+		}
+
+<span style = "background-color:#dfd">		UHorizonUserWidget* UserWidget = NewObject&lt;UHorizonUserWidget&gt;(World, NAME_None, RF_Transient);
+		if (!UserWidget)</span>
+		{
+			return nullptr;
+		}
+
+<span style = "background-color:#dfd">		UserWidget-&gt;WidgetTree = NewObject&lt;UWidgetTree&gt;(UserWidget, TEXT("TestWidgetTree"), RF_Transient);
+		if (!UserWidget-&gt;WidgetTree)</span>
+		{
+			return nullptr;
+		}
+
+<span style = "background-color:#dfd">		UHorizonDialogueMsgTextBlock* DialogueText =</span>
+			UserWidget-&gt;WidgetTree-&gt;ConstructWidget&lt;UHorizonDialogueMsgTextBlock&gt;(
+				UHorizonDialogueMsgTextBlock::StaticClass(), TEXT("DialogueText"));
+<span style = "background-color:#dfd">		if (!DialogueText)</span>
+		{
+			return nullptr;
+		}
+
+<span style = "background-color:#dfd">		UserWidget-&gt;WidgetTree-&gt;RootWidget = DialogueText;
+		Scene-&gt;SetWidgetClass(UHorizonUserWidget::StaticClass());
+		Scene-&gt;DefaultDialogueTextWidgetName = DialogueText-&gt;GetFName();
+		return UserWidget;
+	}</span>
+}
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueSoundSequenceFlagForwardingTest,
+	"Plugin.UnitTests.HorizonDialogue.EngineProxy.SoundSequenceForwardsFlags",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_TEST_FLAGS)</span>
+
+bool FHorizonDialogueSoundSequenceFlagForwardingTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#dfd">{
+	FScopedHorizonDialogueTestWorld TestWorld;
+	AHorizonDialogueScene* Scene = TestWorld.SpawnDialogueScene();
+	UHorizonUserWidget* UserWidget = MakeDialogueWidget(TestWorld.GetWorld(), Scene);
+	if (!Scene || !UserWidget)</span>
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("Failed to create the transient Dialogue test scene and widget."));</span>
+		return false;
+	}
+
+<span style = "background-color:#dfd">	TArray&lt;FText&gt; Messages{FText::FromString(TEXT("Message"))};</span>
+	TArray&lt;TSoftObjectPtr&lt;USoundBase&gt;&gt; Sounds;
+<span style = "background-color:#dfd">	const TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; Events =</span>
+		UHorizonDialogueEngineProxy::CreateDialogueTalkerNameAndMsgWithSoundSequence(
+			Scene,
+			FText::FromString(TEXT("Speaker")),
+			Messages,
+			Sounds,
+			UserWidget,
+			false,
+			true,
+			false,
+			true);
+
+<span style = "background-color:#dfd">	TestEqual(TEXT("The sequence should create one event."), Events.Num(), 1);
+	if (Events.Num() == 1 &amp;&amp; Events[0])</span>
+	{
+<span style = "background-color:#dfd">		const FHorizonDialogueEventDialogueMsgTextParameters&amp; EventParam = Events[0]-&gt;GetEventParamImpl();
+		TestFalse(TEXT("The wait flag should be forwarded."), Events[0]-&gt;bWaitPendingEventAction);
+		TestTrue(TEXT("The dialogue text flag should be forwarded."), EventParam.bIsDialogueMsgText);
+		TestFalse(TEXT("The rich text flag should be forwarded."), EventParam.bIsRichText);
+		TestTrue(TEXT("The auto event flag should be forwarded."), EventParam.bIsAutoEvent);
+	}</span>
+	else
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("The sound sequence did not return a valid event."));</span>
+	}
+
+<span style = "background-color:#dfd">	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueWidgetOverridePropagationTest,
+	"Plugin.UnitTests.HorizonDialogue.EngineProxy.WidgetOverridePropagation",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_TEST_FLAGS)</span>
+
+bool FHorizonDialogueWidgetOverridePropagationTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#dfd">{
+	FScopedHorizonDialogueTestWorld TestWorld;
+	AHorizonDialogueScene* Scene = TestWorld.SpawnDialogueScene();</span>
+	if (!Scene)
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("Failed to create the transient Dialogue test scene."));</span>
+		return false;
+	}
+
+<span style = "background-color:#dfd">	Scene-&gt;SetWidgetClass(UHorizonUserWidget::StaticClass());
+	UHorizonUserWidget* OriginalWidget =</span>
+		NewObject&lt;UHorizonUserWidget&gt;(TestWorld.GetWorld(), NAME_None, RF_Transient);
+<span style = "background-color:#dfd">	UHorizonUserWidget* OverrideWidget =</span>
+		NewObject&lt;UHorizonUserWidget&gt;(TestWorld.GetWorld(), NAME_None, RF_Transient);
+<span style = "background-color:#dfd">	if (!OriginalWidget || !OverrideWidget)</span>
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("Failed to create transient user widgets."));</span>
+		return false;
+	}
+
+<span style = "background-color:#dfd">	FHorizonDialogueEventChoiceParameters ChoiceParam;
+	FHorizonDialogueEventButtonParameters&amp; ButtonParam =</span>
+		ChoiceParam.ChoiceButtonParamList.AddDefaulted_GetRef();
+<span style = "background-color:#dfd">	ButtonParam.UserWidgetClass = UHorizonUserWidget::StaticClass();
+	ButtonParam.UserWidget = OriginalWidget;
+	UHorizonDialogueEventDisplayChoice* ChoiceEvent =</span>
+		UHorizonDialogueEngineProxy::CreateDialogueChoice(Scene, ChoiceParam, OverrideWidget, true);
+
+<span style = "background-color:#dfd">	TestTrue(</span>
+		TEXT("The Choice input should receive the common widget override."),
+		ChoiceParam.ChoiceButtonParamList[0].UserWidget == OverrideWidget);
+<span style = "background-color:#dfd">	TestTrue(</span>
+		TEXT("The Choice event should receive the common widget override."),
+		ChoiceEvent &amp;&amp;
+		ChoiceEvent-&gt;GetEventParamImpl().ChoiceButtonParamList.Num() == 1 &amp;&amp;
+		ChoiceEvent-&gt;GetEventParamImpl().ChoiceButtonParamList[0].UserWidget == OverrideWidget);
+
+<span style = "background-color:#dfd">	FHorizonDialogueEventSetWidgetListParameters WidgetListParam;
+	FHorizonDialogueEventSetWidgetParameters&amp; WidgetParam =</span>
+		WidgetListParam.WidgetParamList.AddDefaulted_GetRef();
+<span style = "background-color:#dfd">	WidgetParam.UserWidgetClass = UHorizonUserWidget::StaticClass();
+	WidgetParam.UserWidget = OriginalWidget;
+	UHorizonDialogueEventSetWidgetList* WidgetListEvent =</span>
+		UHorizonDialogueEngineProxy::CreateDialogueSetWidgetList(Scene, WidgetListParam, OverrideWidget, true);
+
+<span style = "background-color:#dfd">	TestTrue(</span>
+		TEXT("The SetWidgetList input should receive the common widget override."),
+		WidgetListParam.WidgetParamList[0].UserWidget == OverrideWidget);
+<span style = "background-color:#dfd">	TestTrue(</span>
+		TEXT("The SetWidgetList event should receive the common widget override."),
+		WidgetListEvent &amp;&amp;
+		WidgetListEvent-&gt;GetEventParamImpl().WidgetParamList.Num() == 1 &amp;&amp;
+		WidgetListEvent-&gt;GetEventParamImpl().WidgetParamList[0].UserWidget == OverrideWidget);
+
+<span style = "background-color:#dfd">	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueWidgetNullSafetyTest,
+	"Plugin.UnitTests.HorizonDialogue.Engine.WidgetNullSafety",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_TEST_FLAGS)</span>
+
+bool FHorizonDialogueWidgetNullSafetyTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#dfd">{
+	FScopedHorizonDialogueTestWorld TestWorld;
+	AHorizonDialogueScene* Scene = TestWorld.SpawnDialogueScene();</span>
+	if (!Scene)
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("Failed to create the transient Dialogue test scene."));</span>
+		return false;
+	}
+
+<span style = "background-color:#dfd">	Scene-&gt;SetWidgetClass(UHorizonUserWidget::StaticClass());</span>
+
+<span style = "background-color:#dfd">	FHorizonDialogueEventChoiceParameters ChoiceParam;
+	ChoiceParam.ChoiceButtonParamList.AddDefaulted_GetRef().UserWidgetClass =</span>
+		UHorizonUserWidget::StaticClass();
+<span style = "background-color:#dfd">	TestNull(</span>
+		TEXT("Choice creation should safely reject a missing widget."),
+		Scene-&gt;DialogueEngineComponent-&gt;CreateDialogueChoice(ChoiceParam, true));
+
+<span style = "background-color:#dfd">	FHorizonDialogueEventSetWidgetListParameters WidgetListParam;
+	WidgetListParam.WidgetParamList.AddDefaulted_GetRef().UserWidgetClass =</span>
+		UHorizonUserWidget::StaticClass();
+<span style = "background-color:#dfd">	TestNull(</span>
+		TEXT("SetWidgetList creation should safely reject a missing widget."),
+		Scene-&gt;DialogueEngineComponent-&gt;CreateDialogueSetWidgetList(WidgetListParam, true));
+
+<span style = "background-color:#dfd">	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueQueueEnqueueReturnContractTest,
+	"Plugin.UnitTests.HorizonDialogue.Queue.EnqueueBySceneClassReturnContract",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_TEST_FLAGS)</span>
+
+bool FHorizonDialogueQueueEnqueueReturnContractTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#dfd">{
+	UHorizonDialogueQueueComponent* Queue =</span>
+		NewObject&lt;UHorizonDialogueQueueComponent&gt;(GetTransientPackage(), NAME_None, RF_Transient);
+<span style = "background-color:#dfd">	if (!Queue)</span>
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("Failed to create the transient Dialogue queue component."));
+		return false;</span>
+	}
+
+<span style = "background-color:#dfd">	TSubclassOf&lt;AHorizonDialogueScene&gt; ValidClass = AHorizonDialogueScene::StaticClass();</span>
+	TSubclassOf&lt;AHorizonDialogueScene&gt; EmptyClass;
+<span style = "background-color:#dfd">	TestTrue(</span>
+		TEXT("A valid scene class should be accepted by the queue."),
+		Queue-&gt;EnqueueDialogueBySceneClass(nullptr, ValidClass, false));
+<span style = "background-color:#dfd">	TestFalse(</span>
+		TEXT("An empty scene class should be rejected by the queue."),
+		Queue-&gt;EnqueueDialogueBySceneClass(nullptr, EmptyClass, false));
+
+<span style = "background-color:#dfd">	return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+    FHorizonDialogueClickSkipTweenSafetyTest,
+    "Plugin.UnitTests.HorizonDialogue.Scene.ClickSkipTweenSafety",
+<span style = "background-color:#dfd">    HORIZON_DIALOGUE_TEST_FLAGS)</span>
+
+bool FHorizonDialogueClickSkipTweenSafetyTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#dfd">{
+    FScopedHorizonDialogueTestWorld TestWorld;
+    AHorizonDialogueScene* Scene = TestWorld.SpawnDialogueScene();</span>
+<span style = "background-color:#fdd">    if (!TestNotNull(TEXT("Create a transient Dialogue scene."), Scene))</span>
+    {
+        return false;
+    }
+
+<span style = "background-color:#dfd">    UHorizonDialogueRuntimeSettings* Settings = GetMutableDefault&lt;UHorizonDialogueRuntimeSettings&gt;();
+    TGuardValue&lt;bool&gt; RestoreClickSkip(Settings-&gt;bClickShouldSkipTweenEvent, true);
+    int32 ClickCount = 0;
+    const FDelegateHandle ClickHandle = Scene-&gt;OnClickButtonReleasedEventNative.AddLambda(</span>
+        [&amp;ClickCount]() { ++ClickCount; });
+    ON_SCOPE_EXIT { Scene-&gt;OnClickButtonReleasedEventNative.Remove(ClickHandle); };
+
+<span style = "background-color:#dfd">    TestNull(TEXT("The fixture has no Tween child actor or class."), Scene-&gt;GetTweenSystem());
+    Scene-&gt;ClickButtonReleased();
+    TestEqual(TEXT("Missing Tween still delivers one click."), ClickCount, 1);</span>
+
+<span style = "background-color:#dfd">    Scene-&gt;TweenSystemActor-&gt;SetChildActorClass(AHorizonTweenSystem::StaticClass());
+    AHorizonTweenSystem* TweenSystem = Scene-&gt;GetTweenSystem();
+    if (!TestNotNull(TEXT("Create the valid Tween child actor."), TweenSystem))</span>
+    {
+        return false;
+    }
+<span style = "background-color:#dfd">    FHorizonTweenEventParameters TweenParam;
+    TweenParam.Duration = 10.0f;
+    UHorizonTweenEvent* TweenEvent = TweenSystem-&gt;CreateTweenEventWithParameter(TweenParam);
+    if (!TestNotNull(TEXT("Create active Tween work."), TweenEvent))</span>
+    {
+        return false;
+    }
+<span style = "background-color:#dfd">    TweenSystem-&gt;Tick(0.0f);
+    TestFalse(TEXT("Tween work starts unfinished."), TweenEvent-&gt;IsFinished());</span>
+
+<span style = "background-color:#dfd">    int32 FinishedCount = 0;</span>
+    int32 ClickCountAtFinish = 0;
+<span style = "background-color:#dfd">    const FDelegateHandle FinishedHandle = TweenEvent-&gt;OnTweenFinishedNative.AddLambda(</span>
+        [&amp;FinishedCount, &amp;ClickCountAtFinish, &amp;ClickCount](UHorizonTweenEvent*)
+        {
+            ++FinishedCount;
+            ClickCountAtFinish = ClickCount;
+        });
+    ON_SCOPE_EXIT { TweenEvent-&gt;OnTweenFinishedNative.Remove(FinishedHandle); };
+
+<span style = "background-color:#dfd">    Settings-&gt;bClickShouldSkipTweenEvent = false;
+    Scene-&gt;ClickButtonReleased();
+    TestEqual(TEXT("Disabled skip still delivers the click."), ClickCount, 2);
+    TestFalse(TEXT("Disabled skip leaves Tween work active."), TweenEvent-&gt;IsFinished());
+    TestEqual(TEXT("Disabled skip does not broadcast completion."), FinishedCount, 0);</span>
+
+<span style = "background-color:#dfd">    Settings-&gt;bClickShouldSkipTweenEvent = true;
+    Scene-&gt;ClickButtonReleased();
+    TestTrue(TEXT("Enabled skip finishes existing Tween work."), TweenEvent-&gt;IsFinished());
+    TestEqual(TEXT("Enabled skip moves Tween work to its end."), TweenEvent-&gt;GetCurrentAlpha(), 1.0f);
+    TestEqual(TEXT("Tween completion is broadcast once."), FinishedCount, 1);
+    TestEqual(TEXT("Click delivery precedes Tween completion."), ClickCountAtFinish, 3);</span>
+
+<span style = "background-color:#dfd">    const FDelegateHandle RemoveTweenHandle = Scene-&gt;OnClickButtonReleasedEventNative.AddLambda(</span>
+        [Scene]() { Scene-&gt;TweenSystemActor-&gt;SetChildActorClass(nullptr); });
+    ON_SCOPE_EXIT { Scene-&gt;OnClickButtonReleasedEventNative.Remove(RemoveTweenHandle); };
+<span style = "background-color:#dfd">    Scene-&gt;ClickButtonReleased();
+    TestEqual(TEXT("A callback removing Tween still receives exactly one click."), ClickCount, 4);
+    TestNull(TEXT("Tween lookup observes the click callback's updated scene."), Scene-&gt;GetTweenSystem());
+    TestEqual(TEXT("Removing Tween does not synthesize another completion."), FinishedCount, 1);
+    return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+    FHorizonDialogueAutoTimingLifecycleTest,
+    "Plugin.UnitTests.HorizonDialogue.Engine.AutoTimingLifecycle",
+<span style = "background-color:#dfd">    HORIZON_DIALOGUE_TEST_FLAGS)</span>
+
+bool FHorizonDialogueAutoTimingLifecycleTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#dfd">{
+    UHorizonDialogueRuntimeSettings* Settings = GetMutableDefault&lt;UHorizonDialogueRuntimeSettings&gt;();
+    TGuardValue&lt;float&gt; RestoreInterval(Settings-&gt;AutoMsgEventIntervalRate, 0.5f);
+    TGuardValue&lt;bool&gt; RestoreClickSkip(Settings-&gt;bClickShouldSkipTweenEvent, false);
+    for (const bool bClearFirst : {false, true})</span>
+    {
+<span style = "background-color:#dfd">        FScopedHorizonDialogueGameInstance Fixture(false);
+        UWorld* World = Fixture.GetWorld();
+        if (!TestNotNull(TEXT("Create a GameInstance-backed world."), World))</span>
+        {
+            return false;
+        }
+<span style = "background-color:#dfd">        AHorizonDialogueScene* Scene = World-&gt;SpawnActorDeferred&lt;AHorizonDialogueScene&gt;(</span>
+            AHorizonDialogueScene::StaticClass(), FTransform::Identity);
+<span style = "background-color:#dfd">        if (!TestNotNull(TEXT("Create the timing scene."), Scene))</span>
+        {
+            return false;
+        }
+<span style = "background-color:#dfd">        Scene-&gt;TweenSystemClass = nullptr;
+        Scene-&gt;FinishSpawning(FTransform::Identity);
+        AHorizonSceneManager* Manager = World-&gt;SpawnActor&lt;AHorizonSceneManager&gt;();
+        if (!TestNotNull(TEXT("Create the scene manager."), Manager))</span>
+        {
+            return false;
+        }
+<span style = "background-color:#dfd">        Scene-&gt;Init(Manager);
+        Manager-&gt;GetSceneStack().Add(Scene);</span>
+        UHorizonDialogueEngine* Engine = Scene-&gt;DialogueEngineComponent;
+<span style = "background-color:#dfd">        UHorizonUserWidget* Widget = MakeDialogueWidget(World, Scene);
+        if (!TestNotNull(TEXT("Create the message widget tree."), Widget))</span>
+        {
+            return false;
+        }
+<span style = "background-color:#dfd">        UHorizonDialogueTimerTestTextBlock* Text =</span>
+            Widget-&gt;WidgetTree-&gt;ConstructWidget&lt;UHorizonDialogueTimerTestTextBlock&gt;(
+                UHorizonDialogueTimerTestTextBlock::StaticClass(), TEXT("TimerText"));
+<span style = "background-color:#dfd">        UCanvasPanel* Canvas = Widget-&gt;WidgetTree-&gt;ConstructWidget&lt;UCanvasPanel&gt;(</span>
+            UCanvasPanel::StaticClass(), TEXT("TimerCanvas"));
+<span style = "background-color:#dfd">        Widget-&gt;WidgetTree-&gt;RootWidget = Canvas;
+        Canvas-&gt;AddChild(Text);
+        Scene-&gt;DefaultDialogueTextWidgetName = Text-&gt;GetFName();
+        FHorizonDialogueEventParameters EventParam;
+        FHorizonDialogueEventDialogueMsgTextParameters MessageParam;
+        MessageParam.UserWidget = Widget;
+        MessageParam.UserWidgetClass = UHorizonUserWidget::StaticClass();
+        MessageParam.MsgText = FText::FromString(TEXT("AB"));
+        MessageParam.bShowTalkerName = false;</span>
+        MessageParam.bIsAutoEvent = false;
+<span style = "background-color:#dfd">        UHorizonDialogueEventDisplayDialogueMsgTextBlock* Message =</span>
+            Engine-&gt;CreateDialogueMsgWithParam(EventParam, MessageParam, true);
+<span style = "background-color:#dfd">        if (!TestNotNull(TEXT("Create a real message event."), Message))</span>
+        {
+<span style = "background-color:#fdd">            return false;</span>
+        }
+<span style = "background-color:#dfd">        Engine-&gt;InitDialogueEvent();
+        Message-&gt;Processing(0.0f);
+        TestTrue(TEXT("The external text boundary reports a completed page."), Message-&gt;IsMsgEnd());
+        TestEqual(TEXT("The old message interval uses two characters."), Message-&gt;GetTextLength(), 2);
+        int32 ClickCount = 0;
+        const FDelegateHandle ClickHandle = Scene-&gt;OnClickButtonReleasedEventNative.AddLambda(</span>
+            [&amp;ClickCount]() { ++ClickCount; });
+        ON_SCOPE_EXIT { Scene-&gt;OnClickButtonReleasedEventNative.Remove(ClickHandle); };
+<span style = "background-color:#dfd">        UHorizonDialogueFunctionLibrary::StartAutoEvent(Scene);
+        Engine-&gt;TickComponent(0.75f, LEVELTICK_All, nullptr);
+        TestEqual(TEXT("Partial old-session progress does not click."), ClickCount, 0);</span>
+
+<span style = "background-color:#dfd">        int32 PendingCount = 0;
+        const FDelegateHandle PendingHandle = Message-&gt;OnWaitPendingActionFinishedNative.AddLambda(</span>
+            [this, Engine, &amp;PendingCount, &amp;ClickCount](const FHorizonDialogueEventWaitPendingActionParameters&amp;)
+            {
+                ++PendingCount;
+                Engine-&gt;TickComponent(0.25f, LEVELTICK_All, nullptr);
+                TestEqual(TEXT("A lifecycle callback cannot consume the old elapsed time."), ClickCount, 0);
+            });
+<span style = "background-color:#dfd">        if (bClearFirst)</span>
+        {
+<span style = "background-color:#dfd">            Engine-&gt;ClearDialogueEvent();
+            TestFalse(TEXT("Clear disables ticking."), Engine-&gt;IsComponentTickEnabled());
+        }</span>
+        else
+        {
+<span style = "background-color:#dfd">            Engine-&gt;InitDialogueEvent();</span>
+        }
+<span style = "background-color:#dfd">        Message-&gt;OnWaitPendingActionFinishedNative.Remove(PendingHandle);
+        TestEqual(TEXT("The old event receives exactly one pending-action callback."), PendingCount, 1);
+        if (bClearFirst)</span>
+        {
+<span style = "background-color:#dfd">            Engine-&gt;AddDialogueEvent(Message);
+            Engine-&gt;InitDialogueEvent();</span>
+        }
+<span style = "background-color:#dfd">        Text-&gt;PageTextLength = 4;
+        Message-&gt;Processing(0.0f);
+        TestEqual(TEXT("The new message has its own longer interval."), Message-&gt;GetTextLength(), 4);
+        Engine-&gt;TickComponent(1.75f, LEVELTICK_All, nullptr);
+        TestEqual(TEXT("New session waits for its full interval, including after callback ticks."), ClickCount, 0);
+        Engine-&gt;TickComponent(0.25f, LEVELTICK_All, nullptr);
+        TestEqual(TEXT("New session advances exactly once at its own interval."), ClickCount, 1);
+        TestTrue(TEXT("The real click completes the message action."), Message-&gt;IsActionFinished());
+        Engine-&gt;TickComponent(2.0f, LEVELTICK_All, nullptr);
+        TestEqual(TEXT("Completed message does not synthesize a second click."), ClickCount, 1);</span>
+
+<span style = "background-color:#dfd">        UHorizonDialogueFunctionLibrary::StopAutoOrSkipEvent(Scene);
+        Engine-&gt;InitDialogueEvent();
+        Message-&gt;Processing(0.0f);
+        Engine-&gt;TickComponent(20.0f, LEVELTICK_All, nullptr);
+        TestEqual(TEXT("Manual mode does not auto-advance."), ClickCount, 1);
+        Scene-&gt;ClickButtonReleased();
+        TestEqual(TEXT("Manual click remains available."), ClickCount, 2);
+        TestTrue(TEXT("Manual click completes the message."), Message-&gt;IsActionFinished());
+    }
+    return true;
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+    FHorizonDialogueDataTableSourceRowsTest,
+    "Plugin.UnitTests.HorizonDialogue.EngineProxy.DataTableSourceRows",
+<span style = "background-color:#dfd">    HORIZON_DIALOGUE_TEST_FLAGS)</span>
+
+bool FHorizonDialogueDataTableSourceRowsTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#dfd">{
+    FScopedHorizonDialogueTestWorld Fixture;
+    AHorizonDialogueScene* Scene = Fixture.SpawnDialogueScene();
+    UHorizonUserWidget* FirstWidget = MakeDialogueWidget(Fixture.GetWorld(), Scene);
+    UHorizonUserWidget* SecondWidget = MakeDialogueWidget(Fixture.GetWorld(), Scene);
+    if (!Scene || !FirstWidget || !SecondWidget)</span>
+    {
+<span style = "background-color:#fdd">        AddError(TEXT("Failed to create DataTable factory fixtures."));</span>
+        return false;
+    }
+<span style = "background-color:#dfd">    FHorizonDialogueEventMsgDataTable Input;
+    TestEqual(TEXT("Null tables return no events."),</span>
+        UHorizonDialogueEngineProxy::CreateDialogueMsgEventFromDataTable(Scene, Input).Num(), 0);
+<span style = "background-color:#dfd">    Input.DataTable = NewObject&lt;UDataTable&gt;(GetTransientPackage(), NAME_None, RF_Transient);
+    Input.DataTable-&gt;RowStruct = FHorizonDialogueEventMsgTableRow::StaticStruct();
+    TestEqual(TEXT("Empty tables return no events."),</span>
+        UHorizonDialogueEngineProxy::CreateDialogueMsgEventFromDataTable(Scene, Input).Num(), 0);
+
+<span style = "background-color:#dfd">    FHorizonDialogueEventMsgTableRow OverrideRow;
+    OverrideRow.MsgText = FText::FromString(TEXT("Top-level message"));
+    OverrideRow.TalkerNameText = FText::FromString(TEXT("Top-level speaker"));</span>
+    OverrideRow.bShowTalkerName = false;
+<span style = "background-color:#dfd">    OverrideRow.EventParam.EventName = TEXT("BaseSentinel");
+    OverrideRow.EventParamImpl.MsgText = FText::FromString(TEXT("Nested message"));
+    OverrideRow.EventParamImpl.TalkerNameText = FText::FromString(TEXT("Nested speaker"));
+    OverrideRow.EventParamImpl.bShowTalkerName = true;
+    OverrideRow.EventParamImpl.DialogueMsgSpeed = 0.123f;
+    OverrideRow.EventParamImpl.UserWidgetClass = UHorizonUserWidget::StaticClass();
+    OverrideRow.EventParamImpl.UserWidget = FirstWidget;
+    OverrideRow.EventParam.DialogueEventImageList.AddDefaulted_GetRef().UserWidget = FirstWidget;
+    Input.DataTable-&gt;AddRow(TEXT("Overrides"), OverrideRow);
+    FHorizonDialogueEventMsgTableRow FallbackRow = OverrideRow;
+    FallbackRow.EventParam.EventName = TEXT("FallbackSentinel");
+    FallbackRow.MsgText = FText::GetEmpty();
+    FallbackRow.TalkerNameText = FText::GetEmpty();
+    FallbackRow.bShowTalkerName = true;
+    FallbackRow.EventParamImpl.bShowTalkerName = false;
+    FallbackRow.EventParamImpl.MsgText = FText::FromString(TEXT("Fallback message"));
+    Input.DataTable-&gt;AddRow(TEXT("Fallback"), FallbackRow);</span>
+
+<span style = "background-color:#dfd">    TArray&lt;FHorizonDialogueEventMsgTableRow*&gt; SourceRows;
+    Input.DataTable-&gt;GetAllRows(TEXT("DataTable regression"), SourceRows);
+    TArray&lt;FHorizonDialogueEventMsgTableRow&gt; Before;
+    for (const FHorizonDialogueEventMsgTableRow* Row : SourceRows)</span>
+    {
+<span style = "background-color:#dfd">        Before.Add(*Row);</span>
+    }
+<span style = "background-color:#dfd">    const bool bWasDirty = Input.DataTable-&gt;GetOutermost()-&gt;IsDirty();
+    for (int32 CallIndex = 0; CallIndex &lt; 2; ++CallIndex)</span>
+    {
+<span style = "background-color:#dfd">        UHorizonUserWidget* Widget = CallIndex == 0 ? FirstWidget : SecondWidget;</span>
+        const bool bWait = CallIndex == 1;
+<span style = "background-color:#dfd">        const TArray&lt;UHorizonDialogueEventDisplayDialogueMsgTextBlock*&gt; Events =</span>
+            UHorizonDialogueEngineProxy::CreateDialogueMsgEventFromDataTable(Scene, Input, Widget, bWait);
+<span style = "background-color:#dfd">        TestEqual(TEXT("Every valid row produces one event in source traversal order."), Events.Num(), Before.Num());
+        for (int32 Index = 0; Index &lt; Before.Num(); ++Index)</span>
+        {
+<span style = "background-color:#dfd">            const FHorizonDialogueEventMsgTableRow&amp; Expected = Before[Index];
+            TestTrue(TEXT("All reflected source row fields remain unchanged after each call."),</span>
+                FHorizonDialogueEventMsgTableRow::StaticStruct()-&gt;CompareScriptStruct(
+                    SourceRows[Index], &amp;Expected, 0));
+<span style = "background-color:#dfd">            TestEqual(TEXT("The unreflected base event name remains unchanged."),</span>
+                SourceRows[Index]-&gt;EventParam.EventName, Expected.EventParam.EventName);
+<span style = "background-color:#dfd">            if (!Events.IsValidIndex(Index) || !TestNotNull(TEXT("Only valid events are returned."), Events[Index]))</span>
+            {
+                continue;
+            }
+<span style = "background-color:#dfd">            const auto&amp; Actual = Events[Index]-&gt;GetEventParamImpl();
+            TestEqual(TEXT("Nonempty message overrides and empty fallback retain traversal order."),</span>
+                Actual.MsgText.ToString(), (Expected.MsgText.IsEmpty() ?
+                    Expected.EventParamImpl.MsgText : Expected.MsgText).ToString());
+<span style = "background-color:#dfd">            TestEqual(TEXT("Speaker override and fallback semantics are preserved."),</span>
+                Actual.TalkerNameText.ToString(), (Expected.TalkerNameText.IsEmpty() ?
+                    Expected.EventParamImpl.TalkerNameText : Expected.TalkerNameText).ToString());
+<span style = "background-color:#dfd">            TestEqual(TEXT("Top-level show-name flag is forwarded."), Actual.bShowTalkerName, Expected.bShowTalkerName);
+            TestTrue(TEXT("Each call uses its requested widget."), Actual.UserWidget == Widget);
+            TestEqual(TEXT("Each call forwards its wait flag."), Events[Index]-&gt;bWaitPendingEventAction, bWait);
+            TestEqual(TEXT("Other nested parameters are preserved."), Actual.DialogueMsgSpeed, 0.123f);
+            TestTrue(TEXT("Base side-effect parameters receive the widget only in the event copy."),</span>
+                Events[Index]-&gt;GetDialogueEventParam().DialogueEventImageList[0].UserWidget == Widget);
+        }
+<span style = "background-color:#dfd">        TestEqual(TEXT("Factory calls do not change package dirty state."),</span>
+            Input.DataTable-&gt;GetOutermost()-&gt;IsDirty(), bWasDirty);
+<span style = "background-color:#dfd">    }</span>
+    {
+<span style = "background-color:#dfd">        FEnsureScope ExpectedInvalidScene("WorldContext should be AHorizonDialogueScene");
+        TestEqual(TEXT("Invalid scene yields no invalid event pointers."),</span>
+            UHorizonDialogueEngineProxy::CreateDialogueMsgEventFromDataTable(nullptr, Input, FirstWidget).Num(), 0);
+<span style = "background-color:#dfd">        TestEqual(TEXT("The invalid scene reports its existing ensure once."), ExpectedInvalidScene.GetCount(), 1);
+    }
+    for (int32 Index = 0; Index &lt; Before.Num(); ++Index)</span>
+    {
+<span style = "background-color:#dfd">        TestTrue(TEXT("Rejected creation also leaves source rows unchanged."),</span>
+            FHorizonDialogueEventMsgTableRow::StaticStruct()-&gt;CompareScriptStruct(SourceRows[Index], &amp;Before[Index], 0));
+    }
+<span style = "background-color:#dfd">    TestEqual(TEXT("Rejected creation does not dirty the table."), Input.DataTable-&gt;GetOutermost()-&gt;IsDirty(), bWasDirty);
+    return true;
+}</span>
+
+#undef HORIZON_DIALOGUE_TEST_FLAGS
+
+#endif // WITH_DEV_AUTOMATION_TESTS</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

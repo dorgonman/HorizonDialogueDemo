@@ -1,0 +1,977 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueFrameworkIntegrationTests.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+#if WITH_DEV_AUTOMATION_TESTS
+
+// HorizonDialogue
+#include "Test/HorizonDialogueFrameworkTestTypes.h"
+#include "Component/HorizonDialogueEngine.h"
+#include "Component/HorizonDialogueQueueComponent.h"
+
+// HorizonFramework
+#include "Actor/HorizonSceneManager.h"
+#include "Actor/Scene/HorizonScene.h"
+#include "Event/HorizonChangeSceneEvent.h"
+#include "Event/HorizonPopSceneEvent.h"
+#include "Event/HorizonPushSceneEvent.h"
+#include "Event/HorizonRemoveSceneEvent.h"
+#include "HorizonFrameworkType.h"
+#include "HorizonSceneSystem.h"
+
+// Core
+#include "Misc/AutomationTest.h"
+#include "Misc/EngineVersionComparison.h"
+#include "Templates/UniquePtr.h"
+#include "UObject/SoftObjectPath.h"
+#include "UObject/StrongObjectPtr.h"
+#include "UObject/UObjectGlobals.h"
+
+// Engine
+#include "Blueprint/UserWidget.h"
+#include "Engine/Engine.h"
+#include "Engine/World.h"
+#include "GameFramework/Actor.h"
+#include "Tests/AutomationCommon.h"
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+#define HORIZON_DIALOGUE_FRAMEWORK_TEST_FLAGS \
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter
+#else
+#define HORIZON_DIALOGUE_FRAMEWORK_TEST_FLAGS \
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter
+#endif
+
+namespace HorizonDialogueFrameworkTest
+{
+	class FScopedTestWorld
+	{
+	public:
+		~FScopedTestWorld()
+		{
+			if (TestWorld)
+			{
+				TestWorld-&gt;DestroyTestWorld(false);
+				TestWorld.Reset();
+			}
+		}
+
+		bool Initialize(FAutomationTestBase&amp; Test)
+		{
+			TestWorld = MakeUnique&lt;FTestWorldWrapper&gt;();
+			if (!Test.TestTrue(
+				TEXT("Create transient Framework consumer world"),
+				TestWorld-&gt;CreateTestWorld(EWorldType::Game)))
+			{
+				return false;
+			}
+
+			if (!Test.TestTrue(
+				TEXT("Begin play in transient Framework consumer world"),
+				TestWorld-&gt;BeginPlayInTestWorld()))
+			{
+				return false;
+			}
+
+			return Test.TestNotNull(TEXT("Transient Framework consumer world is valid"), GetWorld());
+		}
+
+		UWorld* GetWorld() const
+		{
+			return TestWorld ? TestWorld-&gt;GetTestWorld() : nullptr;
+		}
+
+		AHorizonSceneManager* SpawnSceneManager() const
+<span style = "background-color:#dfd">		{
+			UWorld* World = GetWorld();
+			return World ? World-&gt;SpawnActor&lt;AHorizonSceneManager&gt;() : nullptr;
+		}</span>
+
+	private:
+		TUniquePtr&lt;FTestWorldWrapper&gt; TestWorld;
+	};
+
+	template &lt;typename SceneType, typename EventType&gt;
+	SceneType* CompletePush(
+		FAutomationTestBase&amp; Test,
+		AHorizonSceneManager* SceneManager,
+		EventType* SceneEvent)
+<span style = "background-color:#dfd">	{</span>
+		if (!Test.TestNotNull(TEXT("Push event is created"), SceneEvent)
+<span style = "background-color:#dfd">			|| !Test.TestNotNull(TEXT("Scene manager is valid"), SceneManager))</span>
+		{
+<span style = "background-color:#fdd">			return nullptr;</span>
+		}
+
+<span style = "background-color:#dfd">		SceneType* Scene = Cast&lt;SceneType&gt;(SceneEvent-&gt;GetTransInScene());</span>
+<span style = "background-color:#fdd">		if (!Test.TestNotNull(TEXT("Push scene is created"), Scene))</span>
+		{
+			return nullptr;
+		}
+
+<span style = "background-color:#dfd">		SceneManager-&gt;Tick(0.0f);
+		SceneManager-&gt;Tick(0.0f);
+		Scene-&gt;Tick(0.0f);</span>
+		if (!Test.TestTrue(TEXT("Push event reaches normal completion"), SceneEvent-&gt;IsFinished())
+<span style = "background-color:#dfd">			|| !Test.TestFalse(TEXT("Completed push is not cancelled"), SceneEvent-&gt;WasCancelled()))</span>
+		{
+			return nullptr;
+		}
+<span style = "background-color:#dfd">		return Scene;
+	}</span>
+
+	void RemoveTerminalHead(AHorizonSceneManager* SceneManager)
+<span style = "background-color:#fdd">	{
+		if (SceneManager)</span>
+		{
+<span style = "background-color:#fdd">			SceneManager-&gt;Tick(0.0f);</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+}
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueFrameworkClearChangeCommittedTopTest,
+	"Plugin.UnitTests.HorizonDialogue.Framework.SceneLifecycle.ClearChangeCommittedTop",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_FRAMEWORK_TEST_FLAGS)</span>
+
+bool FHorizonDialogueFrameworkClearChangeCommittedTopTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+	HorizonDialogueFrameworkTest::FScopedTestWorld TestWorld;
+<span style = "background-color:#dfd">	if (!TestWorld.Initialize(*this))</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	AHorizonSceneManager* SceneManager = TestWorld.SpawnSceneManager();
+	if (!TestNotNull(TEXT("Spawn scene manager"), SceneManager))</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	UHorizonPushSceneEvent* FirstPush =</span>
+		SceneManager-&gt;PushSceneByClass(AHorizonDialogueFrameworkTestScene::StaticClass());
+<span style = "background-color:#dfd">	AHorizonDialogueFrameworkTestScene* FirstScene =</span>
+		HorizonDialogueFrameworkTest::CompletePush&lt;AHorizonDialogueFrameworkTestScene&gt;(
+			*this, SceneManager, FirstPush);
+<span style = "background-color:#dfd">	if (!FirstScene)</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	HorizonDialogueFrameworkTest::RemoveTerminalHead(SceneManager);</span>
+
+<span style = "background-color:#dfd">	UHorizonPushSceneEvent* SecondPush =</span>
+		SceneManager-&gt;PushSceneByClass(AHorizonDialogueFrameworkTestScene::StaticClass());
+<span style = "background-color:#dfd">	AHorizonDialogueFrameworkTestScene* OutgoingScene =</span>
+		HorizonDialogueFrameworkTest::CompletePush&lt;AHorizonDialogueFrameworkTestScene&gt;(
+			*this, SceneManager, SecondPush);
+<span style = "background-color:#dfd">	if (!OutgoingScene)</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	HorizonDialogueFrameworkTest::RemoveTerminalHead(SceneManager);</span>
+
+<span style = "background-color:#dfd">	int32 TopChangeCount = 0;
+	bool bObservedIntermediateNull = false;
+	AHorizonSceneBase* ObservedPrevious = nullptr;
+	AHorizonSceneBase* ObservedCurrent = nullptr;
+	const FDelegateHandle TopChangeHandle = SceneManager-&gt;OnTopSceneChangedNative.AddLambda(</span>
+		[&amp;](AHorizonSceneBase* Previous, AHorizonSceneBase* Current)
+		{
+			++TopChangeCount;
+			ObservedPrevious = Previous;
+			ObservedCurrent = Current;
+			bObservedIntermediateNull |= Current == nullptr;
+		});
+
+<span style = "background-color:#dfd">	UHorizonChangeSceneEvent* ChangeEvent = SceneManager-&gt;ChangeSceneByClass(</span>
+		AHorizonDialogueFrameworkTestScene::StaticClass(), true);
+<span style = "background-color:#dfd">	AHorizonDialogueFrameworkTestScene* IncomingScene = ChangeEvent</span>
+		? Cast&lt;AHorizonDialogueFrameworkTestScene&gt;(ChangeEvent-&gt;GetTransInScene())
+		: nullptr;
+<span style = "background-color:#fdd">	TestNotNull(TEXT("Clear-change event is created"), ChangeEvent);</span>
+<span style = "background-color:#dfd">	TestNotNull(TEXT("Clear-change incoming scene is created"), IncomingScene);
+	if (!ChangeEvent || !IncomingScene)</span>
+	{
+<span style = "background-color:#fdd">		SceneManager-&gt;OnTopSceneChangedNative.Remove(TopChangeHandle);</span>
+		return false;
+	}
+
+<span style = "background-color:#dfd">	bool bCompletionObservedCommittedTop = false;
+	const FDelegateHandle CompletionHandle = ChangeEvent-&gt;OnTransInFinishedNative.AddLambda(</span>
+		[&amp;](UHorizonSceneEvent* Event)
+		{
+			bCompletionObservedCommittedTop = Event
+				&amp;&amp; Event-&gt;IsFinished()
+				&amp;&amp; !Event-&gt;WasCancelled()
+				&amp;&amp; SceneManager-&gt;GetTopScene() == IncomingScene;
+		});
+
+<span style = "background-color:#dfd">	SceneManager-&gt;Tick(0.0f);
+	SceneManager-&gt;Tick(0.0f);
+	OutgoingScene-&gt;Tick(0.0f);
+	TestTrue(TEXT("Change commits the incoming top before trans-in completion"),</span>
+		SceneManager-&gt;GetTopScene() == IncomingScene);
+<span style = "background-color:#dfd">	TestFalse(TEXT("Change remains non-terminal until incoming trans-in completes"),</span>
+		ChangeEvent-&gt;IsFinished());
+<span style = "background-color:#dfd">	SceneManager-&gt;Tick(0.0f);
+	IncomingScene-&gt;Tick(0.0f);</span>
+
+<span style = "background-color:#dfd">	TestEqual(TEXT("Lower cleared scene exits exactly once"), FirstScene-&gt;ExitCount, 1);
+	TestEqual(TEXT("Outgoing scene exits exactly once"), OutgoingScene-&gt;ExitCount, 1);
+	TestEqual(TEXT("Incoming scene enters exactly once"), IncomingScene-&gt;EnterCount, 1);
+	TestEqual(TEXT("Clear-change emits one top notification"), TopChangeCount, 1);
+	TestFalse(TEXT("Clear-change does not expose an intermediate null top"),</span>
+		bObservedIntermediateNull);
+<span style = "background-color:#dfd">	TestTrue(TEXT("Top notification reports the outgoing scene"),</span>
+		ObservedPrevious == OutgoingScene);
+<span style = "background-color:#dfd">	TestTrue(TEXT("Top notification reports the incoming scene"),</span>
+		ObservedCurrent == IncomingScene);
+<span style = "background-color:#dfd">	TestTrue(TEXT("Change completion observes committed stable top"),</span>
+		bCompletionObservedCommittedTop);
+<span style = "background-color:#dfd">	TestTrue(TEXT("Clear-change event completes normally"),</span>
+		ChangeEvent-&gt;IsFinished() &amp;&amp; !ChangeEvent-&gt;WasCancelled());
+
+<span style = "background-color:#dfd">	ChangeEvent-&gt;OnTransInFinishedNative.Remove(CompletionHandle);
+	SceneManager-&gt;OnTopSceneChangedNative.Remove(TopChangeHandle);
+	return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueFrameworkPushPopFifoIdleTest,
+	"Plugin.UnitTests.HorizonDialogue.Framework.SceneLifecycle.PushPopFifoIdle",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_FRAMEWORK_TEST_FLAGS)</span>
+
+bool FHorizonDialogueFrameworkPushPopFifoIdleTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+	HorizonDialogueFrameworkTest::FScopedTestWorld TestWorld;
+<span style = "background-color:#dfd">	if (!TestWorld.Initialize(*this))</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	AHorizonSceneManager* SceneManager = TestWorld.SpawnSceneManager();
+	if (!TestNotNull(TEXT("Spawn scene manager"), SceneManager))</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	UHorizonPushSceneEvent* FirstEvent =</span>
+		SceneManager-&gt;PushSceneByClass(AHorizonDialogueFrameworkTestScene::StaticClass());
+<span style = "background-color:#dfd">	UHorizonPushSceneEvent* SecondEvent =</span>
+		SceneManager-&gt;PushSceneByClass(AHorizonDialogueFrameworkTestScene::StaticClass());
+<span style = "background-color:#dfd">	AHorizonDialogueFrameworkTestScene* FirstScene = FirstEvent</span>
+		? Cast&lt;AHorizonDialogueFrameworkTestScene&gt;(FirstEvent-&gt;GetTransInScene())
+		: nullptr;
+<span style = "background-color:#fdd">	AHorizonDialogueFrameworkTestScene* SecondScene = SecondEvent</span>
+		? Cast&lt;AHorizonDialogueFrameworkTestScene&gt;(SecondEvent-&gt;GetTransInScene())
+		: nullptr;
+<span style = "background-color:#fdd">	TestNotNull(TEXT("First FIFO event is created"), FirstEvent);</span>
+<span style = "background-color:#dfd">	TestNotNull(TEXT("Second FIFO event is created"), SecondEvent);
+	TestNotNull(TEXT("First FIFO scene is created"), FirstScene);
+	TestNotNull(TEXT("Second FIFO scene is created"), SecondScene);
+	if (!FirstEvent || !SecondEvent || !FirstScene || !SecondScene)</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	TArray&lt;AHorizonSceneBase*&gt; CompletionOrder;
+	const FDelegateHandle FirstCompletionHandle = FirstEvent-&gt;OnTransInFinishedNative.AddLambda(</span>
+		[&amp;](UHorizonSceneEvent* Event)
+<span style = "background-color:#dfd">		{
+			if (Event)</span>
+			{
+<span style = "background-color:#dfd">				CompletionOrder.Add(Event-&gt;GetTransInScene());</span>
+			}
+<span style = "background-color:#dfd">		});
+	const FDelegateHandle SecondCompletionHandle = SecondEvent-&gt;OnTransInFinishedNative.AddLambda(</span>
+		[&amp;](UHorizonSceneEvent* Event)
+<span style = "background-color:#dfd">		{
+			if (Event)</span>
+			{
+<span style = "background-color:#dfd">				CompletionOrder.Add(Event-&gt;GetTransInScene());</span>
+			}
+<span style = "background-color:#dfd">		});</span>
+
+<span style = "background-color:#dfd">	SceneManager-&gt;Tick(0.0f);
+	SceneManager-&gt;Tick(0.0f);
+	FirstScene-&gt;Tick(0.0f);
+	TestTrue(TEXT("First FIFO event completes with its scene committed"),</span>
+		FirstEvent-&gt;IsFinished() &amp;&amp; SceneManager-&gt;GetTopScene() == FirstScene);
+<span style = "background-color:#dfd">	TestEqual(TEXT("Terminal FIFO head remains queued until the next pump"),</span>
+		SceneManager-&gt;GetSceneEventList().Num(), 2);
+<span style = "background-color:#dfd">	TestEqual(TEXT("Second FIFO event remains initialized"),</span>
+		SecondEvent-&gt;GetSceneEventEnum(), UHorizonSceneEvent::ESceneEvent::Init);
+
+<span style = "background-color:#dfd">	SceneManager-&gt;Tick(0.0f);
+	TestEqual(TEXT("Removal pump removes only the terminal FIFO head"),</span>
+		SceneManager-&gt;GetSceneEventList().Num(), 1);
+<span style = "background-color:#dfd">	TestEqual(TEXT("Removal pump does not advance the next FIFO event"),</span>
+		SecondEvent-&gt;GetSceneEventEnum(), UHorizonSceneEvent::ESceneEvent::Init);
+
+<span style = "background-color:#dfd">	SceneManager-&gt;Tick(0.0f);
+	SceneManager-&gt;Tick(0.0f);
+	SecondScene-&gt;Tick(0.0f);
+	TestTrue(TEXT("Second FIFO event commits the second scene"),</span>
+		SecondEvent-&gt;IsFinished() &amp;&amp; SceneManager-&gt;GetTopScene() == SecondScene);
+<span style = "background-color:#dfd">	SceneManager-&gt;Tick(0.0f);
+	TestEqual(TEXT("Completed FIFO queue becomes idle"),</span>
+		SceneManager-&gt;GetSceneEventList().Num(), 0);
+
+<span style = "background-color:#dfd">	TestEqual(TEXT("FIFO completion count"), CompletionOrder.Num(), 2);
+	if (CompletionOrder.Num() == 2)</span>
+	{
+<span style = "background-color:#dfd">		TestTrue(TEXT("First FIFO completion belongs to the first scene"),</span>
+			CompletionOrder[0] == FirstScene);
+<span style = "background-color:#dfd">		TestTrue(TEXT("Second FIFO completion belongs to the second scene"),</span>
+			CompletionOrder[1] == SecondScene);
+	}
+
+<span style = "background-color:#dfd">	int32 BackToTopCount = 0;
+	const FDelegateHandle BackToTopHandle = FirstScene-&gt;OnBackToTopNative.AddLambda(</span>
+		[&amp;]() { ++BackToTopCount; });
+<span style = "background-color:#dfd">	UHorizonPopSceneEvent* PopEvent = SceneManager-&gt;PopScene();
+	TestNotNull(TEXT("Pop event is created"), PopEvent);</span>
+<span style = "background-color:#fdd">	if (PopEvent)</span>
+	{
+<span style = "background-color:#dfd">		SceneManager-&gt;Tick(0.0f);
+		SceneManager-&gt;Tick(0.0f);
+		SecondScene-&gt;Tick(0.0f);
+		TestTrue(TEXT("Pop completes after committing the revealed top"),</span>
+			PopEvent-&gt;IsFinished()
+			&amp;&amp; !PopEvent-&gt;WasCancelled()
+			&amp;&amp; SceneManager-&gt;GetTopScene() == FirstScene);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Pop reveals the previous scene exactly once"), BackToTopCount, 1);
+		TestEqual(TEXT("Terminal pop remains queued until its removal pump"),</span>
+			SceneManager-&gt;GetSceneEventList().Num(), 1);
+<span style = "background-color:#dfd">		SceneManager-&gt;Tick(0.0f);
+		TestEqual(TEXT("Pop removal returns the queue to idle"),</span>
+			SceneManager-&gt;GetSceneEventList().Num(), 0);
+	}
+
+<span style = "background-color:#dfd">	SceneManager-&gt;Tick(0.0f);
+	TestFalse(TEXT("Idle scene manager disables its tick"), SceneManager-&gt;IsActorTickEnabled());
+	FirstScene-&gt;OnBackToTopNative.Remove(BackToTopHandle);
+	FirstEvent-&gt;OnTransInFinishedNative.Remove(FirstCompletionHandle);
+	SecondEvent-&gt;OnTransInFinishedNative.Remove(SecondCompletionHandle);
+	return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueFrameworkCacheReuseTest,
+	"Plugin.UnitTests.HorizonDialogue.Framework.SceneOwnership.CacheReuse",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_FRAMEWORK_TEST_FLAGS)</span>
+
+bool FHorizonDialogueFrameworkCacheReuseTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+	HorizonDialogueFrameworkTest::FScopedTestWorld TestWorld;
+<span style = "background-color:#dfd">	if (!TestWorld.Initialize(*this))</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	AHorizonSceneManager* SceneManager = TestWorld.SpawnSceneManager();
+	if (!TestNotNull(TEXT("Spawn scene manager"), SceneManager))</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	UHorizonPushSceneEvent* FirstPush = SceneManager-&gt;PushSceneByClass(</span>
+		AHorizonDialogueFrameworkCachedTestScene::StaticClass());
+<span style = "background-color:#dfd">	AHorizonDialogueFrameworkCachedTestScene* CachedScene = FirstPush</span>
+		? Cast&lt;AHorizonDialogueFrameworkCachedTestScene&gt;(FirstPush-&gt;GetTransInScene())
+		: nullptr;
+<span style = "background-color:#fdd">	TestNotNull(TEXT("Cached push event is created"), FirstPush);</span>
+<span style = "background-color:#dfd">	TestNotNull(TEXT("Cached scene is created"), CachedScene);</span>
+<span style = "background-color:#fdd">	if (!FirstPush || !CachedScene)</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	TestTrue(TEXT("Cached scene is owned by its accepting manager"),</span>
+		CachedScene-&gt;GetOwner() == SceneManager);
+<span style = "background-color:#dfd">	SceneManager-&gt;ClearCache();
+	TestFalse(TEXT("Pending cached scene survives cache clear"),</span>
+		CachedScene-&gt;IsActorBeingDestroyed());
+
+<span style = "background-color:#dfd">	AHorizonDialogueFrameworkCachedTestScene* FirstCompletedScene =</span>
+		HorizonDialogueFrameworkTest::CompletePush&lt;AHorizonDialogueFrameworkCachedTestScene&gt;(
+			*this, SceneManager, FirstPush);
+<span style = "background-color:#dfd">	if (!FirstCompletedScene)</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	HorizonDialogueFrameworkTest::RemoveTerminalHead(SceneManager);
+	SceneManager-&gt;ClearCache();
+	TestFalse(TEXT("Active cached scene survives cache clear"),</span>
+		CachedScene-&gt;IsActorBeingDestroyed());
+
+<span style = "background-color:#dfd">	UHorizonPopSceneEvent* PopEvent = SceneManager-&gt;PopScene();
+	TestNotNull(TEXT("Cached scene pop event is created"), PopEvent);</span>
+	if (!PopEvent)
+	{
+<span style = "background-color:#fdd">		return false;</span>
+	}
+<span style = "background-color:#dfd">	SceneManager-&gt;Tick(0.0f);
+	SceneManager-&gt;Tick(0.0f);
+	CachedScene-&gt;Tick(0.0f);
+	TestTrue(TEXT("Cached scene pop completes normally"),</span>
+		PopEvent-&gt;IsFinished() &amp;&amp; !PopEvent-&gt;WasCancelled());
+<span style = "background-color:#dfd">	TestNull(TEXT("Cached pop leaves an empty scene stack"), SceneManager-&gt;GetTopScene());
+	TestEqual(TEXT("Cached scene exits exactly once before reuse"), CachedScene-&gt;ExitCount, 1);
+	TestFalse(TEXT("Inactive cached scene remains manager-owned for reuse"),</span>
+		CachedScene-&gt;IsActorBeingDestroyed());
+<span style = "background-color:#dfd">	HorizonDialogueFrameworkTest::RemoveTerminalHead(SceneManager);</span>
+
+<span style = "background-color:#dfd">	UHorizonPushSceneEvent* ReusePush = SceneManager-&gt;PushSceneByClass(</span>
+		AHorizonDialogueFrameworkCachedTestScene::StaticClass());
+<span style = "background-color:#dfd">	TestNotNull(TEXT("Cached reuse push event is created"), ReusePush);
+	TestTrue(TEXT("Cached class request reuses the same manager-owned instance"),</span>
+		ReusePush &amp;&amp; ReusePush-&gt;GetTransInScene() == CachedScene);
+<span style = "background-color:#fdd">	if (!ReusePush || ReusePush-&gt;GetTransInScene() != CachedScene)</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	AHorizonDialogueFrameworkCachedTestScene* ReusedScene =</span>
+		HorizonDialogueFrameworkTest::CompletePush&lt;AHorizonDialogueFrameworkCachedTestScene&gt;(
+			*this, SceneManager, ReusePush);
+<span style = "background-color:#dfd">	TestTrue(TEXT("Reused scene remains the original cached instance"),</span>
+		ReusedScene == CachedScene);
+<span style = "background-color:#dfd">	TestEqual(TEXT("Cached scene enters once per accepted push"), CachedScene-&gt;EnterCount, 2);
+	TestTrue(TEXT("Cached scene retains manager ownership"),</span>
+		CachedScene-&gt;GetOwner() == SceneManager);
+<span style = "background-color:#dfd">	return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueQueueCachedSceneCompletionTest,
+	"Plugin.UnitTests.HorizonDialogue.Queue.CachedSceneCompletionAdvancesOnce",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_FRAMEWORK_TEST_FLAGS)</span>
+
+bool FHorizonDialogueQueueCachedSceneCompletionTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+	HorizonDialogueFrameworkTest::FScopedTestWorld TestWorld;
+<span style = "background-color:#dfd">	if (!TestWorld.Initialize(*this))</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	AHorizonSceneManager* SceneManager = TestWorld.SpawnSceneManager();
+	AActor* QueueOwner = TestWorld.GetWorld()-&gt;SpawnActor&lt;AActor&gt;();</span>
+	if (!TestNotNull(TEXT("Spawn scene manager"), SceneManager)
+<span style = "background-color:#dfd">		|| !TestNotNull(TEXT("Spawn queue owner"), QueueOwner))</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	UHorizonDialogueQueueComponent* Queue = NewObject&lt;UHorizonDialogueQueueComponent&gt;(QueueOwner);
+	QueueOwner-&gt;AddInstanceComponent(Queue);
+	Queue-&gt;RegisterComponent();
+	Queue-&gt;SetSceneManager(SceneManager);</span>
+
+<span style = "background-color:#dfd">	int32 StartCount = 0;
+	const FDelegateHandle StartHandle = Queue-&gt;OnStartTransInDialogueSceneEventNative.AddLambda(</span>
+		[&amp;](AHorizonDialogueScene*) { ++StartCount; });
+<span style = "background-color:#dfd">	TestTrue(TEXT("First cached dialogue is queued"),</span>
+		Queue-&gt;EnqueueDialogueBySceneClass(
+			nullptr, AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false));
+<span style = "background-color:#dfd">	TestTrue(TEXT("Second cached dialogue is queued"),</span>
+		Queue-&gt;EnqueueDialogueBySceneClass(
+			nullptr, AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false));
+<span style = "background-color:#dfd">	Queue-&gt;TickComponent(0.0f, LEVELTICK_All, nullptr);
+	UHorizonPushSceneEvent* FirstPush = Cast&lt;UHorizonPushSceneEvent&gt;(</span>
+		SceneManager-&gt;GetSceneEventList().Last());
+<span style = "background-color:#dfd">	AHorizonDialogueFrameworkCachedTestScene* CachedScene =</span>
+		HorizonDialogueFrameworkTest::CompletePush&lt;AHorizonDialogueFrameworkCachedTestScene&gt;(
+			*this, SceneManager, FirstPush);
+<span style = "background-color:#dfd">	if (!CachedScene)</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	HorizonDialogueFrameworkTest::RemoveTerminalHead(SceneManager);</span>
+
+<span style = "background-color:#dfd">	int32 CompletionCount = 0;
+	const FDelegateHandle CompletionHandle = CachedScene-&gt;OnDialogueEventListFinishedNative.AddLambda(</span>
+		[&amp;]() { ++CompletionCount; });
+<span style = "background-color:#dfd">	CachedScene-&gt;DialogueEngineComponent-&gt;OnDialogueEventListFinishedNative.Broadcast();
+	UHorizonRemoveSceneEvent* FirstRemove = Cast&lt;UHorizonRemoveSceneEvent&gt;(</span>
+		SceneManager-&gt;GetSceneEventList().Last());
+<span style = "background-color:#fdd">	if (!TestNotNull(TEXT("First completion requests scene removal"), FirstRemove))</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	SceneManager-&gt;Tick(0.0f);
+	SceneManager-&gt;Tick(0.0f);
+	CachedScene-&gt;Tick(0.0f);
+	TestTrue(TEXT("First cached removal completes without cancellation"),</span>
+		FirstRemove-&gt;IsFinished() &amp;&amp; !FirstRemove-&gt;WasCancelled());
+<span style = "background-color:#dfd">	TestFalse(TEXT("Completed cached scene remains valid without GC"),</span>
+		CachedScene-&gt;IsActorBeingDestroyed());
+<span style = "background-color:#dfd">	HorizonDialogueFrameworkTest::RemoveTerminalHead(SceneManager);</span>
+
+<span style = "background-color:#dfd">	Queue-&gt;TickComponent(0.0f, LEVELTICK_All, nullptr);
+	UHorizonPushSceneEvent* SecondPush = SceneManager-&gt;GetSceneEventList().IsEmpty()</span>
+		? nullptr : Cast&lt;UHorizonPushSceneEvent&gt;(SceneManager-&gt;GetSceneEventList().Last());
+<span style = "background-color:#fdd">	if (!TestNotNull(TEXT("Completed cached scene advances the second dialogue"), SecondPush))</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	TestTrue(TEXT("Second dialogue reuses the cached scene"),</span>
+		SecondPush-&gt;GetTransInScene() == CachedScene);
+<span style = "background-color:#dfd">	AHorizonDialogueFrameworkCachedTestScene* ReusedScene =</span>
+		HorizonDialogueFrameworkTest::CompletePush&lt;AHorizonDialogueFrameworkCachedTestScene&gt;(
+			*this, SceneManager, SecondPush);
+<span style = "background-color:#dfd">	if (!ReusedScene)</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	HorizonDialogueFrameworkTest::RemoveTerminalHead(SceneManager);
+	TestEqual(TEXT("Cached reentry forwards one start per dialogue"), StartCount, 2);</span>
+
+<span style = "background-color:#dfd">	CachedScene-&gt;DialogueEngineComponent-&gt;OnDialogueEventListFinishedNative.Broadcast();
+	TestEqual(TEXT("Cached reentry forwards one completion per dialogue"), CompletionCount, 2);
+	UHorizonRemoveSceneEvent* SecondRemove = Cast&lt;UHorizonRemoveSceneEvent&gt;(</span>
+		SceneManager-&gt;GetSceneEventList().Last());
+<span style = "background-color:#fdd">	if (TestNotNull(TEXT("Second completion requests scene removal"), SecondRemove))</span>
+	{
+<span style = "background-color:#dfd">		SceneManager-&gt;Tick(0.0f);
+		SceneManager-&gt;Tick(0.0f);
+		CachedScene-&gt;Tick(0.0f);
+		TestTrue(TEXT("Second cached removal completes without cancellation"),</span>
+			SecondRemove-&gt;IsFinished() &amp;&amp; !SecondRemove-&gt;WasCancelled());
+	}
+<span style = "background-color:#dfd">	TestFalse(TEXT("Completed cached scene has no queue start binding"),</span>
+		CachedScene-&gt;OnStartTransInNative.IsBound());
+<span style = "background-color:#dfd">	CachedScene-&gt;OnDialogueEventListFinishedNative.Remove(CompletionHandle);
+	Queue-&gt;OnStartTransInDialogueSceneEventNative.Remove(StartHandle);
+	return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueQueueUncachedSceneCompletionTest,
+	"Plugin.UnitTests.HorizonDialogue.Queue.UncachedSceneCompletionAdvancesOnce",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_FRAMEWORK_TEST_FLAGS)</span>
+
+bool FHorizonDialogueQueueUncachedSceneCompletionTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+	HorizonDialogueFrameworkTest::FScopedTestWorld TestWorld;
+<span style = "background-color:#dfd">	if (!TestWorld.Initialize(*this))</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	AHorizonSceneManager* SceneManager = TestWorld.SpawnSceneManager();
+	AActor* QueueOwner = TestWorld.GetWorld()-&gt;SpawnActor&lt;AActor&gt;();</span>
+	if (!TestNotNull(TEXT("Spawn scene manager"), SceneManager)
+<span style = "background-color:#dfd">		|| !TestNotNull(TEXT("Spawn queue owner"), QueueOwner))</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	UHorizonDialogueQueueComponent* Queue = NewObject&lt;UHorizonDialogueQueueComponent&gt;(QueueOwner);
+	QueueOwner-&gt;AddInstanceComponent(Queue);
+	Queue-&gt;RegisterComponent();
+	Queue-&gt;SetSceneManager(SceneManager);</span>
+
+	int32 StartCount = 0;
+<span style = "background-color:#dfd">	const FDelegateHandle StartHandle = Queue-&gt;OnStartTransInDialogueSceneEventNative.AddLambda(</span>
+		[&amp;](AHorizonDialogueScene*) { ++StartCount; });
+	for (int32 Index = 0; Index &lt; 2; ++Index)
+	{
+<span style = "background-color:#dfd">		TestTrue(TEXT("Uncached dialogue is queued"),</span>
+			Queue-&gt;EnqueueDialogueBySceneClass(
+				nullptr, AHorizonDialogueFrameworkTestScene::StaticClass(), false));
+	}
+<span style = "background-color:#dfd">	for (int32 Index = 0; Index &lt; 2; ++Index)</span>
+	{
+<span style = "background-color:#dfd">		Queue-&gt;TickComponent(0.0f, LEVELTICK_All, nullptr);
+		UHorizonPushSceneEvent* PushEvent = SceneManager-&gt;GetSceneEventList().IsEmpty()</span>
+			? nullptr : Cast&lt;UHorizonPushSceneEvent&gt;(SceneManager-&gt;GetSceneEventList().Last());
+<span style = "background-color:#dfd">		AHorizonDialogueFrameworkTestScene* Scene =</span>
+			HorizonDialogueFrameworkTest::CompletePush&lt;AHorizonDialogueFrameworkTestScene&gt;(
+				*this, SceneManager, PushEvent);
+		if (!Scene)
+		{
+			return false;
+		}
+<span style = "background-color:#dfd">		HorizonDialogueFrameworkTest::RemoveTerminalHead(SceneManager);
+		Scene-&gt;DialogueEngineComponent-&gt;OnDialogueEventListFinishedNative.Broadcast();
+		UHorizonRemoveSceneEvent* RemoveEvent = Cast&lt;UHorizonRemoveSceneEvent&gt;(</span>
+			SceneManager-&gt;GetSceneEventList().Last());
+<span style = "background-color:#fdd">		if (!TestNotNull(TEXT("Uncached completion requests removal"), RemoveEvent))</span>
+		{
+			return false;
+		}
+<span style = "background-color:#dfd">		SceneManager-&gt;Tick(0.0f);
+		SceneManager-&gt;Tick(0.0f);
+		Scene-&gt;Tick(0.0f);
+		TestTrue(TEXT("Uncached removal completes normally"),</span>
+			RemoveEvent-&gt;IsFinished() &amp;&amp; !RemoveEvent-&gt;WasCancelled());
+<span style = "background-color:#dfd">		TestTrue(TEXT("Uncached scene is destroyed at completion"),</span>
+			Scene-&gt;IsActorBeingDestroyed());
+<span style = "background-color:#dfd">		HorizonDialogueFrameworkTest::RemoveTerminalHead(SceneManager);</span>
+	}
+<span style = "background-color:#dfd">	TestEqual(TEXT("Uncached completion starts each dialogue exactly once"), StartCount, 2);
+	Queue-&gt;OnStartTransInDialogueSceneEventNative.Remove(StartHandle);
+	return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueQueueTeardownDetachesTest,
+	"Plugin.UnitTests.HorizonDialogue.Queue.OwnerTeardownDetachesCachedScene",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_FRAMEWORK_TEST_FLAGS)</span>
+
+bool FHorizonDialogueQueueTeardownDetachesTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+	HorizonDialogueFrameworkTest::FScopedTestWorld TestWorld;
+<span style = "background-color:#dfd">	if (!TestWorld.Initialize(*this))</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	AHorizonSceneManager* SceneManager = TestWorld.SpawnSceneManager();
+	AActor* QueueOwner = TestWorld.GetWorld()-&gt;SpawnActor&lt;AActor&gt;();</span>
+	if (!TestNotNull(TEXT("Spawn scene manager"), SceneManager)
+<span style = "background-color:#dfd">		|| !TestNotNull(TEXT("Spawn queue owner"), QueueOwner))</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	UHorizonDialogueQueueComponent* Queue = NewObject&lt;UHorizonDialogueQueueComponent&gt;(QueueOwner);
+	QueueOwner-&gt;AddInstanceComponent(Queue);
+	Queue-&gt;RegisterComponent();
+	Queue-&gt;SetSceneManager(SceneManager);
+	TestTrue(TEXT("Cached dialogue is queued"),</span>
+		Queue-&gt;EnqueueDialogueBySceneClass(
+			nullptr, AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false));
+<span style = "background-color:#dfd">	Queue-&gt;TickComponent(0.0f, LEVELTICK_All, nullptr);
+	UHorizonPushSceneEvent* PushEvent = Cast&lt;UHorizonPushSceneEvent&gt;(</span>
+		SceneManager-&gt;GetSceneEventList().Last());
+<span style = "background-color:#dfd">	AHorizonDialogueFrameworkCachedTestScene* CachedScene =</span>
+		HorizonDialogueFrameworkTest::CompletePush&lt;AHorizonDialogueFrameworkCachedTestScene&gt;(
+			*this, SceneManager, PushEvent);
+<span style = "background-color:#dfd">	if (!CachedScene)</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	TestTrue(TEXT("Active cached scene has a queue start binding"),</span>
+		CachedScene-&gt;OnStartTransInNative.IsBound());
+<span style = "background-color:#dfd">	QueueOwner-&gt;Destroy();
+	TestFalse(TEXT("Queue teardown detaches cached start binding"),</span>
+		CachedScene-&gt;OnStartTransInNative.IsBound());
+<span style = "background-color:#dfd">	TestFalse(TEXT("Queue teardown detaches cached trans-in binding"),</span>
+		CachedScene-&gt;OnTransInFinishedNative.IsBound());
+<span style = "background-color:#dfd">	TestFalse(TEXT("Queue teardown detaches cached trans-out binding"),</span>
+		CachedScene-&gt;OnStartTransOutNative.IsBound());
+<span style = "background-color:#dfd">	return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueQueueCancelledRemovalTest,
+	"Plugin.UnitTests.HorizonDialogue.Queue.CancelledRemovalDoesNotAdvance",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_FRAMEWORK_TEST_FLAGS)</span>
+
+bool FHorizonDialogueQueueCancelledRemovalTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+	HorizonDialogueFrameworkTest::FScopedTestWorld TestWorld;
+<span style = "background-color:#dfd">	if (!TestWorld.Initialize(*this))</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	AHorizonSceneManager* SceneManager = TestWorld.SpawnSceneManager();
+	AActor* QueueOwner = TestWorld.GetWorld()-&gt;SpawnActor&lt;AActor&gt;();</span>
+	if (!TestNotNull(TEXT("Spawn scene manager"), SceneManager)
+<span style = "background-color:#dfd">		|| !TestNotNull(TEXT("Spawn queue owner"), QueueOwner))</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	UHorizonDialogueQueueComponent* Queue = NewObject&lt;UHorizonDialogueQueueComponent&gt;(QueueOwner);
+	QueueOwner-&gt;AddInstanceComponent(Queue);
+	Queue-&gt;RegisterComponent();
+	Queue-&gt;SetSceneManager(SceneManager);</span>
+
+	int32 StartCount = 0;
+<span style = "background-color:#dfd">	const FDelegateHandle StartHandle = Queue-&gt;OnStartTransInDialogueSceneEventNative.AddLambda(</span>
+		[&amp;](AHorizonDialogueScene*) { ++StartCount; });
+	for (int32 Index = 0; Index &lt; 2; ++Index)
+	{
+<span style = "background-color:#dfd">		TestTrue(TEXT("Cached dialogue is queued"),</span>
+			Queue-&gt;EnqueueDialogueBySceneClass(
+				nullptr, AHorizonDialogueFrameworkCachedTestScene::StaticClass(), false));
+	}
+<span style = "background-color:#dfd">	Queue-&gt;TickComponent(0.0f, LEVELTICK_All, nullptr);
+	UHorizonPushSceneEvent* PushEvent = Cast&lt;UHorizonPushSceneEvent&gt;(</span>
+		SceneManager-&gt;GetSceneEventList().Last());
+<span style = "background-color:#dfd">	AHorizonDialogueFrameworkCachedTestScene* CachedScene =</span>
+		HorizonDialogueFrameworkTest::CompletePush&lt;AHorizonDialogueFrameworkCachedTestScene&gt;(
+			*this, SceneManager, PushEvent);
+<span style = "background-color:#dfd">	if (!CachedScene)</span>
+	{
+		return false;
+	}
+<span style = "background-color:#dfd">	HorizonDialogueFrameworkTest::RemoveTerminalHead(SceneManager);
+	CachedScene-&gt;DialogueEngineComponent-&gt;OnDialogueEventListFinishedNative.Broadcast();
+	UHorizonRemoveSceneEvent* RemoveEvent = Cast&lt;UHorizonRemoveSceneEvent&gt;(</span>
+		SceneManager-&gt;GetSceneEventList().Last());
+<span style = "background-color:#fdd">	if (!TestNotNull(TEXT("Cached completion requests removal"), RemoveEvent))</span>
+	{
+		return false;
+	}
+	int32 RemovalSuccessCount = 0;
+<span style = "background-color:#dfd">	const FDelegateHandle SuccessHandle = RemoveEvent-&gt;OnTransOutFinishedNative.AddLambda(</span>
+		[&amp;](UHorizonSceneEvent*) { ++RemovalSuccessCount; });
+<span style = "background-color:#dfd">	SceneManager-&gt;Tick(0.0f);
+	SceneManager-&gt;Tick(0.0f);
+	TestFalse(TEXT("Removal is pending before manager teardown"), RemoveEvent-&gt;IsFinished());
+	SceneManager-&gt;Destroy();
+	TestTrue(TEXT("Manager teardown cancels pending removal"), RemoveEvent-&gt;WasCancelled());
+	Queue-&gt;TickComponent(0.0f, LEVELTICK_All, nullptr);
+	TestEqual(TEXT("Cancelled removal never reports normal completion"), RemovalSuccessCount, 0);
+	TestEqual(TEXT("Cancelled removal does not start the next dialogue"), StartCount, 1);
+	AHorizonSceneManager* ReplacementManager = TestWorld.SpawnSceneManager();
+	if (TestNotNull(TEXT("Spawn replacement scene manager"), ReplacementManager))</span>
+	{
+<span style = "background-color:#dfd">		Queue-&gt;SetSceneManager(ReplacementManager);
+		Queue-&gt;TickComponent(0.0f, LEVELTICK_All, nullptr);
+		UHorizonPushSceneEvent* RecoveryPush = ReplacementManager-&gt;GetSceneEventList().IsEmpty()</span>
+			? nullptr : Cast&lt;UHorizonPushSceneEvent&gt;(ReplacementManager-&gt;GetSceneEventList().Last());
+<span style = "background-color:#fdd">		TestNotNull(TEXT("Explicit manager replacement can resume the pending dialogue"), RecoveryPush);</span>
+		if (RecoveryPush)
+		{
+<span style = "background-color:#dfd">			AHorizonDialogueFrameworkCachedTestScene* RecoveryScene =</span>
+				HorizonDialogueFrameworkTest::CompletePush&lt;AHorizonDialogueFrameworkCachedTestScene&gt;(
+					*this, ReplacementManager, RecoveryPush);
+<span style = "background-color:#dfd">			TestNotNull(TEXT("Replacement manager starts a fresh cached scene"), RecoveryScene);
+			TestEqual(TEXT("Recovery starts the second dialogue once"), StartCount, 2);</span>
+		}
+	}
+<span style = "background-color:#fdd">	RemoveEvent-&gt;OnTransOutFinishedNative.Remove(SuccessHandle);</span>
+<span style = "background-color:#dfd">	Queue-&gt;OnStartTransInDialogueSceneEventNative.Remove(StartHandle);
+	return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueFrameworkCancellationNoSuccessTest,
+	"Plugin.UnitTests.HorizonDialogue.Framework.SceneLifecycle.CancellationNoSuccess",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_FRAMEWORK_TEST_FLAGS)</span>
+
+bool FHorizonDialogueFrameworkCancellationNoSuccessTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+	HorizonDialogueFrameworkTest::FScopedTestWorld TestWorld;
+<span style = "background-color:#dfd">	if (!TestWorld.Initialize(*this))</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	AHorizonSceneManager* SceneManager = TestWorld.SpawnSceneManager();
+	if (!TestNotNull(TEXT("Spawn scene manager"), SceneManager))</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	UHorizonPushSceneEvent* PushEvent =</span>
+		SceneManager-&gt;PushSceneByClass(AHorizonDialogueFrameworkTestScene::StaticClass());
+<span style = "background-color:#dfd">	AHorizonDialogueFrameworkTestScene* IncomingScene = PushEvent</span>
+		? Cast&lt;AHorizonDialogueFrameworkTestScene&gt;(PushEvent-&gt;GetTransInScene())
+		: nullptr;
+<span style = "background-color:#fdd">	TestNotNull(TEXT("In-flight Framework event is created"), PushEvent);</span>
+<span style = "background-color:#dfd">	TestNotNull(TEXT("In-flight Framework scene is created"), IncomingScene);</span>
+<span style = "background-color:#fdd">	if (!PushEvent || !IncomingScene)</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	TStrongObjectPtr&lt;UHorizonPushSceneEvent&gt; RetainedEvent(PushEvent);
+	TWeakObjectPtr&lt;AHorizonDialogueFrameworkTestScene&gt; IncomingSceneWeak(IncomingScene);
+	bool bFrameworkSuccessCallbackRan = false;
+	const FDelegateHandle SuccessHandle = PushEvent-&gt;OnTransInFinishedNative.AddLambda(</span>
+		[&amp;](UHorizonSceneEvent*) { bFrameworkSuccessCallbackRan = true; });
+
+<span style = "background-color:#dfd">	SceneManager-&gt;Tick(0.0f);
+	SceneManager-&gt;Tick(0.0f);
+	TestEqual(TEXT("Framework event waits for incoming scene completion"),</span>
+		PushEvent-&gt;GetSceneEventEnum(), UHorizonSceneEvent::ESceneEvent::WaitTransInNext);
+
+<span style = "background-color:#dfd">	SceneManager-&gt;Destroy();
+	TestTrue(TEXT("Manager teardown makes the Framework event terminal"),</span>
+		RetainedEvent-&gt;IsFinished());
+<span style = "background-color:#dfd">	TestTrue(TEXT("Manager teardown records Framework cancellation"),</span>
+		RetainedEvent-&gt;WasCancelled());
+<span style = "background-color:#dfd">	TestFalse(TEXT("Framework cancellation does not emit normal success"),</span>
+		bFrameworkSuccessCallbackRan);
+<span style = "background-color:#dfd">	TestTrue(TEXT("Manager-owned incoming scene is destroyed during teardown"),</span>
+		!IncomingSceneWeak.IsValid()
+		|| IncomingSceneWeak-&gt;IsActorBeingDestroyed());
+<span style = "background-color:#dfd">	RetainedEvent-&gt;OnTransInFinishedNative.Remove(SuccessHandle);
+	return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueFrameworkWorldSubsystemIdentityAndTeardownTest,
+	"Plugin.UnitTests.HorizonDialogue.Framework.WorldSubsystem.IdentityAndTeardown",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_FRAMEWORK_TEST_FLAGS)</span>
+
+bool FHorizonDialogueFrameworkWorldSubsystemIdentityAndTeardownTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+	HorizonDialogueFrameworkTest::FScopedTestWorld TestWorld;
+<span style = "background-color:#dfd">	if (!TestWorld.Initialize(*this))</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	UWorld* World = TestWorld.GetWorld();
+	UHorizonSceneSystem* SceneSystem = World ? World-&gt;GetSubsystem&lt;UHorizonSceneSystem&gt;() : nullptr;
+	if (!TestNotNull(TEXT("Framework WorldSubsystem exists"), SceneSystem))</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	AHorizonSceneManager* FirstDefault = SceneSystem-&gt;GetOrCreateDefaultSceneManager();
+	AHorizonSceneManager* SecondDefault = SceneSystem-&gt;GetOrCreateDefaultSceneManager();
+	AHorizonSceneManager* FirstNamed =</span>
+		SceneSystem-&gt;GetOrCreateSceneManagerWithName(TEXT("DialogueFrameworkAutomation"));
+<span style = "background-color:#dfd">	AHorizonSceneManager* SecondNamed =</span>
+		SceneSystem-&gt;GetOrCreateSceneManagerWithName(TEXT("DialogueFrameworkAutomation"));
+
+<span style = "background-color:#dfd">	TestNotNull(TEXT("Default subsystem manager is created"), FirstDefault);
+	TestNotNull(TEXT("Named subsystem manager is created"), FirstNamed);
+	TestEqual(TEXT("Default subsystem manager identity is stable"), SecondDefault, FirstDefault);
+	TestEqual(TEXT("Named subsystem manager identity is stable"), SecondNamed, FirstNamed);
+	TestNotEqual(TEXT("Default and named subsystem managers are distinct"),</span>
+		FirstDefault, FirstNamed);
+<span style = "background-color:#dfd">	if (!FirstDefault || !FirstNamed)</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	TWeakObjectPtr&lt;AHorizonSceneManager&gt; FirstDefaultWeak(FirstDefault);
+	TWeakObjectPtr&lt;AHorizonSceneManager&gt; FirstNamedWeak(FirstNamed);
+	SceneSystem-&gt;Deinitialize();
+	TestTrue(TEXT("Default subsystem manager is destroyed during deinitialization"),</span>
+		!FirstDefaultWeak.IsValid()
+		|| FirstDefaultWeak-&gt;IsActorBeingDestroyed());
+<span style = "background-color:#dfd">	TestTrue(TEXT("Named subsystem manager is destroyed during deinitialization"),</span>
+		!FirstNamedWeak.IsValid()
+		|| FirstNamedWeak-&gt;IsActorBeingDestroyed());
+<span style = "background-color:#dfd">	return !HasAnyErrors();
+}</span>
+
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(</span>
+	FHorizonDialogueFrameworkWidgetInstanceIsolationTest,
+	"Plugin.UnitTests.HorizonDialogue.Framework.Requests.WidgetInstanceIsolation",
+<span style = "background-color:#dfd">	HORIZON_DIALOGUE_FRAMEWORK_TEST_FLAGS)</span>
+
+bool FHorizonDialogueFrameworkWidgetInstanceIsolationTest::RunTest(const FString&amp;)
+<span style = "background-color:#dfd">{</span>
+	HorizonDialogueFrameworkTest::FScopedTestWorld TestWorld;
+<span style = "background-color:#dfd">	if (!TestWorld.Initialize(*this))</span>
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	AHorizonSceneManager* SceneManager = TestWorld.SpawnSceneManager();
+	if (!TestNotNull(TEXT("Spawn scene manager"), SceneManager))</span>
+	{
+		return false;
+	}
+
+	const FHorizonChangeSceneEventByWidgetClassParam DefaultChangeParam;
+<span style = "background-color:#dfd">	const FHorizonPushSceneEventByWidgetClassParam DefaultPushParam;
+	TestTrue(TEXT("Change request clears the stack by default"),</span>
+		DefaultChangeParam.bClearSceneStack);
+<span style = "background-color:#dfd">	TestFalse(TEXT("Change request does not grey out by default"),</span>
+		DefaultChangeParam.bGreyOutWhenSceneTransition);
+<span style = "background-color:#dfd">	TestEqual(TEXT("Change request controller default"), DefaultChangeParam.InControllerID, 0);
+	TestEqual(TEXT("Push request z-order default"), DefaultPushParam.zOrder, 0);
+	TestTrue(TEXT("Push request widget path default is null"),</span>
+		DefaultPushParam.WidgetInfo.WidgetClassPath.IsNull());
+
+<span style = "background-color:#dfd">	AHorizonSceneBase* BaseCDO = GetMutableDefault&lt;AHorizonSceneBase&gt;();
+	AHorizonScene* VRCDO = GetMutableDefault&lt;AHorizonScene&gt;();
+	const TSubclassOf&lt;UUserWidget&gt; BaseWidgetClass = BaseCDO-&gt;WidgetClass;</span>
+	const int32 BaseZOrder = BaseCDO-&gt;zOrder;
+<span style = "background-color:#dfd">	const FName BaseTransIn = BaseCDO-&gt;GetTransInAnimationName();
+	const FName BaseTransOut = BaseCDO-&gt;GetTransOutAnimationName();
+	const TSubclassOf&lt;UUserWidget&gt; VRWidgetClass = VRCDO-&gt;WidgetClass;</span>
+	const int32 VRZOrder = VRCDO-&gt;zOrder;
+<span style = "background-color:#dfd">	const FName VRTransIn = VRCDO-&gt;GetTransInAnimationName();
+	const FName VRTransOut = VRCDO-&gt;GetTransOutAnimationName();</span>
+
+<span style = "background-color:#dfd">	FHorizonPushSceneEventByWidgetClassParam FirstParam;
+	FirstParam.WidgetInfo.WidgetClassPath =</span>
+		FSoftClassPath(UUserWidget::StaticClass()-&gt;GetPathName());
+<span style = "background-color:#dfd">	FirstParam.WidgetInfo.TransInAnimationName = TEXT("DialogueAutomationTransIn");
+	FirstParam.WidgetInfo.TransOutAnimationName = TEXT("DialogueAutomationTransOut");</span>
+	FirstParam.zOrder = 47;
+<span style = "background-color:#dfd">	UHorizonPushSceneEvent* FirstEvent = SceneManager-&gt;PushSceneByWidgetClassParam(FirstParam);
+	AHorizonSceneBase* FirstInstance = FirstEvent ? FirstEvent-&gt;GetTransInScene() : nullptr;
+	TestNotNull(TEXT("First widget request creates a Framework scene"), FirstInstance);</span>
+	if (!FirstInstance)
+	{
+		return false;
+	}
+
+<span style = "background-color:#dfd">	TestEqual(TEXT("First instance widget class"),</span>
+		FirstInstance-&gt;WidgetClass.Get(), UUserWidget::StaticClass());
+<span style = "background-color:#dfd">	TestEqual(TEXT("First instance z-order"), FirstInstance-&gt;zOrder, FirstParam.zOrder);
+	TestEqual(TEXT("First instance trans-in name"),</span>
+		FirstInstance-&gt;GetTransInAnimationName(), FirstParam.WidgetInfo.TransInAnimationName);
+<span style = "background-color:#dfd">	TestEqual(TEXT("First instance trans-out name"),</span>
+		FirstInstance-&gt;GetTransOutAnimationName(), FirstParam.WidgetInfo.TransOutAnimationName);
+
+<span style = "background-color:#dfd">	FHorizonPushSceneEventByWidgetClassParam SecondParam = FirstParam;
+	SecondParam.WidgetInfo.TransInAnimationName = TEXT("DialogueAutomationTransInSecond");
+	SecondParam.WidgetInfo.TransOutAnimationName = TEXT("DialogueAutomationTransOutSecond");</span>
+	SecondParam.zOrder = 83;
+<span style = "background-color:#dfd">	UHorizonPushSceneEvent* SecondEvent = SceneManager-&gt;PushSceneByWidgetClassParam(SecondParam);
+	AHorizonSceneBase* SecondInstance = SecondEvent ? SecondEvent-&gt;GetTransInScene() : nullptr;
+	TestNotNull(TEXT("Second widget request creates a Framework scene"), SecondInstance);
+	TestNotEqual(TEXT("Widget requests use distinct scene instances"),</span>
+		SecondInstance, FirstInstance);
+<span style = "background-color:#dfd">	if (SecondInstance)</span>
+	{
+<span style = "background-color:#dfd">		TestEqual(TEXT("First request remains isolated"), FirstInstance-&gt;zOrder, FirstParam.zOrder);
+		TestEqual(TEXT("Second request z-order is applied"), SecondInstance-&gt;zOrder, SecondParam.zOrder);
+		TestEqual(TEXT("Second request trans-in name is applied"),</span>
+			SecondInstance-&gt;GetTransInAnimationName(),
+			SecondParam.WidgetInfo.TransInAnimationName);
+<span style = "background-color:#dfd">		TestEqual(TEXT("Second request trans-out name is applied"),</span>
+			SecondInstance-&gt;GetTransOutAnimationName(),
+			SecondParam.WidgetInfo.TransOutAnimationName);
+	}
+
+<span style = "background-color:#dfd">	TestEqual(TEXT("Base CDO widget class is unchanged"), BaseCDO-&gt;WidgetClass, BaseWidgetClass);
+	TestEqual(TEXT("Base CDO z-order is unchanged"), BaseCDO-&gt;zOrder, BaseZOrder);
+	TestEqual(TEXT("Base CDO trans-in is unchanged"),</span>
+		BaseCDO-&gt;GetTransInAnimationName(), BaseTransIn);
+<span style = "background-color:#dfd">	TestEqual(TEXT("Base CDO trans-out is unchanged"),</span>
+		BaseCDO-&gt;GetTransOutAnimationName(), BaseTransOut);
+<span style = "background-color:#dfd">	TestEqual(TEXT("VR CDO widget class is unchanged"), VRCDO-&gt;WidgetClass, VRWidgetClass);
+	TestEqual(TEXT("VR CDO z-order is unchanged"), VRCDO-&gt;zOrder, VRZOrder);
+	TestEqual(TEXT("VR CDO trans-in is unchanged"),</span>
+		VRCDO-&gt;GetTransInAnimationName(), VRTransIn);
+<span style = "background-color:#dfd">	TestEqual(TEXT("VR CDO trans-out is unchanged"),</span>
+		VRCDO-&gt;GetTransOutAnimationName(), VRTransOut);
+<span style = "background-color:#dfd">	return !HasAnyErrors();
+}</span>
+
+#undef HORIZON_DIALOGUE_FRAMEWORK_TEST_FLAGS
+
+#endif // WITH_DEV_AUTOMATION_TESTS</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

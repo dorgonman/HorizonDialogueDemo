@@ -1,0 +1,281 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueEventDisplayChoice.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved. 
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#include "Event/Widget/HorizonDialogueEventDisplayChoice.h"
+#include "HorizonDialoguePrivate.h"
+#include "HorizonDialogueDelegates.h"
+#include "HorizonDialogueFunctionLibrary.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonDialogueEventDisplayChoice)
+
+
+
+void UHorizonDialogueEventDisplayChoice::DialogueEventStart()
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEventDisplayChoice, DialogueEventStart)
+	OnDialogueEventPreStart.Broadcast(this, ChoiceButtonList);
+	OnDialogueEventPreStartNative.Broadcast(this, ChoiceButtonList);
+	FHorizonDialogueDelegates::OnDialogueEventPreStartNative.Broadcast(this);</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#fdd">	for (auto&amp; buttonIt : ChoiceButtonList)</span>
+	{
+<span style = "background-color:#fdd">		if (buttonIt)</span>
+		{
+<span style = "background-color:#fdd">			for (auto&amp; paramIt : paramImpl.ChoiceButtonParamList)</span>
+			{
+<span style = "background-color:#fdd">				if (buttonIt-&gt;GetFName() == paramIt.WidgetName)</span>
+				{
+					//buttonIt-&gt;OnButtonPressedDelegateNative.RemoveAll(this);
+					//buttonIt-&gt;OnButtonReleasedDelegateNative.RemoveAll(this);
+					//buttonIt-&gt;OnButtonPressedDelegateNative.AddUObject(this,
+					//	&amp;ThisClass::OnPressedButton);
+					//buttonIt-&gt;OnButtonReleasedDelegateNative.AddUObject(this,
+					//	&amp;ThisClass::OnReleasedButton);
+	
+
+<span style = "background-color:#fdd">					buttonIt-&gt;OnButtonClickedDelegateNative.RemoveAll(this);
+					buttonIt-&gt;OnButtonClickedDelegateNative.AddUObject(this,</span>
+						&amp;ThisClass::OnClickedButton);
+<span style = "background-color:#fdd">					UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+						buttonIt, ESlateVisibility::Visible, paramIt);
+
+<span style = "background-color:#fdd">					UHorizonDialogueFunctionLibrary::SetButtonUserWidget(buttonIt, paramIt);</span>
+
+				
+				}
+			}
+		}
+	}
+
+<span style = "background-color:#fdd">	SetupDialogueEventParam(true);</span>
+
+
+	//GetDialogueScene()-&gt;OnTryFocusButtonEventNative.RemoveAll(this);
+	//GetDialogueScene()-&gt;OnTryFocusButtonEventNative.AddUObject(this,
+	//	&amp;ThisClass::TryFocusOnFirstButton);
+
+<span style = "background-color:#fdd">	TryFocusOnFirstButton();
+	OnDialogueEventStart.Broadcast(this, ChoiceButtonList);
+	OnDialogueEventStartNative.Broadcast(this, ChoiceButtonList);
+	FHorizonDialogueDelegates::OnDialogueEventStartNative.Broadcast(this);</span>
+	
+<span style = "background-color:#fdd">}</span>
+
+int32 UHorizonDialogueEventDisplayChoice::GetSelectedButtonIndex(UHorizonButtonUserWidget* SelectedButton)
+<span style = "background-color:#fdd">{</span>
+	int32 selectedIndex = -1;
+<span style = "background-color:#fdd">	for (int32 i = 0; i &lt; ChoiceButtonList.Num(); ++i)</span>
+	{
+<span style = "background-color:#fdd">		if (ChoiceButtonList[i]-&gt;GetFName() == SelectedButton-&gt;GetFName())</span>
+		{
+			selectedIndex = i;
+			break;
+		}
+	}
+<span style = "background-color:#fdd">	return selectedIndex;
+}</span>
+
+//void UHorizonDialogueEventDisplayChoice::OnPressedButton(UHorizonButtonUserWidget* SelectedButton)
+//{
+//	int32 selectedIndex = GetSelectedButtonIndex(SelectedButton);
+//	OnChoiceButtonPressed.Broadcast(this, ChoiceButtonList, selectedIndex);
+//	OnChoiceButtonPressedNative.Broadcast(this, ChoiceButtonList, selectedIndex);
+//}
+//void UHorizonDialogueEventDisplayChoice::OnReleasedButton(UHorizonButtonUserWidget* SelectedButton)
+//{
+//	int32 selectedIndex = GetSelectedButtonIndex(SelectedButton);
+//	OnChoiceButtonReleased.Broadcast(this, ChoiceButtonList, selectedIndex);
+//	OnChoiceButtonReleasedNative.Broadcast(this, ChoiceButtonList, selectedIndex);
+//
+//}
+
+
+void UHorizonDialogueEventDisplayChoice::OnClickedButton(UHorizonButtonUserWidget* SelectedButton)
+<span style = "background-color:#fdd">{
+	int32 selectedIndex = GetSelectedButtonIndex(SelectedButton);
+	OnChoiceButtonClicked.Broadcast(this, ChoiceButtonList, selectedIndex);
+	OnChoiceButtonClickedNative.Broadcast(this, ChoiceButtonList, selectedIndex);
+	FHorizonDialogueDelegates::OnChoiceButtonClickedNative.Broadcast(this, selectedIndex);
+	bIsChoiceSelected = true;
+}</span>
+
+
+
+
+void UHorizonDialogueEventDisplayChoice::Processing(float DeltaSeconds)
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONDIALOGUE_QUICK_SCOPE_CYCLE_COUNTER(UHorizonDialogueEventDisplayChoice, Processing)</span>
+	Super::Processing(DeltaSeconds);
+
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#fdd">	switch (GetEventStatus()) {</span>
+	case EStatusEnum::InitProcess:
+	{
+<span style = "background-color:#fdd">		bIsChoiceSelected = false;
+		if(ChoiceButtonList.Num() == 0)</span>
+		{ 
+<span style = "background-color:#fdd">			for (auto&amp; it : paramImpl.ChoiceButtonParamList)</span>
+			{
+<span style = "background-color:#fdd">				auto pButton = Cast&lt;UHorizonButtonUserWidget&gt;(GetWidgetFromName(it.UserWidget, it.WidgetName));</span>
+				if (pButton)
+				{
+<span style = "background-color:#fdd">					ChoiceButtonList.Add(pButton);</span>
+				}
+				else
+				{
+<span style = "background-color:#fdd">					ensureMsgf(false, TEXT("UHorizonDialogueEventWidget: can't find WidgetName %s"), *it.WidgetName.ToString());</span>
+				}
+			}
+		}
+		
+<span style = "background-color:#fdd">		if (ChoiceButtonList.Num() &gt; 0)</span>
+		{
+<span style = "background-color:#fdd">			DialogueEventStart();
+			SetEventStatus(EStatusEnum::Processing);
+		}</span>
+		else
+		{	
+<span style = "background-color:#fdd">			FinishEvent(true);</span>
+		}
+		break;
+	}
+	case EStatusEnum::Processing:
+	{
+
+<span style = "background-color:#fdd">		ProcessWaitAction();</span>
+
+<span style = "background-color:#fdd">		break;</span>
+	}
+	case EStatusEnum::Finished:
+	{
+		break;
+	}
+	default:
+		break;
+	}
+
+<span style = "background-color:#fdd">}</span>
+
+
+void UHorizonDialogueEventDisplayChoice::FinishEvent(bool bClearAction)
+<span style = "background-color:#fdd">{
+	Super::FinishEvent(bClearAction);</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#fdd">	for (auto&amp; buttonIt : ChoiceButtonList)</span>
+	{
+<span style = "background-color:#fdd">		buttonIt-&gt;OnButtonPressedDelegateNative.RemoveAll(this);
+		buttonIt-&gt;OnButtonClickedDelegateNative.RemoveAll(this);
+		buttonIt-&gt;OnButtonReleasedDelegateNative.RemoveAll(this);</span>
+		
+	}
+
+	//GetDialogueScene()-&gt;OnTryFocusButtonEventNative.RemoveAll(this);
+<span style = "background-color:#fdd">	OnDialogueEventFinished.Broadcast(this, ChoiceButtonList);
+	OnDialogueEventFinishedNative.Broadcast(this, ChoiceButtonList);</span>
+
+
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonDialogueEventDisplayChoice::OnPendingActionEventFinished(const FHorizonDialogueEventWaitPendingActionParameters&amp; WaitPendingActionParam)
+<span style = "background-color:#fdd">{
+	Super::OnPendingActionEventFinished(WaitPendingActionParam);</span>
+}
+
+
+
+bool UHorizonDialogueEventDisplayChoice::IsActionFinished()
+<span style = "background-color:#fdd">{	</span>
+
+<span style = "background-color:#fdd">	return Super::IsActionFinished() &amp;&amp; bIsChoiceSelected;
+}</span>
+
+
+
+void UHorizonDialogueEventDisplayChoice::ClearAction()
+<span style = "background-color:#dfd">{
+	Super::ClearAction();</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#dfd">	for (auto&amp; buttonIt : ChoiceButtonList)</span>
+	{
+<span style = "background-color:#fdd">		if (buttonIt)</span>
+		{
+<span style = "background-color:#fdd">			for (auto&amp; paramIt : paramImpl.ChoiceButtonParamList)</span>
+			{
+<span style = "background-color:#fdd">				if (buttonIt-&gt;GetFName() == paramIt.WidgetName)</span>
+				{
+<span style = "background-color:#fdd">					UHorizonDialogueFunctionLibrary::SetWidgetVisibility(</span>
+						buttonIt, ESlateVisibility::Hidden, paramIt);
+				}
+			}
+		}
+	}
+<span style = "background-color:#dfd">	SetupDialogueEventParam(false);</span>
+
+	//OnChoiceButtonPressed.Clear();
+	//OnChoiceButtonPressedNative.Clear();
+
+	//OnChoiceButtonReleased.Clear();
+	//OnChoiceButtonReleasedNative.Clear();
+
+	//OnChoiceButtonClicked.Clear();
+	//OnChoiceButtonClickedNative.Clear();
+<span style = "background-color:#dfd">}</span>
+
+void UHorizonDialogueEventDisplayChoice::TryFocusOnFirstButton()
+<span style = "background-color:#fdd">{</span>
+	auto&amp; paramImpl = GetEventParam_Implementation();
+<span style = "background-color:#fdd">	if (paramImpl.bTryFocusFirstButton)</span>
+	{
+		bool bHasFocus = false;
+
+<span style = "background-color:#fdd">		if (ChoiceButtonList.Num() &gt; 0)</span>
+		{
+<span style = "background-color:#fdd">			auto pOwningPlayer = GetUserWidgetObject()-&gt;GetOwningPlayer();
+			for (auto&amp; it : ChoiceButtonList)</span>
+			{
+<span style = "background-color:#fdd">				if (it &amp;&amp; it-&gt;HasUserFocus(pOwningPlayer))</span>
+				{
+					//pCurrentFocusButtoon = it;
+					bHasFocus = true;
+					break;
+				}
+			}
+			if (!bHasFocus)
+			{
+<span style = "background-color:#fdd">				if (ChoiceButtonList[0]-&gt;Button_Main)</span>
+				{
+<span style = "background-color:#fdd">					ChoiceButtonList[0]-&gt;Button_Main-&gt;SetUserFocus(pOwningPlayer);</span>
+				}
+				//UWidgetBlueprintLibrary::SetInputMode_GameAndUIEx(pOwningPlayer, ChoiceButtonList[0]);
+			}
+		}
+	}
+<span style = "background-color:#fdd">}</span></pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

@@ -1,0 +1,213 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonListViewItemWidget.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Fill out your copyright notice in the Description page of Project Settings.
+
+
+#include "Widget/Blueprint/HorizonListViewItemWidget.h"
+#include "HorizonUIPrivate.h"
+#include "Widget/Components/HorizonTileView.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonListViewItemWidget)
+
+
+
+
+UHorizonListViewItemWidget::UHorizonListViewItemWidget(const FObjectInitializer&amp; ObjectInitializer)
+	: Super(ObjectInitializer)
+<span style = "background-color:#dfd">{</span>
+#if UE_VERSION_OLDER_THAN(5,2,0)
+	bIsFocusable = true;
+#else
+<span style = "background-color:#dfd">	SetIsFocusable(true);</span>
+#endif
+<span style = "background-color:#dfd">}</span>
+
+void UHorizonListViewItemWidget::NativeOnInitialized()
+<span style = "background-color:#fdd">{
+	Super::NativeOnInitialized();
+	if (Button_ClickArea)</span>
+	{
+<span style = "background-color:#fdd">		Button_ClickArea-&gt;OnHovered.AddDynamic(this, &amp;ThisClass::OnListItemObjectButtonHovered);
+		Button_ClickArea-&gt;OnUnhovered.AddDynamic(this, &amp;ThisClass::OnListItemObjectButtonUnhovered);</span>
+
+<span style = "background-color:#fdd">		Button_ClickArea-&gt;OnPressed.AddDynamic(this, &amp;ThisClass::OnListItemObjectButtonPressed);
+		Button_ClickArea-&gt;OnReleased.AddDynamic(this, &amp;ThisClass::OnListItemObjectButtonReleased);
+		Button_ClickArea-&gt;OnClicked.AddDynamic(this, &amp;ThisClass::OnListItemObjectButtonClicked);</span>
+		
+	}
+<span style = "background-color:#fdd">}</span>
+
+FReply UHorizonListViewItemWidget::NativeOnFocusReceived(const FGeometry&amp; InGeometry, const FFocusEvent&amp; InFocusEvent)
+<span style = "background-color:#fdd">{
+	FReply reply = Super::NativeOnFocusReceived(InGeometry, InFocusEvent);</span>
+
+#if UE_VERSION_OLDER_THAN(5,2,0)
+	if (Button_ClickArea &amp;&amp; Button_ClickArea-&gt;IsFocusable)
+#else
+<span style = "background-color:#fdd">	if (Button_ClickArea &amp;&amp; Button_ClickArea-&gt;GetIsFocusable())</span>
+#endif
+	{
+<span style = "background-color:#fdd">		Button_ClickArea-&gt;SetFocus();
+		reply = FReply::Handled();</span>
+	}
+
+
+	return reply;
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonListViewItemWidget::NativeOnListItemObjectSet(UObject* InListItemObject)
+<span style = "background-color:#fdd">{
+	IUserObjectListEntry::NativeOnListItemObjectSet(InListItemObject);</span>
+
+}
+
+
+
+
+void UHorizonListViewItemWidget::SynchronizeProperties()
+<span style = "background-color:#fdd">{
+	Super::SynchronizeProperties();
+	auto pItem = GetListItem();</span>
+	if (pItem)
+	{
+<span style = "background-color:#fdd">		NativeOnListItemObjectSet(pItem);
+		OnSynchronizeProperties();</span>
+	}
+<span style = "background-color:#fdd">}</span>
+
+bool UHorizonListViewItemWidget::IsHovered() const
+<span style = "background-color:#fdd">{
+	bool bResult = Super::IsHovered();
+	if(Button_ClickArea)</span>
+	{
+<span style = "background-color:#fdd">		TSharedPtr&lt;SWidget&gt; safeWidget = Button_ClickArea-&gt;GetCachedWidget();
+		TOptional&lt;EFocusCause&gt; focusCause = safeWidget.IsValid() ? safeWidget-&gt;HasAnyUserFocus() : NullOpt;
+		bResult = focusCause.IsSet() ? true : false;
+	}
+	return bResult;
+}</span>
+
+void UHorizonListViewItemWidget::OnListItemObjectHovered_Implementation()
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonListViewItemWidget::OnListItemObjectUnhovered_Implementation()
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonListViewItemWidget::OnListItemObjectPressed_Implementation()
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonListViewItemWidget::OnListItemObjectReleased_Implementation()
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonListViewItemWidget::OnListItemObjectClicked_Implementation()
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">}</span>
+
+#if 1 // reroute button event for mouse
+
+
+void UHorizonListViewItemWidget::OnListItemObjectButtonHovered()
+<span style = "background-color:#fdd">{
+	auto pItem = GetListItem&lt;UObject&gt;();</span>
+	if (pItem)
+	{
+<span style = "background-color:#fdd">		auto pListView = Cast&lt;UListView&gt;(pItem-&gt;GetOuter());</span>
+		if(pListView)
+		{
+<span style = "background-color:#fdd">			pListView-&gt;SetSelectedItem(pItem);</span>
+		}
+
+<span style = "background-color:#fdd">		auto pTileView = Cast&lt;UHorizonTileView&gt;(pItem-&gt;GetOuter());</span>
+		if (pTileView)
+		{
+<span style = "background-color:#fdd">			pTileView-&gt;RerouteItemHovered(pItem);</span>
+		}
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonListViewItemWidget::OnListItemObjectButtonUnhovered()
+<span style = "background-color:#fdd">{
+	auto pItem = GetListItem&lt;UObject&gt;();</span>
+	if (pItem)
+	{
+<span style = "background-color:#fdd">		auto pTileView = Cast&lt;UHorizonTileView&gt;(pItem-&gt;GetOuter());</span>
+		if (pTileView)
+		{
+<span style = "background-color:#fdd">			pTileView-&gt;RerouteItemUnhovered(pItem);</span>
+		}
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonListViewItemWidget::OnListItemObjectButtonPressed()
+<span style = "background-color:#fdd">{
+	auto pItem = GetListItem&lt;UObject&gt;();</span>
+	if (pItem)
+	{
+<span style = "background-color:#fdd">		auto pTileView = Cast&lt;UHorizonTileView&gt;(pItem-&gt;GetOuter());</span>
+		if (pTileView)
+		{
+<span style = "background-color:#fdd">			pTileView-&gt;RerouteItemPressed(pItem);</span>
+		}
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonListViewItemWidget::OnListItemObjectButtonReleased()
+<span style = "background-color:#fdd">{
+	auto pItem = GetListItem&lt;UObject&gt;();</span>
+	if (pItem)
+	{
+<span style = "background-color:#fdd">		auto pTileView = Cast&lt;UHorizonTileView&gt;(pItem-&gt;GetOuter());</span>
+		if (pTileView)
+		{
+<span style = "background-color:#fdd">			pTileView-&gt;RerouteItemReleased(pItem);</span>
+		}
+	}
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonListViewItemWidget::OnListItemObjectButtonClicked()
+<span style = "background-color:#fdd">{
+	auto pItem = GetListItem&lt;UObject&gt;();</span>
+	if (pItem)
+	{
+<span style = "background-color:#fdd">		auto pTileView = Cast&lt;UHorizonTileView&gt;(pItem-&gt;GetOuter());</span>
+		if (pTileView)
+		{
+<span style = "background-color:#fdd">			pTileView-&gt;RerouteItemClicked(pItem);</span>
+		}
+	}
+<span style = "background-color:#fdd">}</span>
+
+#endif // reroute button event for mouse</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

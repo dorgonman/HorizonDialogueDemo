@@ -1,0 +1,12 @@
+{
+  "authoritativeSource": "index.json",
+  "automationFilter": "StartsWith:Plugin.UnitTests.HorizonDialogue+StartsWith:Plugin.SmokeTest.HorizonDialogue",
+  "contractId": "kano-required-test-evidence-v1",
+  "discoveredTestCount": 43,
+  "executedTestCount": 43,
+  "matchedExecutedTestCount": 43,
+  "message": "Required suite reported 43 executed test case(s) (43 discovered), including 43 selected-filter match(es).",
+  "requiredReason": "Dialogue game-context unit and smoke tests must execute for coverage acceptance.",
+  "status": "passed",
+  "suiteKey": "full"
+}

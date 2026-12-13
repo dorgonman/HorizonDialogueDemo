@@ -1,0 +1,375 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenActorEvent.h</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#pragma once
+
+#include "Event/HorizonTweenEvent.h"
+#include "Param/Implement/HorizonTweenEventImplementActorParam.h"
+#include "HorizonTweenActorEvent.generated.h"
+
+UCLASS()
+class HORIZONTWEEN_API UHorizonTweenActorEvent : public UHorizonTweenEvent
+{
+<span style = "background-color:#dfd">	GENERATED_BODY()</span>
+
+protected:
+
+	template &lt;typename THorizonTweenEventParameter&gt;
+	void SetActorMovable(const THorizonTweenEventParameter&amp; InParamImpl)
+	{
+		if (InParamImpl.TweenTargetWeakPtr.IsValid()) 
+		{
+			if (InParamImpl.TweenTargetWeakPtr-&gt;GetRootComponent()) 
+			{
+				InParamImpl.TweenTargetWeakPtr-&gt;GetRootComponent()-&gt;Mobility = EComponentMobility::Movable;
+			}
+		}
+	}
+
+
+
+	template &lt;typename THorizonTweenEventParameter&gt;
+	FVector GetActorLocation(const THorizonTweenEventParameter&amp; InParamImpl) 
+<span style = "background-color:#fdd">	{</span>
+		FVector result;
+<span style = "background-color:#fdd">		if (InParamImpl.TweenTargetWeakPtr.IsValid()) </span>
+		{
+<span style = "background-color:#fdd">			switch (InParamImpl.TransformParam.CoordinateSpaceType) </span>
+			{
+			case EHorizonTweenCoordinateSpace::Local:
+			{
+<span style = "background-color:#fdd">				auto pRootComponent = InParamImpl.TweenTargetWeakPtr-&gt;GetRootComponent();
+				if (pRootComponent) {
+					result = pRootComponent-&gt;GetRelativeLocation();</span>
+				}
+			}
+			break;
+			case EHorizonTweenCoordinateSpace::World:
+			{
+<span style = "background-color:#fdd">				result = InParamImpl.TweenTargetWeakPtr-&gt;GetActorLocation();</span>
+			}
+			break;
+			default:
+<span style = "background-color:#fdd">				ensureMsgf(false, TEXT("oops! something error"));</span>
+				break;
+			}
+		}
+		return result;
+<span style = "background-color:#fdd">	}</span>
+
+
+
+	template &lt;typename THorizonTweenEventParameter&gt;
+	void SetActorLocation(THorizonTweenEventParameter&amp; InParamImpl, const FVector&amp; InNewLocation) 
+	{
+		if (InParamImpl.TweenTargetWeakPtr.IsValid()) {
+			ETeleportType teleportType = InParamImpl.TransformParam.bTeleport ?
+				ETeleportType::TeleportPhysics : ETeleportType::None;
+			switch (InParamImpl.TransformParam.CoordinateSpaceType) {
+			case EHorizonTweenCoordinateSpace::Local:
+			{
+				InParamImpl.TweenTargetWeakPtr-&gt;SetActorRelativeLocation(InNewLocation,
+					InParamImpl.TransformParam.bSweep,
+					&amp;InParamImpl.TransformParam.SweepHitResult, teleportType);
+
+			}
+			break;
+			case EHorizonTweenCoordinateSpace::World:
+			{
+				InParamImpl.TweenTargetWeakPtr-&gt;SetActorLocation(InNewLocation,
+					InParamImpl.TransformParam.bSweep,
+					&amp;InParamImpl.TransformParam.SweepHitResult, teleportType);
+			}
+			break;
+			default:
+<span style = "background-color:#fdd">				ensureMsgf(false, TEXT("oops! something error"));</span>
+				break;
+			}
+
+			UHorizonTweenFunctionLibrary::ProcessCollision(this, InParamImpl.TransformParam);
+		}
+		
+	}
+
+
+
+	template &lt;typename THorizonTweenEventParameter&gt;
+	FRotator GetActorRotation(const THorizonTweenEventParameter&amp; InParamImpl) 
+	{
+		FRotator result;
+
+		if (InParamImpl.TweenTargetWeakPtr.IsValid()) {
+			switch (InParamImpl.TransformParam.CoordinateSpaceType) {
+			case EHorizonTweenCoordinateSpace::Local:
+			{
+				auto pRootComponent = InParamImpl.TweenTargetWeakPtr-&gt;GetRootComponent();
+				if (pRootComponent) {
+					result = pRootComponent-&gt;GetRelativeRotation();
+				}
+			}
+			break;
+			case EHorizonTweenCoordinateSpace::World:
+			{
+				result = InParamImpl.TweenTargetWeakPtr-&gt;GetActorRotation();
+			}
+			break;
+			default:
+<span style = "background-color:#fdd">				ensureMsgf(false, TEXT("oops! something error"));</span>
+				break;
+			}
+		}
+		return result;
+	}
+
+
+	template &lt;typename THorizonTweenEventParameter&gt;
+	void SetActorRotation(THorizonTweenEventParameter&amp; InParamImpl, FRotator&amp; InNewRotator)
+	{
+		if (InParamImpl.TweenTargetWeakPtr.IsValid()) 
+		{
+			ETeleportType teleportType = InParamImpl.TransformParam.bTeleport ?
+				ETeleportType::TeleportPhysics : ETeleportType::None;
+			switch (InParamImpl.TransformParam.CoordinateSpaceType) 
+			{
+			case EHorizonTweenCoordinateSpace::Local:
+			{
+				InParamImpl.TweenTargetWeakPtr-&gt;SetActorRelativeRotation(InNewRotator,
+					InParamImpl.TransformParam.bSweep,
+					&amp;InParamImpl.TransformParam.SweepHitResult, teleportType);
+			}
+			break;
+			case EHorizonTweenCoordinateSpace::World:
+			{
+				InParamImpl.TweenTargetWeakPtr-&gt;SetActorRotation(InNewRotator, teleportType);
+
+			}
+			break;
+			default:
+<span style = "background-color:#fdd">				ensureMsgf(false, TEXT("oops! something error"));</span>
+				break;
+			}
+			UHorizonTweenFunctionLibrary::ProcessCollision(this, InParamImpl.TransformParam);
+		}
+	}
+
+	template &lt;typename THorizonTweenEventParameter&gt;
+	FVector GetActorScale(const THorizonTweenEventParameter&amp; InParamImpl) {
+		FVector result;
+		if (InParamImpl.TweenTargetWeakPtr.IsValid()) {
+			switch (InParamImpl.TransformParam.CoordinateSpaceType) {
+			case EHorizonTweenCoordinateSpace::Local:
+			{
+				result = InParamImpl.TweenTargetWeakPtr-&gt;GetActorRelativeScale3D();
+			}
+			break;
+			case EHorizonTweenCoordinateSpace::World:
+			{
+				result = InParamImpl.TweenTargetWeakPtr-&gt;GetActorScale();
+			}
+			break;
+			default:
+<span style = "background-color:#fdd">				ensureMsgf(false, TEXT("oops! something error"));</span>
+				break;
+			}
+		}
+		return result;
+	}
+
+	template &lt;typename THorizonTweenEventParameter&gt;
+	void SetActorScale(const THorizonTweenEventParameter&amp; InParamImpl, const FVector&amp; InNewScale) 
+	{
+		if (InParamImpl.TweenTargetWeakPtr.IsValid()) {
+			switch (InParamImpl.TransformParam.CoordinateSpaceType) {
+			case EHorizonTweenCoordinateSpace::Local:
+			{
+				InParamImpl.TweenTargetWeakPtr-&gt;SetActorRelativeScale3D(InNewScale);
+			}
+			break;
+			case EHorizonTweenCoordinateSpace::World:
+			{
+				InParamImpl.TweenTargetWeakPtr-&gt;SetActorScale3D(InNewScale);
+
+			}
+			break;
+			}
+		}
+	}
+
+};
+
+
+
+
+UCLASS()
+class HORIZONTWEEN_API UHorizonTweenActorMoveFromToEvent : public UHorizonTweenActorEvent
+{
+
+	GENERATED_BODY()
+		HORIZON_TWEEN_EVENT_GENERATED_BODY(
+			UHorizonTweenActorMoveFromToEvent, 
+			FHorizonTweenEventActorMoveFromToParameters)
+
+public:
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FVector GetCurrentLerp();
+
+	// for Blueprint
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FHorizonTweenEventActorMoveFromToParameters&amp; GetEventParamImpl(){return EventParamImpl; }; 
+	
+protected:
+	virtual void TweenStart() override;
+	virtual void TweenUpdate() override;
+
+
+private:
+	TOptional&lt;FVector&gt; DefaultValue;
+
+};
+
+UCLASS()
+class HORIZONTWEEN_API UHorizonTweenActorRotatorFromToEvent : 
+	public UHorizonTweenActorEvent
+{
+
+	GENERATED_BODY()
+	HORIZON_TWEEN_EVENT_GENERATED_BODY(UHorizonTweenActorRotatorFromToEvent,
+		FHorizonTweenEventActorRotatorFromToParameters)
+
+
+public:
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FRotator GetCurrentLerp();
+
+	// for Blueprint
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FHorizonTweenEventActorRotatorFromToParameters&amp; GetEventParamImpl(){return EventParamImpl;};
+protected:
+	virtual void TweenStart() override;
+	virtual void TweenUpdate() override;
+private:
+	TOptional&lt;FRotator&gt; DefaultValue;
+
+};
+
+
+
+
+
+UCLASS()
+class HORIZONTWEEN_API UHorizonTweenActorScaleFromToEvent :
+	public UHorizonTweenActorEvent
+{
+
+	GENERATED_BODY()
+	HORIZON_TWEEN_EVENT_GENERATED_BODY(
+	UHorizonTweenActorScaleFromToEvent, 
+	FHorizonTweenEventActorScaleFromToParameters)
+
+public:
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FVector GetCurrentLerp();
+
+	// for Blueprint
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FHorizonTweenEventActorScaleFromToParameters&amp; GetEventParamImpl(){return EventParamImpl;};
+protected:
+	virtual void TweenStart() override;
+	virtual void TweenUpdate() override;
+
+private:
+	TOptional&lt;FVector&gt; DefaultValue;
+};
+
+
+
+
+
+
+
+UCLASS()
+class HORIZONTWEEN_API UHorizonTweenActorColorFromToEvent :
+	public UHorizonTweenActorEvent
+{
+
+	GENERATED_BODY()
+<span style = "background-color:#fdd">	HORIZON_TWEEN_EVENT_GENERATED_BODY(</span>
+		UHorizonTweenActorColorFromToEvent,
+		FHorizonTweenEventActorColorFromToParameters)
+
+
+public:
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FLinearColor GetCurrentLerp();
+
+	// for Blueprint
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FHorizonTweenEventActorColorFromToParameters&amp; GetEventParamImpl(){return EventParamImpl;};
+protected:
+	virtual void TweenStart() override;
+	virtual void TweenUpdate() override;
+
+private:
+	TOptional&lt;FLinearColor&gt; DefaultValue;
+};
+
+
+
+
+
+UCLASS()
+class HORIZONTWEEN_API UHorizonTweenActorMoveSplinePathEvent :
+	public UHorizonTweenActorEvent
+{
+
+	GENERATED_BODY()
+	HORIZON_TWEEN_EVENT_GENERATED_BODY(
+		UHorizonTweenActorMoveSplinePathEvent,
+		FHorizonTweenEventActorMoveSplinePathParameters)
+public:
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	float GetCurrentLerp();
+
+	// for Blueprint
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FHorizonTweenEventActorMoveSplinePathParameters&amp; GetEventParamImpl(){return EventParamImpl;};
+protected:
+	virtual void TweenStart() override;
+	virtual void TweenUpdate() override;
+
+
+private:
+	void SetTranslation(float InTime, USplineComponent* InSplineComponent,
+		ESplineCoordinateSpace::Type InSplineCoordinateSpaceType);
+	void SetRotation(float InTime, USplineComponent* InSplineComponent,
+		 ESplineCoordinateSpace::Type InSplineCoordinateSpaceType);
+	void SetScale(float InTime, USplineComponent* InSplineComponent);
+};</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

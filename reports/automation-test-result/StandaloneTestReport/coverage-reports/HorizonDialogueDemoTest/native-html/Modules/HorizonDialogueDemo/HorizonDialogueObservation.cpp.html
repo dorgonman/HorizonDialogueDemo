@@ -1,0 +1,146 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonDialogueObservation.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+#include "Debug/HorizonDialogueObservation.h"
+
+#if !UE_BUILD_SHIPPING
+
+#include "Actor/Scene/HorizonDialogueScene.h"
+#include "Component/HorizonDialogueEngine.h"
+#include "Component/HorizonDialogueQueueComponent.h"
+#include "Event/Action/HorizonDialogueEventWaitClick.h"
+#include "Event/Action/HorizonDialogueEventWaitDuration.h"
+#include "Event/HorizonDialogueEvent.h"
+#include "Event/Widget/HorizonDialogueEventDisplayChoice.h"
+
+FHorizonDialogueEventObservation FHorizonDialogueObservation::CaptureEvent(const UHorizonDialogueEvent* Event)
+<span style = "background-color:#dfd">{
+	FHorizonDialogueEventObservation Result;
+	if (!IsValid(Event))</span>
+	{
+		return Result;
+	}
+
+<span style = "background-color:#dfd">	Result.ObjectPath = Event-&gt;GetPathName();
+	Result.Type = Event-&gt;GetClass()-&gt;GetName();
+	Result.Name = Event-&gt;EventParam.EventName.IsNone()</span>
+		? Event-&gt;GetName() : Event-&gt;EventParam.EventName.ToString();
+<span style = "background-color:#dfd">	Result.Tags = Event-&gt;Tags;
+	Result.WaitReason = TEXT("Unknown");
+	switch (Event-&gt;StatusEnum)</span>
+	{
+	case UHorizonDialogueEvent::EStatusEnum::InitProcess:
+<span style = "background-color:#dfd">		Result.State = TEXT("InitProcess");</span>
+		break;
+	case UHorizonDialogueEvent::EStatusEnum::Processing:
+<span style = "background-color:#dfd">		Result.State = TEXT("Processing");
+		break;</span>
+	case UHorizonDialogueEvent::EStatusEnum::Finished:
+<span style = "background-color:#fdd">		Result.State = TEXT("Finished");
+		break;</span>
+	default:
+		Result.State = TEXT("Unknown");
+		break;
+	}
+
+	// Never call a virtual completion getter, a delegate, or a tween query here.
+	// Custom completion logic and subclasses cannot be explained by native fields.
+	if (Event-&gt;IsActionFinishedDelegate.IsBound()
+<span style = "background-color:#dfd">		|| Event-&gt;IsActionFinishedDelegateNative.IsBound() || !Event-&gt;TweenEventList.IsEmpty())</span>
+	{
+<span style = "background-color:#dfd">		return Result;</span>
+	}
+<span style = "background-color:#dfd">	if (Event-&gt;GetClass() == UHorizonDialogueEventWaitDuration::StaticClass())</span>
+	{
+		const UHorizonDialogueEventWaitDuration* Duration = static_cast&lt;const UHorizonDialogueEventWaitDuration*&gt;(Event);
+<span style = "background-color:#dfd">		Result.WaitReason = FString::Printf(TEXT("Duration: %.3f / %.3f s"),</span>
+			Duration-&gt;CurrentDuration, Duration-&gt;EventParamImpl.Duration);
+<span style = "background-color:#fdd">	}</span>
+<span style = "background-color:#dfd">	else if (Event-&gt;GetClass() == UHorizonDialogueEventWaitClick::StaticClass())</span>
+	{
+		const UHorizonDialogueEventWaitClick* Click = static_cast&lt;const UHorizonDialogueEventWaitClick*&gt;(Event);
+<span style = "background-color:#dfd">		Result.WaitReason = Click-&gt;bClicked ? TEXT("Click received") : TEXT("Waiting for click");
+	}
+	else if (Event-&gt;GetClass() == UHorizonDialogueEventDisplayChoice::StaticClass())</span>
+	{
+		const UHorizonDialogueEventDisplayChoice* Choice = static_cast&lt;const UHorizonDialogueEventDisplayChoice*&gt;(Event);
+<span style = "background-color:#dfd">		Result.WaitReason = Choice-&gt;bIsChoiceSelected ? TEXT("Choice selected") : TEXT("Waiting for choice");</span>
+	}
+	return Result;
+<span style = "background-color:#dfd">}</span>
+
+FHorizonDialogueSceneObservation FHorizonDialogueObservation::CaptureScene(const AHorizonDialogueScene* Scene)
+<span style = "background-color:#dfd">{
+	FHorizonDialogueSceneObservation Result;
+	if (!IsValid(Scene))</span>
+	{
+		return Result;
+	}
+
+<span style = "background-color:#dfd">	Result.Scene = const_cast&lt;AHorizonDialogueScene*&gt;(Scene);
+	Result.ScenePath = Scene-&gt;GetPathName();
+	Result.ContextAssociationId = Scene-&gt;DialogueContextAssociationId;
+	Result.Generation = Scene-&gt;ObservationGeneration;
+	if (const UObject* Context = Scene-&gt;DialogueContextWeakPtr.Get())</span>
+	{
+		Result.bContextValid = true;
+<span style = "background-color:#dfd">		Result.ContextPath = Context-&gt;GetPathName();</span>
+	}
+<span style = "background-color:#dfd">	const UHorizonDialogueEngine* Engine = Scene-&gt;DialogueEngineComponent;
+	if (IsValid(Engine))</span>
+	{
+<span style = "background-color:#dfd">		Result.CurrentEventIndex = Engine-&gt;CurrentEventIndex;
+		Result.EventCount = Engine-&gt;DialogueEventList.Num();
+		Result.PendingActionCount = Engine-&gt;PendingActionDialogueEventList.Num();
+		Result.bTickEnabled = Engine-&gt;PrimaryComponentTick.IsTickFunctionEnabled();
+		if (Engine-&gt;DialogueEventList.IsValidIndex(Engine-&gt;CurrentEventIndex))</span>
+		{
+<span style = "background-color:#dfd">			Result.Event = CaptureEvent(Engine-&gt;DialogueEventList[Engine-&gt;CurrentEventIndex]);</span>
+		}
+	}
+	return Result;
+<span style = "background-color:#dfd">}</span>
+
+FHorizonDialogueQueueObservation FHorizonDialogueObservation::CaptureQueue(const UHorizonDialogueQueueComponent* Queue)
+<span style = "background-color:#dfd">{
+	FHorizonDialogueQueueObservation Result;
+	if (!IsValid(Queue))</span>
+	{
+		return Result;
+	}
+
+<span style = "background-color:#dfd">	Result.Queue = const_cast&lt;UHorizonDialogueQueueComponent*&gt;(Queue);
+	Result.Scene = Queue-&gt;CurrentDialogueScene;
+	Result.QueuePath = Queue-&gt;GetPathName();
+	Result.RequestId = Queue-&gt;CurrentRequestId;
+	Result.ContextAssociationId = Queue-&gt;CurrentContextAssociationId;
+	Result.RetainedContextCount = Queue-&gt;RetainedDialogueContexts.Num();
+	Result.bPendingRequests = !Queue-&gt;DialogueInfoQueue.IsEmpty();
+	Result.bTearingDown = Queue-&gt;bTearingDown;</span>
+	return Result;
+<span style = "background-color:#dfd">}</span>
+
+#endif // !UE_BUILD_SHIPPING</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

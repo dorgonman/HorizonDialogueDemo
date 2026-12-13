@@ -1,0 +1,162 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenActorMoveFromToEventTests.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+#include "Tests/HorizonTweenAutomationCommon.h"
+#include "Misc/EngineVersionComparison.h"
+#if WITH_DEV_AUTOMATION_TESTS
+
+#if 1 // FHorizonTweenActorMoveFromToCheckAlphaResultTest
+
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+    IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenActorMoveFromToCheckAlphaResultTest, "Plugin.UnitTests.HorizonTween.TweenActorEvent.MoveFromTo.CheckAlphaResult",
+        EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+#else
+<span style = "background-color:#dfd">    IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenActorMoveFromToCheckAlphaResultTest, "Plugin.UnitTests.HorizonTween.TweenActorEvent.MoveFromTo.CheckAlphaResult",
+        EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)</span>
+#endif
+
+bool FHorizonTweenActorMoveFromToCheckAlphaResultTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">	InitTest();</span>
+
+
+	// Test 1: set CurrentAlpha and check result 
+<span style = "background-color:#fdd">	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this] </span>
+	{
+			auto pWorld = GetAnyGameWorld();
+			if (nullptr == pWorld)
+			{
+				UE_HORIZONTWEEN_ERROR("Can't execute test since world is nullptr");
+			}
+			AActor* pTweenTarget = pWorld-&gt;SpawnActor&lt;AActor&gt;();
+			auto pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(pWorld);	
+			{
+				FVector tweenFromValue(0.0f);
+				FVector tweenToValue(100.0f);
+				auto pTestEvent = pTweenSystem-&gt;CreateTweenActorMoveFromTo(pTweenTarget, tweenFromValue, tweenToValue);
+				for (int32 i = 0; i &lt;= 10; ++i)
+				{
+					float currentAlpha = i * 0.1f;
+					pTestEvent-&gt;SetCurrentAlpha(currentAlpha);
+					FVector expectedValue = currentAlpha * tweenToValue;
+					FVector currentValue = pTestEvent-&gt;GetCurrentLerp();
+					FString testInfoMessageX = FString::Printf(TEXT("FHorizinTweenActorCheckAlphaResultTest X currentAlpha: %f, expect: %f, result %f"),
+						currentAlpha,
+						expectedValue.X, currentValue.X);
+					UE_HORIZONTWEEN_VERBOSE("%s", *testInfoMessageX);
+					AddErrorIfFalse(FMath::IsNearlyEqual(expectedValue.X,currentValue.X, 0.1f),
+						testInfoMessageX);
+					FString testInfoMessageY = FString::Printf(TEXT("FHorizinTweenActorCheckAlphaResultTest Y currentAlpha: %f, expect: %f, result %f"),
+						currentAlpha,
+						expectedValue.Y, currentValue.Y);
+					UE_HORIZONTWEEN_VERBOSE("%s", *testInfoMessageY);
+					AddErrorIfFalse(FMath::IsNearlyEqual(expectedValue.Y, currentValue.Y, 0.1f),
+						testInfoMessageY);
+
+					FString testInfoMessageZ = FString::Printf(TEXT("FHorizinTweenActorCheckAlphaResultTest Z currentAlpha: %f, expect: %f, result %f"),
+						currentAlpha,
+						expectedValue.Z, currentValue.Z);
+					UE_HORIZONTWEEN_VERBOSE("%s", *testInfoMessageZ);
+					AddErrorIfFalse(FMath::IsNearlyEqual(expectedValue.Z, currentValue.Z, 0.1f),
+						testInfoMessageZ);
+					//AddErrorIfFalse(FMath::IsNearlyEqual(expectedValue, currentValue),
+					//	testInfoMessage);
+				}
+			}
+			return true;
+	}));
+
+	return true;
+<span style = "background-color:#fdd">}</span>
+#endif // FHorizonTweenActorMoveFromToCheckAlphaResultTest
+
+// #if 1 // FHorizonTweenActorMoveFromToDelayTest
+
+// IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenActorMoveFromToDelayTest, "Plugin.UnitTests.HorizonTween.TweenActorEvent.MoveFromTo.Delay",
+// 	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+
+// bool FHorizonTweenActorMoveFromToDelayTest::RunTest(const FString &amp; Parameters)
+// {
+// 	InitTest();
+// 	auto pWorld = GetAnyGameWorld();
+// 	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, pWorld]
+// 	{
+			
+// 			if (nullptr == pWorld)
+// 			{
+// 				UE_HORIZONTWEEN_ERROR("Can't execute test since world is nullptr");
+// 			}
+// 			AActor* pTweenTarget = pWorld-&gt;SpawnActor&lt;AActor&gt;();
+// 			auto pTweenSystem = UHorizonTweenSystemLibrary::GetDefaultTweenSystem(pWorld);
+// 			const float testTickDelay = 1.0f + FApp::GetFixedDeltaTime() * 1;
+// 			FVector tweenFromValue(0.0f);
+// 			FVector tweenToValue(100.0f);
+// 			FHorizonTweenEventParameters testParam;
+// 			testParam.Duration = 10.0f;
+// 			FHorizonTweenEventActorMoveFromToParameters testParamImpl;
+// 			testParamImpl.TweenStartList.Add(tweenFromValue);
+// 			testParamImpl.TweenEndList.Add(tweenToValue);
+// 			auto pTestEvent = pTweenSystem-&gt;CreateTweenActorMoveFromToEventWithParam(pTweenTarget, testParam, testParamImpl);
+
+// 			float runTime = pWorld-&gt;GetTimeSeconds();
+// 			ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this, pWorld, runTime, testTickDelay, pTestEvent]
+// 			{
+// 				if ((pWorld-&gt;GetTimeSeconds() - runTime) &gt;= testTickDelay)
+// 				{
+// 					FVector expectedValue(10.0f);
+// 					FVector currentValue = pTestEvent-&gt;GetCurrentLerp();
+// 					FString testInfoMessage = 
+// 						FString::Printf(TEXT("FHorizonTweenActorMoveFromToDelayTest currentLoop: %d, currentAlpha: %.2f, expect: (%.2f, %.2f, %.2f), result (%.2f, %.2f, %.2f)"),
+// 						pTestEvent-&gt;GetCurrentNumOfLoop(),
+// 						pTestEvent-&gt;GetCurrentAlpha(),
+// 						expectedValue.X, expectedValue.Y, expectedValue.Z,
+// 						currentValue.X, currentValue.Y, currentValue.Z);
+// 					UE_HORIZONTWEEN_VERBOSE("%s", *testInfoMessage);
+// 					// discard float point
+// 					AddErrorIfFalse(expectedValue.Equals(currentValue, 0.1f),
+// 						testInfoMessage);
+// 					//ADD_LATENT_AUTOMATION_COMMAND(FExitGameCommand());
+// 					return true;
+// 				}
+// 				else
+// 				{
+// 					return false;
+// 				}
+// 			}));
+
+// 			return true;
+// 		}));
+
+// 	return true;
+// }
+
+
+// #endif //FHorizonTweenActorMoveFromToDelayTest
+
+
+#endif //WITH_DEV_AUTOMATION_TESTS</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

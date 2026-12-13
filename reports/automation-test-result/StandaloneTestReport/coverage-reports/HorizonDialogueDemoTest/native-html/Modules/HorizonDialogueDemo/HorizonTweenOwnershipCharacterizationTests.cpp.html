@@ -1,0 +1,492 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenOwnershipCharacterizationTests.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// HT-TSK-0010: managed provenance and deferred-removal identity characterization.
+#include "Tests/HorizonTweenAutomationCommon.h"
+
+#if WITH_DEV_AUTOMATION_TESTS
+
+#include "Event/HorizonTweenEvent.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
+#include "Tests/HorizonTweenFinishedTestObserver.h"
+#include "UObject/Package.h"
+#include "UObject/StrongObjectPtr.h"
+#include "UObject/UnrealType.h"
+#include "UObject/UObjectGlobals.h"
+#include "UObject/WeakObjectPtr.h"
+
+namespace
+{
+struct FOwnershipManagerCleanup
+{
+	explicit FOwnershipManagerCleanup(AHorizonTweenSystem* System) : Identity(System) {}
+	~FOwnershipManagerCleanup()
+	{
+		if (auto* System = Cast&lt;AHorizonTweenSystem&gt;(Identity.Get()))
+		{
+			System-&gt;OnAddTweenEventNative.Clear();
+			System-&gt;Destroy();
+		}
+	}
+	FWeakObjectPtr Identity;
+};
+
+// Observe real native and reflected delegates without retaining the manager.
+struct FOwnershipEventProbe
+{
+	explicit FOwnershipEventProbe(UHorizonTweenEvent* Event)
+<span style = "background-color:#fdd">		: Identity(Event), Observer(NewObject&lt;UHorizonTweenFinishedTestObserver&gt;())
+	{
+		StartHandle = Event-&gt;OnTweenStartNative.AddLambda([this, Event](UHorizonTweenEvent* InEvent)</span>
+		{
+			++StartCount;
+			bPointersAndThreadMatch &amp;= InEvent == Event &amp;&amp; IsInGameThread();
+		});
+<span style = "background-color:#fdd">		UpdateHandle = Event-&gt;OnTweenUpdateNative.AddLambda([this, Event](UHorizonTweenEvent* InEvent)</span>
+		{
+			++UpdateCount;
+			bPointersAndThreadMatch &amp;= InEvent == Event &amp;&amp; IsInGameThread();
+		});
+<span style = "background-color:#fdd">		LoopHandle = Event-&gt;OnTweenLoopNative.AddLambda([this, Event](UHorizonTweenEvent* InEvent)</span>
+		{
+			++LoopCount;
+			bPointersAndThreadMatch &amp;= InEvent == Event &amp;&amp; IsInGameThread();
+		});
+<span style = "background-color:#fdd">		FinishedHandle = Event-&gt;OnTweenFinishedNative.AddLambda([this, Event](UHorizonTweenEvent* InEvent)
+		{
+			++FinishedCount;
+			Observer-&gt;CallbackOrder.Add(FName(TEXT("Native")));
+			bPointersAndThreadMatch &amp;= InEvent == Event &amp;&amp; IsInGameThread() &amp;&amp; InEvent-&gt;IsFinished();
+		});
+		Event-&gt;OnTweenFinished.AddDynamic(Observer.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);
+	}</span>
+
+	~FOwnershipEventProbe()
+<span style = "background-color:#fdd">	{</span>
+		// Named construction may destroy/reconstruct the old object. Resolve its weak
+		// identity before cleanup; never dereference a saved raw A after creating B.
+<span style = "background-color:#fdd">		if (auto* Event = Cast&lt;UHorizonTweenEvent&gt;(Identity.Get()))</span>
+		{
+<span style = "background-color:#fdd">			Event-&gt;OnTweenStartNative.Remove(StartHandle);
+			Event-&gt;OnTweenUpdateNative.Remove(UpdateHandle);
+			Event-&gt;OnTweenLoopNative.Remove(LoopHandle);
+			Event-&gt;OnTweenFinishedNative.Remove(FinishedHandle);
+			Event-&gt;OnTweenFinished.RemoveDynamic(Observer.Get(), &amp;UHorizonTweenFinishedTestObserver::HandleFinished);</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+
+	FWeakObjectPtr Identity;
+	TStrongObjectPtr&lt;UHorizonTweenFinishedTestObserver&gt; Observer;
+	FDelegateHandle StartHandle, UpdateHandle, LoopHandle, FinishedHandle;
+<span style = "background-color:#fdd">	int32 StartCount = 0, UpdateCount = 0, LoopCount = 0, FinishedCount = 0;
+	bool bPointersAndThreadMatch = true;</span>
+};
+
+bool ReadPendingList(FAutomationTestBase&amp; Test, AHorizonTweenSystem* System,
+	const FName PropertyName, TArray&lt;FWeakObjectPtr&gt;&amp; OutIdentities)
+<span style = "background-color:#fdd">{
+	OutIdentities.Reset();
+	const FArrayProperty* Array = FindFProperty&lt;FArrayProperty&gt;(System-&gt;GetClass(), PropertyName);
+	if (!Test.TestNotNull(TEXT("The existing pending array is reflected"), Array))</span>
+	{
+		return false;
+	}
+<span style = "background-color:#fdd">	const FObjectPropertyBase* Inner = CastField&lt;FObjectPropertyBase&gt;(Array-&gt;Inner);
+	if (!Test.TestNotNull(TEXT("The pending array contains UObject references"), Inner))</span>
+	{
+<span style = "background-color:#fdd">		return false;</span>
+	}
+<span style = "background-color:#fdd">	FScriptArrayHelper Values(Array, Array-&gt;ContainerPtrToValuePtr&lt;void&gt;(System));
+	for (int32 Index = 0; Index &lt; Values.Num(); ++Index)</span>
+	{
+<span style = "background-color:#fdd">		OutIdentities.Emplace(Inner-&gt;GetObjectPropertyValue(Values.GetRawPtr(Index)));</span>
+	}
+<span style = "background-color:#fdd">	return true;
+}</span>
+
+void ExpectPending(FAutomationTestBase&amp; Test, AHorizonTweenSystem* System,
+	const FName PropertyName, const FWeakObjectPtr* Expected)
+<span style = "background-color:#fdd">{
+	TArray&lt;FWeakObjectPtr&gt; Values;
+	if (ReadPendingList(Test, System, PropertyName, Values))</span>
+	{
+<span style = "background-color:#fdd">		Test.AddInfo(FString::Printf(TEXT("Pending snapshot: %s count=%d"), *PropertyName.ToString(), Values.Num()));
+		Test.TestEqual(*PropertyName.ToString(), Values.Num(), Expected ? 1 : 0);
+		if (Expected &amp;&amp; Values.Num() == 1)</span>
+		{
+<span style = "background-color:#fdd">			Test.TestTrue(TEXT("Pending storage preserves exact weak index and serial"),</span>
+				Values[0].HasSameIndexAndSerialNumber(*Expected));
+		}
+	}
+<span style = "background-color:#fdd">}</span>
+
+void ExpectProbe(FAutomationTestBase&amp; Test, const FOwnershipEventProbe&amp; Probe,
+	int32 Starts, int32 Updates, int32 Loops, int32 Finishes)
+<span style = "background-color:#fdd">{
+	Test.TestEqual(TEXT("Native Start count"), Probe.StartCount, Starts);
+	Test.TestEqual(TEXT("Native Update count"), Probe.UpdateCount, Updates);
+	Test.TestEqual(TEXT("Native Loop count"), Probe.LoopCount, Loops);
+	Test.TestEqual(TEXT("Native Finished count"), Probe.FinishedCount, Finishes);
+	Test.TestEqual(TEXT("Reflected Finished count"), Probe.Observer-&gt;FinishedCount, Finishes);
+	Test.TestTrue(TEXT("Native callback identities and game thread match"), Probe.bPointersAndThreadMatch);
+	if (Finishes &gt; 0)</span>
+	{
+<span style = "background-color:#fdd">		Test.TestTrue(TEXT("Reflected Finished preserves the same event identity"),</span>
+			Probe.Observer-&gt;FinishedEvent == Probe.Identity.Get());
+<span style = "background-color:#fdd">		Test.TestTrue(TEXT("Reflected Finished observes Finished on the game thread"),</span>
+			Probe.Observer-&gt;bFinishedAtCallback &amp;&amp; Probe.Observer-&gt;bCallbackOnGameThread);
+	}
+<span style = "background-color:#fdd">}</span>
+
+FName UniqueTestName(const TCHAR* Prefix)
+{
+	return FName(*FString::Printf(TEXT("HT_TSK_0010_%s_%llu"), Prefix,
+		static_cast&lt;uint64&gt;(FPlatformTime::Cycles64())));
+}
+}
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenCollectedManagerReplayTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.CollectedManagerFinishedReplayIsNoOp",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenCollectedManagerReplayTest,</span>
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.CollectedManagerFinishedReplayIsNoOp",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)</span>
+#endif
+
+bool FHorizonTweenCollectedManagerReplayTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	TestTrue(TEXT("Characterization starts on the game thread"), IsInGameThread());
+	InitTest();
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this]</span>
+	{
+		UWorld* World = GetAnyGameWorld();
+		if (!TestNotNull(TEXT("A PIE or Game world is required"), World)) { return true; }
+		const FName SystemName = UniqueTestName(TEXT("CollectedManager"));
+		AHorizonTweenSystem* System = UHorizonTweenSystemLibrary::GetTweenSystemWithName(World, SystemName);
+		if (!TestNotNull(TEXT("A unique manager exists"), System)) { return true; }
+		const FWeakObjectPtr ManagerIdentity(System);
+		FOwnershipManagerCleanup ManagerCleanup(System);
+		int32 AddCount = 0;
+		System-&gt;OnAddTweenEventNative.AddLambda([&amp;AddCount](UHorizonTweenEvent*) { ++AddCount; });
+		FHorizonTweenEventParameters EventParameters;
+		EventParameters.Duration = 0.25f;
+		EventParameters.NumOfLoop = 1;
+		EventParameters.TweenEventName = UniqueTestName(TEXT("HeldFinished"));
+		TStrongObjectPtr&lt;UHorizonTweenEvent&gt; Held(System-&gt;CreateTweenEventWithParameter(EventParameters));
+		if (!TestNotNull(TEXT("A managed finite event exists"), Held.Get())) { return true; }
+		FOwnershipEventProbe ManagedProbe(Held.Get());
+		TestTrue(TEXT("The event begins with its actual manager"), Held-&gt;GetTweenSystem() == System);
+		System-&gt;Tick(0.0f);
+		System-&gt;Tick(1.0f);
+		System-&gt;Tick(0.0f);
+		TestTrue(TEXT("The finite event completes naturally"), Held-&gt;IsFinished());
+		ExpectProbe(*this, ManagedProbe, 1, 2, 0, 1);
+		TestEqual(TEXT("Natural completion drains all managed storage"), System-&gt;GetNumTweenEvent(), 0);
+		TestEqual(TEXT("Natural completion empties the active map"), System-&gt;GetTweenEventMap().Num(), 0);
+		ExpectPending(*this, System, TEXT("PendingAddTweenEvenList"), nullptr);
+		ExpectPending(*this, System, TEXT("PendingKillTweenEvenList"), nullptr);
+		TestFalse(TEXT("The drained manager stops ticking"), System-&gt;IsActorTickEnabled());
+		const float FinishedDuration = Held-&gt;GetCurrentDuration();
+		const float FinishedAlpha = Held-&gt;GetCurrentAlpha();
+		const int32 FinishedLoops = Held-&gt;GetCurrentNumOfLoop();
+		Held-&gt;Pause();
+
+		// A strong child can retain its Outer. Reparent only after the manager has
+		// drained the event, so the fixture cannot retain the manager through Outer.
+		// Rename does not call Init or reset the event's private manager weak pointer.
+		const FString RetainedName = UniqueTestName(TEXT("RetainedOutsideManager")).ToString();
+		if (!TestTrue(TEXT("A drained event can be retained outside its manager"),
+			Held-&gt;Rename(*RetainedName, GetTransientPackage(), REN_DontCreateRedirectors | REN_NonTransactional)))
+		{
+			return true;
+		}
+		TestTrue(TEXT("Reparenting leaves actual managed provenance intact"), Held-&gt;GetTweenSystem() == System);
+		System-&gt;OnAddTweenEventNative.Clear();
+		if (!TestTrue(TEXT("Actual actor destruction succeeds"), System-&gt;Destroy())) { return true; }
+		TestNull(TEXT("Destroyed manager no longer resolves through the event"), Held-&gt;GetTweenSystem());
+		AddInfo(FString::Printf(TEXT("After Destroy, before GC: weakValid=%d collectedIdentity=%d"),
+			ManagerIdentity.IsValid(), ManagerIdentity.IsStale(false, true)));
+		System = nullptr;
+		CollectGarbage(RF_NoFlags, true);
+		if (!TestTrue(TEXT("Full GC removes the saved index/serial, beyond a garbage flag"),
+			ManagerIdentity.IsStale(false, true))) { return true; }
+		TestFalse(TEXT("Collected identity remains non-null provenance"), ManagerIdentity.IsExplicitlyNull());
+		TestFalse(TEXT("Collected manager cannot resolve"), ManagerIdentity.IsValid());
+		if (!TestTrue(TEXT("The retained event survives full GC"), IsValid(Held.Get()))) { return true; }
+		TestNull(TEXT("Collected manager remains unresolved through the event"), Held-&gt;GetTweenSystem());
+
+		AHorizonTweenSystem* Replacement = UHorizonTweenSystemLibrary::GetTweenSystemWithName(World, SystemName);
+		if (!TestNotNull(TEXT("The same logical manager name can create a new manager"), Replacement)) { return true; }
+		FOwnershipManagerCleanup ReplacementCleanup(Replacement);
+		TestFalse(TEXT("Replacement has a different weak index/serial"),
+			ManagerIdentity.HasSameIndexAndSerialNumber(FWeakObjectPtr(Replacement)));
+		int32 ReplacementAddCount = 0;
+		Replacement-&gt;OnAddTweenEventNative.AddLambda([&amp;ReplacementAddCount](UHorizonTweenEvent*) { ++ReplacementAddCount; });
+		for (int32 TickIndex = 0; TickIndex &lt; 3; ++TickIndex)
+		{
+			Held-&gt;Play();
+			Replacement-&gt;Tick(0.5f);
+		}
+		TestTrue(TEXT("Stale-manager Play preserves formerly-managed Finished eligibility"), Held-&gt;IsFinished());
+		TestFalse(TEXT("Stale-manager Play does not resume the paused held event"), Held-&gt;IsPlaying());
+		TestEqual(TEXT("Stale-manager Play preserves duration"), Held-&gt;GetCurrentDuration(), FinishedDuration);
+		TestEqual(TEXT("Stale-manager Play preserves alpha"), Held-&gt;GetCurrentAlpha(), FinishedAlpha);
+		TestEqual(TEXT("Stale-manager Play preserves loop count"), Held-&gt;GetCurrentNumOfLoop(), FinishedLoops);
+		ExpectProbe(*this, ManagedProbe, 1, 2, 0, 1);
+		TestEqual(TEXT("The old manager emitted one Add"), AddCount, 1);
+		TestEqual(TEXT("Replacement emits no Add"), ReplacementAddCount, 0);
+		TestEqual(TEXT("Play never registers with the replacement"), Replacement-&gt;GetNumTweenEvent(), 0);
+		TestEqual(TEXT("Replacement active map stays empty"), Replacement-&gt;GetTweenEventMap().Num(), 0);
+		ExpectPending(*this, Replacement, TEXT("PendingAddTweenEvenList"), nullptr);
+		ExpectPending(*this, Replacement, TEXT("PendingKillTweenEvenList"), nullptr);
+		TestFalse(TEXT("Play cannot resurrect manager ticking"), Replacement-&gt;IsActorTickEnabled());
+		TestNull(TEXT("Play never rebinds the old event"), Held-&gt;GetTweenSystem());
+
+		TStrongObjectPtr&lt;UHorizonTweenEvent&gt; Direct(NewObject&lt;UHorizonTweenEvent&gt;());
+		Direct-&gt;SetTweenEventParam(EventParameters);
+		FOwnershipEventProbe DirectProbe(Direct.Get());
+		Direct-&gt;Processing(0.0f);
+		Direct-&gt;Processing(1.0f);
+		Direct-&gt;Processing(0.0f);
+		TestTrue(TEXT("The never-managed finite control also finishes"), Direct-&gt;IsFinished());
+		ExpectProbe(*this, DirectProbe, 1, 2, 0, 1);
+		Direct-&gt;Pause();
+		Direct-&gt;Play();
+		TestFalse(TEXT("Never-managed Play starts a fresh lifecycle"), Direct-&gt;IsFinished());
+		TestTrue(TEXT("Never-managed Play resumes the direct control"), Direct-&gt;IsPlaying());
+		TestEqual(TEXT("Never-managed Play resets duration"), Direct-&gt;GetCurrentDuration(), 0.0f);
+		TestEqual(TEXT("Never-managed Play resets alpha"), Direct-&gt;GetCurrentAlpha(), 0.0f);
+		TestEqual(TEXT("Never-managed Play resets loops"), Direct-&gt;GetCurrentNumOfLoop(), 0);
+		ExpectProbe(*this, DirectProbe, 1, 2, 0, 1);
+		Direct-&gt;Processing(0.0f);
+		Direct-&gt;Processing(1.0f);
+		Direct-&gt;Processing(0.0f);
+		ExpectProbe(*this, DirectProbe, 2, 4, 0, 2);
+		TestTrue(TEXT("The never-managed replay completes"), Direct-&gt;IsFinished());
+		TestNull(TEXT("The direct control remains caller-owned"), Direct-&gt;GetTweenSystem());
+		return true;
+	}));
+	return true;
+<span style = "background-color:#fdd">}</span>
+
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenGenericSameNamePendingRemovalTest,
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.GenericSameLogicalNamePendingRemoval",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenGenericSameNamePendingRemovalTest,</span>
+	"Plugin.SmokeTest.HorizonTween.TweenSystem.GenericSameLogicalNamePendingRemoval",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)</span>
+#endif
+
+bool FHorizonTweenGenericSameNamePendingRemovalTest::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	InitTest();
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this]</span>
+	{
+		UWorld* World = GetAnyGameWorld();
+		if (!TestNotNull(TEXT("A PIE or Game world is required"), World)) { return true; }
+		AHorizonTweenSystem* System = UHorizonTweenSystemLibrary::GetTweenSystemWithName(World, UniqueTestName(TEXT("GenericName")));
+		if (!TestNotNull(TEXT("A unique manager exists"), System)) { return true; }
+		FOwnershipManagerCleanup ManagerCleanup(System);
+		int32 AddCount = 0;
+		System-&gt;OnAddTweenEventNative.AddLambda([&amp;AddCount](UHorizonTweenEvent*) { ++AddCount; });
+		FHorizonTweenEventParameters EventParameters;
+		EventParameters.Duration = 0.25f;
+		EventParameters.NumOfLoop = 1;
+		EventParameters.TweenEventName = UniqueTestName(TEXT("SharedLogicalName"));
+		TStrongObjectPtr&lt;UHorizonTweenEvent&gt; A(System-&gt;CreateTweenEventWithParameter(EventParameters));
+		if (!TestNotNull(TEXT("Generic factory accepts A"), A.Get())) { return true; }
+		FOwnershipEventProbe ProbeA(A.Get());
+		System-&gt;Tick(0.0f);
+		A-&gt;Finish(false);
+		TestTrue(TEXT("A is Finished but still active before the drain"), A-&gt;IsFinished());
+		ExpectPending(*this, System, TEXT("PendingKillTweenEvenList"), &amp;ProbeA.Identity);
+		TStrongObjectPtr&lt;UHorizonTweenEvent&gt; B(System-&gt;CreateTweenEventWithParameter(EventParameters));
+		if (!TestNotNull(TEXT("Generic factory accepts the same logical name for B"), B.Get())) { return true; }
+		FOwnershipEventProbe ProbeB(B.Get());
+		TestTrue(TEXT("Generic A and B have distinct addresses"), A.Get() != B.Get());
+		TestFalse(TEXT("Generic A and B have distinct weak index/serial"), ProbeA.Identity.HasSameIndexAndSerialNumber(ProbeB.Identity));
+		TestTrue(TEXT("Logical names match"), A-&gt;GetTweenEventParam().TweenEventName == B-&gt;GetTweenEventParam().TweenEventName);
+		TestTrue(TEXT("Actual UObject names differ"), A-&gt;GetFName() != B-&gt;GetFName());
+		TestTrue(TEXT("Only exact A is active"), System-&gt;GetTweenEventMap().FindRef(A-&gt;GetFName()) == A.Get());
+		TestEqual(TEXT("Active map has one entry before promotion"), System-&gt;GetTweenEventMap().Num(), 1);
+		ExpectPending(*this, System, TEXT("PendingAddTweenEvenList"), &amp;ProbeB.Identity);
+		ExpectPending(*this, System, TEXT("PendingKillTweenEvenList"), &amp;ProbeA.Identity);
+		TestEqual(TEXT("B is the only eligible event before drain"), System-&gt;GetNumTweenEvent(), 1);
+		TestEqual(TEXT("Only A was added before promotion"), AddCount, 1);
+		ExpectProbe(*this, ProbeA, 1, 0, 0, 1);
+		ExpectProbe(*this, ProbeB, 0, 0, 0, 0);
+		AddInfo(FString::Printf(TEXT("Generic accepted distinct B: A=%p weakHash=%u name=%s B=%p weakHash=%u name=%s"),
+			A.Get(), GetTypeHash(ProbeA.Identity), *A-&gt;GetFName().ToString(),
+			B.Get(), GetTypeHash(ProbeB.Identity), *B-&gt;GetFName().ToString()));
+		System-&gt;Tick(0.0f);
+		TestEqual(TEXT("Promotion emits one Add for each actual object"), AddCount, 2);
+		TestTrue(TEXT("B survives A's name-key removal"), System-&gt;GetTweenEventMap().FindRef(B-&gt;GetFName()) == B.Get());
+		TestFalse(TEXT("A is removed by its distinct UObject name"), System-&gt;GetTweenEventMap().Contains(A-&gt;GetFName()));
+		TestEqual(TEXT("Only B remains managed"), System-&gt;GetNumTweenEvent(), 1);
+		ExpectPending(*this, System, TEXT("PendingAddTweenEvenList"), nullptr);
+		ExpectPending(*this, System, TEXT("PendingKillTweenEvenList"), nullptr);
+		TestTrue(TEXT("Logical lookup resolves B after A drains"), System-&gt;FindTweenEventByName(EventParameters.TweenEventName) == B.Get());
+		ExpectProbe(*this, ProbeA, 1, 0, 0, 1);
+		ExpectProbe(*this, ProbeB, 1, 0, 0, 0);
+		System-&gt;Tick(1.0f);
+		System-&gt;Tick(0.0f);
+		ExpectProbe(*this, ProbeA, 1, 0, 0, 1);
+		ExpectProbe(*this, ProbeB, 1, 2, 0, 1);
+		TestTrue(TEXT("B completes naturally once"), B-&gt;IsFinished());
+		TestEqual(TEXT("B completion drains the manager"), System-&gt;GetNumTweenEvent(), 0);
+		TestEqual(TEXT("B completion empties the active map"), System-&gt;GetTweenEventMap().Num(), 0);
+		TestFalse(TEXT("Idle manager ticking is disabled"), System-&gt;IsActorTickEnabled());
+		return true;
+	}));
+	return true;
+<span style = "background-color:#fdd">}</span>
+
+// Keep hazardous named construction outside ordinary smoke/unit/ci routes.
+#if UE_VERSION_OLDER_THAN(5,5,0)
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenTypedSameNamePendingRemovalProbe,
+	"Plugin.Characterization.HorizonTween.Isolated.TypedSameUObjectNamePendingRemoval",
+	EAutomationTestFlags::ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+#else
+<span style = "background-color:#dfd">IMPLEMENT_SIMPLE_AUTOMATION_TEST(FHorizonTweenTypedSameNamePendingRemovalProbe,</span>
+	"Plugin.Characterization.HorizonTween.Isolated.TypedSameUObjectNamePendingRemoval",
+<span style = "background-color:#dfd">	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)</span>
+#endif
+
+bool FHorizonTweenTypedSameNamePendingRemovalProbe::RunTest(const FString&amp; Parameters)
+<span style = "background-color:#fdd">{
+	if (!FParse::Param(FCommandLine::Get(), TEXT("HorizonTweenIsolatedTypedSameNameProbe")))</span>
+	{
+<span style = "background-color:#fdd">		AddError(TEXT("This probe requires a fresh isolated process and -HorizonTweenIsolatedTypedSameNameProbe."));
+		return false;</span>
+	}
+<span style = "background-color:#fdd">	InitTest();
+	ADD_LATENT_AUTOMATION_COMMAND(FFunctionLatentCommand([this]</span>
+	{
+		UWorld* World = GetAnyGameWorld();
+		if (!TestNotNull(TEXT("A PIE or Game world is required"), World)) { return true; }
+		AHorizonTweenSystem* System = UHorizonTweenSystemLibrary::GetTweenSystemWithName(World, UniqueTestName(TEXT("TypedName")));
+		if (!TestNotNull(TEXT("A unique manager exists"), System)) { return true; }
+		FOwnershipManagerCleanup ManagerCleanup(System);
+		int32 AddCount = 0;
+		System-&gt;OnAddTweenEventNative.AddLambda([&amp;AddCount](UHorizonTweenEvent*) { ++AddCount; });
+		FHorizonTweenEventParameters EventParameters;
+		EventParameters.Duration = 0.25f;
+		EventParameters.NumOfLoop = 1;
+		EventParameters.TweenEventName = UniqueTestName(TEXT("SharedUObjectName"));
+		UHorizonTweenEvent* A = System-&gt;CreateTweenFloatFromToWithParam(EventParameters, 0.0f, 1.0f);
+		if (!TestNotNull(TEXT("Typed factory accepts A"), A)) { return true; }
+		FOwnershipEventProbe ProbeA(A);
+		System-&gt;Tick(0.0f);
+		A-&gt;Finish(false);
+		ExpectProbe(*this, ProbeA, 1, 0, 0, 1);
+		TestTrue(TEXT("Exact A is active before the typed request"), System-&gt;GetTweenEventMap().FindRef(A-&gt;GetFName()) == A);
+		TestEqual(TEXT("Only A is active before the typed request"), System-&gt;GetTweenEventMap().Num(), 1);
+		ExpectPending(*this, System, TEXT("PendingAddTweenEvenList"), nullptr);
+		ExpectPending(*this, System, TEXT("PendingKillTweenEvenList"), &amp;ProbeA.Identity);
+		TestEqual(TEXT("A awaiting removal is excluded from managed count"), System-&gt;GetNumTweenEvent(), 0);
+		TestEqual(TEXT("Only A was added before the typed request"), AddCount, 1);
+		const FName ObjectNameA = A-&gt;GetFName();
+		const UPTRINT AddressA = reinterpret_cast&lt;UPTRINT&gt;(A);
+		AddInfo(FString::Printf(TEXT("Before typed request: A=%p weakHash=%u Finished=%d active=%d managed=%d Add=%d"),
+			A, GetTypeHash(ProbeA.Identity), A-&gt;IsFinished(), System-&gt;GetTweenEventMap().Num(), System-&gt;GetNumTweenEvent(), AddCount));
+		// If NewObject accepts the exact same name, the plugin's existing active
+		// name ensure is expected once. No engine error/fatal is suppressed.
+		AddExpectedError(TEXT("oops! already has same name in TweenEventMap"), EAutomationExpectedErrorFlags::Contains, 1);
+		UHorizonTweenEvent* B = System-&gt;CreateTweenFloatFromToWithParam(EventParameters, 10.0f, 20.0f);
+		A = nullptr;
+		if (!B)
+		{
+			AddError(TEXT("Typed factory returned null; rejection observed. No drain/replacement conclusion is available."));
+			return true;
+		}
+		TStrongObjectPtr&lt;UHorizonTweenEvent&gt; HeldB(B);
+		const FWeakObjectPtr IdentityB(B);
+		const bool bSameAddress = AddressA == reinterpret_cast&lt;UPTRINT&gt;(B);
+		const bool bSameWeakIdentity = ProbeA.Identity.HasSameIndexAndSerialNumber(IdentityB);
+		const bool bOldNativeBindingsRemain = B-&gt;OnTweenFinishedNative.IsBound();
+		const bool bOldDynamicBindingsRemain = B-&gt;OnTweenFinished.IsBound();
+		const bool bFinishedBeforeDrain = B-&gt;IsFinished();
+		AddInfo(FString::Printf(TEXT("Typed request accepted: B=%p weakHash=%u sameAddress=%d sameWeakIndexSerial=%d AIdentityValid=%d oldNativeBindings=%d oldDynamicBindings=%d Finished=%d"),
+			B, GetTypeHash(IdentityB), bSameAddress, bSameWeakIdentity, ProbeA.Identity.IsValid(),
+			bOldNativeBindingsRemain, bOldDynamicBindingsRemain, bFinishedBeforeDrain));
+		TestEqual(TEXT("Accepted typed B uses the requested UObject name"), B-&gt;GetFName(), ObjectNameA);
+		TestEqual(TEXT("Request alone emits no Add"), AddCount, 1);
+		TestEqual(TEXT("The active key has not drained"), System-&gt;GetTweenEventMap().Num(), 1);
+		UHorizonTweenEvent* ActiveAfterRequest = System-&gt;GetTweenEventMap().FindRef(ObjectNameA);
+		TestTrue(TEXT("Request leaves the active entry at A's recorded address"),
+			AddressA == reinterpret_cast&lt;UPTRINT&gt;(ActiveAfterRequest));
+		const FWeakObjectPtr ActiveIdentityAfterRequest(ActiveAfterRequest);
+		AddInfo(FString::Printf(TEXT("After typed request: activeMatchesA=%d activeMatchesB=%d"),
+			ActiveIdentityAfterRequest.HasSameIndexAndSerialNumber(ProbeA.Identity),
+			ActiveIdentityAfterRequest.HasSameIndexAndSerialNumber(IdentityB)));
+		ExpectPending(*this, System, TEXT("PendingAddTweenEvenList"), &amp;IdentityB);
+		// Resolve raw UPROPERTY storage afresh: a reconstructed A may preserve its
+		// address and weak identity while replacing delegates and lifecycle state.
+		TArray&lt;FWeakObjectPtr&gt; PendingKillAfterRequest;
+		ReadPendingList(*this, System, TEXT("PendingKillTweenEvenList"), PendingKillAfterRequest);
+		TestEqual(TEXT("A's pending removal remains queued"), PendingKillAfterRequest.Num(), 1);
+		if (PendingKillAfterRequest.Num() == 1)
+		{
+			TestTrue(TEXT("Pending removal still addresses A or its reconstruction"),
+				PendingKillAfterRequest[0].HasSameIndexAndSerialNumber(ProbeA.Identity) ||
+				(bSameAddress &amp;&amp; PendingKillAfterRequest[0].HasSameIndexAndSerialNumber(IdentityB)));
+			AddInfo(FString::Printf(TEXT("After typed request: pendingKillMatchesA=%d pendingKillMatchesB=%d managed=%d"),
+				PendingKillAfterRequest[0].HasSameIndexAndSerialNumber(ProbeA.Identity),
+				PendingKillAfterRequest[0].HasSameIndexAndSerialNumber(IdentityB), System-&gt;GetNumTweenEvent()));
+		}
+		FOwnershipEventProbe ProbeB(B);
+		System-&gt;Tick(0.0f);
+		TestEqual(TEXT("Promotion emits exactly one additional Add"), AddCount, 2);
+		ExpectProbe(*this, ProbeB, bFinishedBeforeDrain ? 0 : 1, 0, 0, 0);
+		TestEqual(TEXT("Name-key drain removes the shared active key"), System-&gt;GetTweenEventMap().Num(), 0);
+		TestEqual(TEXT("After drain no event is managed"), System-&gt;GetNumTweenEvent(), 0);
+		ExpectPending(*this, System, TEXT("PendingAddTweenEvenList"), nullptr);
+		ExpectPending(*this, System, TEXT("PendingKillTweenEvenList"), nullptr);
+		TestNull(TEXT("After drain logical-name lookup is empty"), System-&gt;FindTweenEventByName(EventParameters.TweenEventName));
+		TestEqual(TEXT("The drain does not synthesize Finished for B"), B-&gt;IsFinished(), bFinishedBeforeDrain);
+		TestEqual(TEXT("A's prior native Finished count stays one"), ProbeA.FinishedCount, 1);
+		TestEqual(TEXT("A's prior reflected Finished count stays one"), ProbeA.Observer-&gt;FinishedCount, 1);
+		const float DurationAfterDrain = B-&gt;GetCurrentDuration();
+		for (int32 TickIndex = 0; TickIndex &lt; 3; ++TickIndex) { System-&gt;Tick(0.5f); }
+		TestEqual(TEXT("Later manager ticks do not advance drained B"), B-&gt;GetCurrentDuration(), DurationAfterDrain);
+		ExpectProbe(*this, ProbeB, bFinishedBeforeDrain ? 0 : 1, 0, 0, 0);
+		TestEqual(TEXT("Later ticks emit no extra Add"), AddCount, 2);
+		TestFalse(TEXT("The drained manager disables ticking"), System-&gt;IsActorTickEnabled());
+		AddInfo(FString::Printf(TEXT("After typed drain and later ticks: A Start=%d Update=%d Loop=%d NativeFinished=%d DynamicFinished=%d; B Start=%d Update=%d Loop=%d NativeFinished=%d DynamicFinished=%d Finished=%d"),
+			ProbeA.StartCount, ProbeA.UpdateCount, ProbeA.LoopCount, ProbeA.FinishedCount, ProbeA.Observer-&gt;FinishedCount,
+			ProbeB.StartCount, ProbeB.UpdateCount, ProbeB.LoopCount, ProbeB.FinishedCount, ProbeB.Observer-&gt;FinishedCount, B-&gt;IsFinished()));
+		AddInfo(TEXT("Legacy factory/drain observations recorded; this probe does not define Replace semantics or classify a product Bug."));
+		return true;
+	}));
+<span style = "background-color:#fdd">	return true;
+}</span>
+
+#endif // WITH_DEV_AUTOMATION_TESTS</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

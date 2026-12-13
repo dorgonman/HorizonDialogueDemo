@@ -1,0 +1,281 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenEvent.h</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#pragma once
+
+#include "CoreGlobals.h"
+#include "Misc/AssertionMacros.h"
+#include "UObject/Object.h"
+#include "Templates/Function.h"
+#include "Kismet/BlueprintAsyncActionBase.h"
+#include "Param/HorizonTweenEventParam.h"
+#include "HorizonTweenEventMacro.h"
+#include "FunctionLibrary/HorizonTweenFunctionLibrary.h"
+#include "HorizonTweenModule.h"
+#include "HorizonTweenEvent.generated.h"
+
+
+class AHorizonTweenSystem;
+
+
+
+
+/**
+ * Mutable tween lifecycle state and callbacks are game-thread-only.
+ * Events are owned by their outer and are retained by a tween system while managed.
+ */
+UCLASS(BlueprintType, Blueprintable)
+class HORIZONTWEEN_API UHorizonTweenEvent : public UBlueprintAsyncActionBase
+{
+public:
+<span style = "background-color:#dfd">	GENERATED_BODY()</span>
+	DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnHorizonTweenEvent, UHorizonTweenEvent*, InTweenEvent);
+	DECLARE_MULTICAST_DELEGATE_OneParam(FOnHorizonTweenEventNative, UHorizonTweenEvent*);
+protected:
+	enum class ETweenEvent {
+		InitProcess,
+		Processing,
+		Finished
+	};
+public:
+	template &lt;typename TDerivedPtr, typename TEventParamImpl&gt;
+	FORCEINLINE void InitEvent(
+		const FHorizonTweenEventParameters&amp; InEventParam, 
+		TEventParamImpl&amp;&amp; InEventImplementParam) 
+	{
+		checkf(IsInGameThread(), TEXT("HorizonTween event lifecycle operations must run on the game thread."));
+		SetTweenEventParam(InEventParam);
+		static_cast&lt;TDerivedPtr&gt;(this)-&gt;SetEventParam_Implementation(Forward&lt;TEventParamImpl&gt;(InEventImplementParam));
+	};
+
+	template &lt;typename TDerivedPtr, typename TEventParam&gt;
+	const TEventParam&amp; GetEventParam() 
+	{
+		return static_cast&lt;TDerivedPtr&gt;(this)-&gt;GetEventParam_Implementation();
+	};
+
+public: //delegate
+	// for blueprint
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|Tween|Event")
+	FOnHorizonTweenEvent OnTweenStart;
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|Tween|Event")
+	FOnHorizonTweenEvent OnTweenUpdate;
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|Tween|Event")
+	FOnHorizonTweenEvent OnTweenLoop;
+	UPROPERTY(BlueprintAssignable, Category = "HorizonPlugin|Tween|Event")
+	FOnHorizonTweenEvent OnTweenFinished;
+
+	// for c++ callback binding
+	FOnHorizonTweenEventNative OnTweenStartNative;
+	FOnHorizonTweenEventNative OnTweenUpdateNative;
+	FOnHorizonTweenEventNative OnTweenLoopNative;
+	FOnHorizonTweenEventNative OnTweenFinishedNative;
+
+protected:
+	virtual void TweenStart();
+	virtual void TweenUpdate();
+	virtual void TweenLoop();
+	virtual void TweenFinished();
+
+
+
+	
+public:
+	virtual void Init(AHorizonTweenSystem* InTweenSystem);
+
+	virtual void         Processing(float InDeltaTime);// PURE_VIRTUAL(UHorizonTweenEvent::Processing, );
+	void                 SetEventStatus(ETweenEvent InEventStatus);
+	ETweenEvent          GetEventStatus() { return EventStatus; };
+	bool                 IsFinished() { return (ETweenEvent::Finished == EventStatus); };
+	bool				 IsPlaying() { return !bPause; }
+
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	float GetCurrentDuration() { return CurrentDuration; };
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	float GetCurrentAlpha();
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Event")
+	void SetCurrentAlpha(float InNewAlpha);
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	int32 GetCurrentNumOfLoop() { return CurrentNumOfLoop; };
+
+	void SetTweenEventParam(const FHorizonTweenEventParameters&amp; InParam)
+<span style = "background-color:#dfd">	{
+		checkf(IsInGameThread(), TEXT("HorizonTween event lifecycle operations must run on the game thread."));</span>
+		TweenEventParam = InParam;
+<span style = "background-color:#dfd">	};</span>
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	FHorizonTweenEventParameters&amp; GetTweenEventParam() {return TweenEventParam;}
+
+
+
+protected: //TweenEventImplement
+	template &lt;typename THorizonTweenEventParameter, typename TReturn&gt;
+	TReturn GetTweenStart(const THorizonTweenEventParameter&amp; InParamImpl,
+		TFunction&lt;TReturn()&gt; InGetDefaultValue)
+	{
+		TReturn result;
+
+		if (InParamImpl.TweenStartList.Num() == 0) 
+		{
+			result = InGetDefaultValue();
+		}
+		else 
+		{
+			auto currentNumOfLoop = GetCurrentNumOfLoop();
+			if (InParamImpl.bLoopTweenList)
+			{
+				currentNumOfLoop = currentNumOfLoop % InParamImpl.TweenStartList.Num();
+			}
+
+			if (currentNumOfLoop &lt; InParamImpl.TweenStartList.Num())
+			{
+				result = InParamImpl.TweenStartList[currentNumOfLoop];
+			}
+			else
+			{
+				result = InParamImpl.TweenStartList.Last();
+			}
+		}
+
+		return result;
+	}
+
+
+	template &lt;typename THorizonTweenEventParameter, typename TReturn&gt;
+	TReturn GetTweenEnd(const THorizonTweenEventParameter&amp; InParamImpl,
+		TFunction&lt;TReturn()&gt; InGetDefaultValue) 
+		{
+		TReturn result;
+
+		if (InParamImpl.TweenEndList.Num() == 0)
+		{
+			result = InGetDefaultValue();
+		}
+		else
+		{
+			auto currentNumOfLoop = GetCurrentNumOfLoop();
+			if (InParamImpl.bLoopTweenList) {
+				currentNumOfLoop = currentNumOfLoop % InParamImpl.TweenEndList.Num();
+			}
+
+			if (currentNumOfLoop &lt; InParamImpl.TweenEndList.Num()) 
+			{
+				result = InParamImpl.TweenEndList[currentNumOfLoop];
+			}
+			else 
+			{
+				result = InParamImpl.TweenEndList.Last();
+			}
+		}
+
+		return result;
+	}
+
+
+
+	template &lt;typename THorizonTweenEventParameter, typename TReturn&gt;
+	TReturn GetTweenLerpValue(const THorizonTweenEventParameter&amp; InParamImpl,
+<span style = "background-color:#dfd">		TFunction&lt;TReturn()&gt; InGetDefaultValue) {
+		auto currentAlpha = GetCurrentAlpha();
+		if (InParamImpl.bUseCustomCurve)</span>
+		{
+<span style = "background-color:#fdd">			currentAlpha = InParamImpl.CustomTweenCurve.Eval(GetCurrentAlpha());</span>
+		}
+
+
+<span style = "background-color:#dfd">		auto tweenStart = GetTweenStart&lt;decltype(InParamImpl), TReturn&gt;(InParamImpl,</span>
+			InGetDefaultValue);
+
+
+<span style = "background-color:#dfd">		auto tweenEnd = GetTweenEnd&lt;decltype(InParamImpl), TReturn&gt;(InParamImpl,</span>
+			InGetDefaultValue);
+
+		auto&amp; tweenEventParam = GetTweenEventParam();
+<span style = "background-color:#dfd">		auto result = UHorizonTweenFunctionLibrary::Lerp&lt;TReturn&gt;(tweenEventParam.LerpMode,</span>
+			tweenStart, tweenEnd, currentAlpha, tweenEventParam.LerpModeExtraParameterList);
+<span style = "background-color:#dfd">		return result;
+	};</span>
+public:
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Event")
+	virtual void Play();
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Event")
+	virtual void Stop();
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Event")
+	virtual void Pause();
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Event")
+	virtual void Resume();
+
+	/**
+	* Finish this tween event
+	* @param	bTweenToEnd		flag if we want to set current tween alpha to 1 before finish
+	*/
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Event")
+	virtual void Finish(bool bTweenToEnd);
+
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Event")
+	void SetFreeze(bool b)
+<span style = "background-color:#dfd">	{
+		checkf(IsInGameThread(), TEXT("HorizonTween event lifecycle operations must run on the game thread."));</span>
+		bFreeze = b;
+<span style = "background-color:#dfd">	};</span>
+	UFUNCTION(BlueprintCallable, Category = "HorizonPlugin|Tween|Event")
+	bool IsFreeze() {return bFreeze;}
+
+
+
+	UFUNCTION(BlueprintPure, Category = "HorizonPlugin|Tween|Event")
+	AHorizonTweenSystem* GetTweenSystem() { return TweenSystemWeakPtr.Get(); };
+
+
+private:
+	bool CompleteCurrentIteration();
+
+<span style = "background-color:#dfd">	ETweenEvent EventStatus = ETweenEvent::InitProcess;</span>
+	FHorizonTweenEventParameters TweenEventParam;
+
+	TWeakObjectPtr&lt;AHorizonTweenSystem&gt; TweenSystemWeakPtr;
+private:
+<span style = "background-color:#dfd">	float DelayCurrentDuration = 0.0f;</span>
+	float CurrentAlpha = 0.0f;
+<span style = "background-color:#dfd">	float CurrentDuration = 0.0f;</span>
+	int32 CurrentNumOfLoop = 0;
+<span style = "background-color:#dfd">	bool bPause = false;</span>
+
+	//if true, only call TweenUpdate when process tween event  
+	bool bFreeze = false;
+	bool bFinishTransitionInProgress = false;
+	bool bTweenLoopNotificationPending = false;
+
+
+};
+
+
+</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

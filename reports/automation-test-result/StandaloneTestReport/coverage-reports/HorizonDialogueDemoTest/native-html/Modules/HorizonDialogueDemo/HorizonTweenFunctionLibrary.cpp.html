@@ -1,0 +1,406 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonTweenFunctionLibrary.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#include "FunctionLibrary/HorizonTweenFunctionLibrary.h"
+#include "HorizonTweenPrivate.h"
+#include "Event/HorizonTweenEvent.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonTweenFunctionLibrary)
+
+FVector UHorizonTweenFunctionLibrary::VLerp(EHorizonTweenLerpMode::Type InLerpType,
+	const FVector&amp; InStart,
+	const FVector&amp; InEnd, 
+	float InAlpha, TArray&lt;float&gt; InExtraParameterList)
+<span style = "background-color:#fdd">{
+	FVector result = UHorizonTweenFunctionLibrary::Lerp&lt;FVector&gt;(InLerpType, </span>
+						InStart, InEnd, InAlpha, InExtraParameterList);
+<span style = "background-color:#fdd">	return result;
+}</span>
+
+FVector2D UHorizonTweenFunctionLibrary::V2DLerp(EHorizonTweenLerpMode::Type InLerpType,
+	const FVector2D&amp; InStart,
+	const FVector2D&amp; InEnd, 
+	float InAlpha, TArray&lt;float&gt; InExtraParameterList)
+<span style = "background-color:#fdd">{
+	FVector2D result = UHorizonTweenFunctionLibrary::Lerp&lt;FVector2D&gt;(InLerpType, </span>
+								InStart, InEnd, InAlpha, InExtraParameterList);
+<span style = "background-color:#fdd">	return result;
+}</span>
+
+
+FRotator UHorizonTweenFunctionLibrary::RLerp(EHorizonTweenLerpMode::Type InLerpType,
+	const FRotator&amp; InStart,
+	const FRotator&amp; InEnd,
+	float InAlpha, TArray&lt;float&gt; InExtraParameterList)
+<span style = "background-color:#fdd">{
+	FRotator result = UHorizonTweenFunctionLibrary::Lerp&lt;FRotator&gt;(InLerpType, </span>
+								InStart, InEnd, InAlpha, InExtraParameterList);
+<span style = "background-color:#fdd">	return result;
+}</span>
+
+
+
+
+FLinearColor UHorizonTweenFunctionLibrary::LinearColorLerp(EHorizonTweenLerpMode::Type InLerpType,
+	const FLinearColor&amp; InStart,
+	const FLinearColor&amp; InEnd,
+	float InAlpha, TArray&lt;float&gt; InExtraParameterList)
+<span style = "background-color:#fdd">{
+	FLinearColor result = UHorizonTweenFunctionLibrary::Lerp&lt;FLinearColor&gt;(InLerpType, </span>
+								InStart, InEnd, InAlpha, InExtraParameterList);
+<span style = "background-color:#fdd">	return result;
+}</span>
+
+
+float UHorizonTweenFunctionLibrary::FloatLerp(EHorizonTweenLerpMode::Type InLerpType,
+	const float InStart,
+	const float InEnd,
+	float InAlpha, TArray&lt;float&gt; InExtraParameterList)
+<span style = "background-color:#fdd">{
+	float result = UHorizonTweenFunctionLibrary::Lerp&lt;float&gt;(InLerpType, </span>
+							InStart, InEnd, InAlpha, InExtraParameterList);
+<span style = "background-color:#fdd">	return result;
+}</span>
+
+
+
+
+
+
+
+
+
+
+//=============================Spline===================================
+bool UHorizonTweenFunctionLibrary::SetTweenActorSplineComponentByActor(
+	FHorizonTweenEventActorMoveSplinePathParameters&amp; InParamImpl,
+	AActor* InActor)
+<span style = "background-color:#fdd">{
+	return SetTweenSplineComponentByActor&lt;FHorizonTweenEventActorMoveSplinePathParameters&gt;(InParamImpl, InActor);</span>
+}
+
+bool UHorizonTweenFunctionLibrary::SetTweenActorSplineComponentByComponent(
+	UPARAM(ref) FHorizonTweenEventActorMoveSplinePathParameters&amp; InParamImpl,
+	USplineComponent* InSplineComponent)
+<span style = "background-color:#fdd">{
+	return SetTweenSplineComponentByComponent&lt;FHorizonTweenEventActorMoveSplinePathParameters&gt;(InParamImpl, InSplineComponent);
+}</span>
+
+
+bool UHorizonTweenFunctionLibrary::SetTweenSceneComponentSplineComponentByActor(
+	UPARAM(ref) FHorizonTweenEventSceneComponentMoveSplinePathParameters&amp; InParamImpl,
+	AActor* InActor)
+<span style = "background-color:#fdd">{
+	return SetTweenSplineComponentByActor&lt;FHorizonTweenEventSceneComponentMoveSplinePathParameters&gt;(InParamImpl, InActor);</span>
+}
+
+
+bool UHorizonTweenFunctionLibrary::SetTweenSceneComponentSplineComponentByComponent(
+	UPARAM(ref) FHorizonTweenEventSceneComponentMoveSplinePathParameters&amp; InParamImpl,
+	USplineComponent* InSplineComponent)
+<span style = "background-color:#fdd">{
+	return SetTweenSplineComponentByComponent&lt;FHorizonTweenEventSceneComponentMoveSplinePathParameters&gt;(InParamImpl, InSplineComponent);
+}</span>
+
+
+
+
+bool UHorizonTweenFunctionLibrary::SetTweenWidgetSplineComponentByActor(
+	UPARAM(ref) FHorizonTweenEventWidgetMoveSplinePathParameters&amp; InParamImpl,
+	AActor* InActor)
+<span style = "background-color:#fdd">{
+	return SetTweenSplineComponentByActor&lt;FHorizonTweenEventWidgetMoveSplinePathParameters&gt;(InParamImpl, InActor);</span>
+}
+
+
+bool UHorizonTweenFunctionLibrary::SetTweenWidgetSplineComponentByComponent(
+	UPARAM(ref) FHorizonTweenEventWidgetMoveSplinePathParameters&amp; InParamImpl,
+	USplineComponent* InSplineComponent)
+<span style = "background-color:#fdd">{
+	return SetTweenSplineComponentByComponent&lt;FHorizonTweenEventWidgetMoveSplinePathParameters&gt;(InParamImpl, InSplineComponent);
+}</span>
+
+
+
+
+
+//===========================Constrains============================
+void UHorizonTweenFunctionLibrary::ConstrainsVector(EHorizonTweenVectorConstraints::Type eType,
+	const FVector&amp; originVec, FVector&amp; replacedVec)
+<span style = "background-color:#dfd">{
+	switch (eType) {</span>
+	case EHorizonTweenVectorConstraints::None:
+		break;
+	case EHorizonTweenVectorConstraints::XOnly:
+	{
+<span style = "background-color:#fdd">		replacedVec.X = originVec.X;</span>
+	}
+	break;
+	case EHorizonTweenVectorConstraints::YOnly:
+	{
+		replacedVec.Y = originVec.Y;
+	}
+	break;
+	case EHorizonTweenVectorConstraints::ZOnly:
+	{
+		replacedVec.Z = originVec.Z;
+	}
+	break;
+	case EHorizonTweenVectorConstraints::XYPlane:
+	{
+<span style = "background-color:#fdd">		replacedVec.X = originVec.X;</span>
+		replacedVec.Y = originVec.Y;
+	}
+	break;
+	case EHorizonTweenVectorConstraints::YZPlane:
+	{
+<span style = "background-color:#fdd">		replacedVec.Y = originVec.Y;</span>
+		replacedVec.Z = originVec.Z;
+	}
+	break;
+	case EHorizonTweenVectorConstraints::XZPlane:
+	{
+<span style = "background-color:#fdd">		replacedVec.X = originVec.X;</span>
+		replacedVec.Z = originVec.Z;
+	}
+	break;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+void UHorizonTweenFunctionLibrary::ConstrainsVector2D(EHorizonTweenVector2DConstraints::Type eType,
+	const FVector2D&amp; originVec, FVector2D&amp; replacedVec)
+<span style = "background-color:#fdd">{
+	switch (eType) {</span>
+	case EHorizonTweenVector2DConstraints::None:
+		break;
+	case EHorizonTweenVector2DConstraints::XOnly:
+	{
+<span style = "background-color:#fdd">		replacedVec.X = originVec.X;</span>
+	}
+	break;
+	case EHorizonTweenVector2DConstraints::YOnly:
+	{
+<span style = "background-color:#fdd">		replacedVec.Y = originVec.Y;</span>
+	}
+	break;
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+void UHorizonTweenFunctionLibrary::ConstrainsRotator(EHorizonTweenRotatorConstraints::Type eType,
+	const FRotator&amp; originRotator, FRotator&amp; replacedRotator)
+<span style = "background-color:#fdd">{
+	switch (eType) {</span>
+	case EHorizonTweenRotatorConstraints::None:
+		break;
+	case EHorizonTweenRotatorConstraints::RollOnly:
+	{
+<span style = "background-color:#fdd">		replacedRotator.Roll = originRotator.Roll;</span>
+	}
+	break;
+	case EHorizonTweenRotatorConstraints::PitchOnly:
+	{
+		replacedRotator.Pitch = originRotator.Pitch;
+	}
+	break;
+	case EHorizonTweenRotatorConstraints::YawOnly:
+	{
+		replacedRotator.Yaw = originRotator.Yaw;
+	}
+	break;
+
+	case EHorizonTweenRotatorConstraints::RollAndPitchOnly:
+	{
+<span style = "background-color:#fdd">		replacedRotator.Roll = originRotator.Roll;</span>
+		replacedRotator.Pitch = originRotator.Pitch;
+	}
+	break;
+
+	case EHorizonTweenRotatorConstraints::PitchAndYawOnly:
+	{
+<span style = "background-color:#fdd">		replacedRotator.Pitch = originRotator.Pitch;</span>
+		replacedRotator.Yaw = originRotator.Yaw;
+	}
+	break;
+	case EHorizonTweenRotatorConstraints::RollAndYawOnly:
+	{
+<span style = "background-color:#fdd">		replacedRotator.Roll = originRotator.Roll;</span>
+		replacedRotator.Yaw = originRotator.Yaw;
+
+	}
+	break;
+
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+
+USceneComponent* UHorizonTweenFunctionLibrary::GetChildComponentByName(USceneComponent* pParent, FName name, bool bIncludeAllDescendants) 
+<span style = "background-color:#fdd">{
+	USceneComponent* pResult = nullptr;
+	if (pParent) {
+		TArray&lt;USceneComponent*&gt; outArray;
+		pParent-&gt;GetChildrenComponents(bIncludeAllDescendants, outArray);
+		for (auto&amp; it : outArray) {
+			if (name == it-&gt;GetFName()) {
+				pResult = it;</span>
+				break;
+			}
+		}
+
+
+<span style = "background-color:#fdd">	}</span>
+
+	return pResult;
+<span style = "background-color:#fdd">}</span>
+
+
+
+<span style = "background-color:#fdd">bool UHorizonTweenFunctionLibrary::ProcessCollision(UHorizonTweenEvent* pTweenEvent, const FHorizonTweenEventTransformParam&amp; transformParam) {</span>
+	bool bResult = false;
+
+
+<span style = "background-color:#fdd">	if (transformParam.SweepHitResult.bBlockingHit) {</span>
+		bResult = true;
+	}
+
+<span style = "background-color:#fdd">	if (transformParam.bCollideAndFinishEvent)</span>
+	{
+<span style = "background-color:#fdd">		if (bResult) {
+			pTweenEvent-&gt;Finish(transformParam.bCollideAndFinishEventTweenToEnd);</span>
+		}
+	}
+	else {
+<span style = "background-color:#fdd">		if (!transformParam.bTeleport) {</span>
+			//only handle this if it is playing
+
+<span style = "background-color:#fdd">			if (bResult) {
+				pTweenEvent-&gt;SetFreeze(true);</span>
+			}
+			else {
+<span style = "background-color:#fdd">				pTweenEvent-&gt;SetFreeze(false);</span>
+			}
+
+		}
+
+
+	}
+
+	return bResult;
+<span style = "background-color:#fdd">}</span>
+
+
+FLinearColor UHorizonTweenFunctionLibrary::GetActorLinearColor(AActor* InActor)
+<span style = "background-color:#fdd">{
+	FLinearColor result = FLinearColor::White;
+	if (InActor)</span>
+	{
+<span style = "background-color:#fdd">		auto componentList = InActor-&gt;GetComponents();
+		for (auto&amp; it : componentList)</span>
+		{
+<span style = "background-color:#fdd">			result = GetSceneComponentLinearColor(Cast&lt;USceneComponent&gt;(it));</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+	return result;
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenFunctionLibrary::SetActorLinearColor(AActor* InActor, const FLinearColor&amp; InColor, bool bSRGB /*= false*/)
+<span style = "background-color:#fdd">{
+	if (InActor)</span>
+	{
+<span style = "background-color:#fdd">		auto componentList = InActor-&gt;GetComponents();
+		for (auto&amp; it : componentList)</span>
+		{
+<span style = "background-color:#fdd">			SetSceneComponentLinearColor(Cast&lt;USceneComponent&gt;(it), InColor, bSRGB);</span>
+		}
+<span style = "background-color:#fdd">	}
+}</span>
+
+FLinearColor UHorizonTweenFunctionLibrary::GetSceneComponentLinearColor(USceneComponent* InSceneComponent)
+<span style = "background-color:#fdd">{
+	FLinearColor result = FLinearColor::White;
+	auto pTextComponent = Cast&lt;UTextRenderComponent&gt;(InSceneComponent);</span>
+	if (pTextComponent)
+	{
+<span style = "background-color:#fdd">		result = pTextComponent-&gt;TextRenderColor;</span>
+
+	}
+<span style = "background-color:#fdd">	auto pSpriteComponent = Cast&lt;UPaperSpriteComponent&gt;(InSceneComponent);</span>
+	if (pSpriteComponent)
+	{
+<span style = "background-color:#fdd">		result = pSpriteComponent-&gt;GetSpriteColor();</span>
+
+	}
+
+<span style = "background-color:#fdd">	auto pWidgetComponent = Cast&lt;UWidgetComponent&gt;(InSceneComponent);</span>
+	if (pWidgetComponent)
+	{
+<span style = "background-color:#fdd">		auto pUserWidget = pWidgetComponent-&gt;GetUserWidgetObject();
+		if (pUserWidget)</span>
+		{
+#if UE_VERSION_OLDER_THAN(5,2,0)
+			result = pUserWidget-&gt;ColorAndOpacity;
+#else
+<span style = "background-color:#fdd">			result = pUserWidget-&gt;GetColorAndOpacity();</span>
+#endif		
+		}
+	}
+
+	return result;
+
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonTweenFunctionLibrary::SetSceneComponentLinearColor(USceneComponent* InSceneComponent, const FLinearColor&amp; InColor, bool bSRGB /*= false*/)
+<span style = "background-color:#fdd">{
+	auto textComponent = Cast&lt;UTextRenderComponent&gt;(InSceneComponent);</span>
+	if (textComponent)
+	{
+<span style = "background-color:#fdd">		textComponent-&gt;SetTextRenderColor(InColor.ToFColor(bSRGB));</span>
+	}
+<span style = "background-color:#fdd">	auto spriteComponent = Cast&lt;UPaperSpriteComponent&gt;(InSceneComponent);</span>
+	if (spriteComponent)
+	{
+<span style = "background-color:#fdd">		spriteComponent-&gt;SetSpriteColor(InColor);</span>
+	}
+<span style = "background-color:#fdd">	auto pWidgetComponent = Cast&lt;UWidgetComponent&gt;(InSceneComponent);</span>
+	if (pWidgetComponent)
+	{
+<span style = "background-color:#fdd">		auto pUserWidget = pWidgetComponent-&gt;GetUserWidgetObject();
+		if (pUserWidget)</span>
+		{
+<span style = "background-color:#fdd">			pUserWidget-&gt;SetColorAndOpacity(InColor);</span>
+		}
+	}
+<span style = "background-color:#fdd">}</span></pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>

@@ -1,0 +1,505 @@
+﻿<!DOCTYPE html>
+<html xmlns="htt[redacted-path]">
+	<head>
+        <meta charset="utf-8"/>
+	    <title>HorizonWidgetFunctionLibrary.cpp</title>
+	    <link href="../../third-party/google-code-prettify/prettify-CppCoverage.css" type="text/css" rel="stylesheet" />
+	    <script type="text/javascript" src="../../third-party/google-code-prettify/prettify.js"></script>
+	</head>
+    <body onload="prettyPrint()">
+        <h4></h4>
+        <pre class="prettyprint lang-cpp linenums">
+// Created by dorgon, All Rights Reserved.
+// Date of intended publication: 2019/08/01
+// email: dorgonman@hotmail.com
+// blog: dorgon.horizon-studio.net
+
+#include "Widget/HorizonWidgetFunctionLibrary.h"
+#include "HorizonUIPrivate.h"
+
+#include UE_INLINE_GENERATED_CPP_BY_NAME(HorizonWidgetFunctionLibrary)
+
+UCanvasPanelSlot* UHorizonWidgetFunctionLibrary::GetParentCanvasPanelSlot(UWidget* pWidget)
+<span style = "background-color:#fdd">{
+	UCanvasPanelSlot* pPanelSlot = nullptr;</span>
+	//try to find out UCanvasPanelSlot, search from current widget
+	UWidget* pTargetWidget = pWidget;
+	do {
+<span style = "background-color:#fdd">		if (pTargetWidget) {
+			pPanelSlot = Cast&lt;UCanvasPanelSlot&gt;(pTargetWidget-&gt;Slot);</span>
+		}
+<span style = "background-color:#fdd">		if (pPanelSlot) {</span>
+			break;
+		}
+		else {
+			if (pTargetWidget) {
+<span style = "background-color:#fdd">				pTargetWidget = pTargetWidget-&gt;GetParent();</span>
+				//verifyf(pTargetWidget, TEXT("oops! something error"));
+			}
+			else {
+				break;
+			}
+		}
+
+<span style = "background-color:#fdd">	} while (pPanelSlot == nullptr &amp;&amp; pTargetWidget != nullptr);</span>
+
+
+	return pPanelSlot;
+
+<span style = "background-color:#fdd">}</span>
+
+
+#if WITH_EDITOR
+
+void UHorizonWidgetFunctionLibrary::RebuildFlipbook(const UPaperFlipbook* PaperFlipbook, 
+	TArray&lt;FVector2D&gt;&amp; OutSourceUV, 
+	TArray&lt;FVector2D&gt;&amp; OutSourceSize)
+{
+	OutSourceUV.Empty();
+	OutSourceSize.Empty();
+
+	if (PaperFlipbook) {
+		int32 numFrame = PaperFlipbook-&gt;GetNumFrames();
+		int32 numKeyFrame = PaperFlipbook-&gt;GetNumKeyFrames();
+        OutSourceUV.SetNum(numKeyFrame);
+        OutSourceSize.SetNum(numKeyFrame);
+		for (int32 i = 0; i &lt; numKeyFrame; i++) {
+			auto spriter = PaperFlipbook-&gt;GetSpriteAtFrame(i);
+			if (spriter) {
+				OutSourceUV.Emplace(spriter-&gt;GetSourceUV());
+				OutSourceSize.Emplace(spriter-&gt;GetSourceSize());
+	
+			}
+
+		}
+	}
+}
+#endif //#if WITH_EDITOR
+
+
+UWidgetAnimation* UHorizonWidgetFunctionLibrary::GetUserWidgetAnimation(UUserWidget* pUserWidget,
+	const FName&amp; animeName) 
+<span style = "background-color:#fdd">{
+	UWidgetBlueprintGeneratedClass* pBGClass = Cast&lt;UWidgetBlueprintGeneratedClass&gt;(pUserWidget-&gt;GetClass());
+	return GetUserWidgetAnimation(pBGClass, animeName);
+}</span>
+
+UWidgetAnimation* UHorizonWidgetFunctionLibrary::GetUserWidgetAnimation(
+	UWidgetBlueprintGeneratedClass* pBGClass, 
+	const FName&amp; animeName) 
+<span style = "background-color:#fdd">{
+	DECLARE_HORIZONUI_QUICK_SCOPE_CYCLE_COUNTER(UHorizonWidgetFunctionLibrary, GetUserWidgetAnimation)
+	if (pBGClass) {
+		for (UWidgetAnimation* Animation : pBGClass-&gt;Animations)</span>
+		{
+<span style = "background-color:#fdd">			if (Animation-&gt;MovieScene)</span>
+			{
+<span style = "background-color:#fdd">				if (animeName.IsEqual(Animation-&gt;MovieScene-&gt;GetFName())) {</span>
+					return Animation;
+				}
+			}
+		}
+	}
+<span style = "background-color:#fdd">	return nullptr;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+int32 UHorizonWidgetFunctionLibrary::FindCharIndexFromStr(int32 startIndex , TCHAR aChar, const FString&amp; str)
+<span style = "background-color:#fdd">{
+	TArray&lt;TCHAR&gt; CharList;
+	CharList.Emplace(aChar);
+	int32 result = UHorizonWidgetFunctionLibrary::FindCharIndexFromStr(startIndex, CharList, str);</span>
+
+
+<span style = "background-color:#fdd">	return result;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+int32 UHorizonWidgetFunctionLibrary::FindCharIndexFromStr(int32 startIndex, const TArray&lt;TCHAR&gt;&amp; charList, const FString&amp; str)
+<span style = "background-color:#fdd">{
+	int32 result = str.Len();</span>
+	int32 currentIndex = startIndex;
+<span style = "background-color:#fdd">	while (currentIndex &lt; str.Len()) {
+		TCHAR currentChar = str[currentIndex];</span>
+		
+<span style = "background-color:#fdd">		if(charList.Contains(currentChar))</span>
+		{
+			result = currentIndex;
+			break;
+		}
+	
+<span style = "background-color:#fdd">		++currentIndex;
+	};</span>
+
+
+<span style = "background-color:#fdd">	return result;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+
+FString UHorizonWidgetFunctionLibrary::NormalizeBlueprintClassFilePath(const FString&amp; filePath)
+<span style = "background-color:#fdd">{
+	FString result = filePath;</span>
+	//Blueprint'/Game/UMG/DialogueMsgTextTest/ButtonStyle/BP_DialogueBackgroundButtonStyle1.BP_DialogueBackgroundButtonStyle1'
+	int32 lastFindCharIndex = -1;
+<span style = "background-color:#fdd">	result.FindChar('\'', lastFindCharIndex);
+	if (lastFindCharIndex != -1)</span>
+	{
+<span style = "background-color:#fdd">		result = UKismetStringLibrary::GetSubstring(result, lastFindCharIndex + 1, filePath.Len() - lastFindCharIndex);</span>
+	}
+	
+<span style = "background-color:#fdd">	result = result.Replace(TEXT("'"), TEXT(""));</span>
+
+
+<span style = "background-color:#fdd">	result.FindLastChar('/', lastFindCharIndex);
+	if (lastFindCharIndex != -1)</span>
+	{
+<span style = "background-color:#fdd">		auto folderPath = UKismetStringLibrary::GetSubstring(result, 0, lastFindCharIndex + 1);
+		auto fileName = UKismetStringLibrary::GetSubstring(result, lastFindCharIndex + 1, filePath.Len() - lastFindCharIndex);
+		auto bIsClassSuffix = UKismetStringLibrary::GetSubstring(fileName, fileName.Len() - 2, 2) == TEXT("_C");
+		if (bIsClassSuffix)</span>
+		{
+<span style = "background-color:#fdd">			fileName = UKismetStringLibrary::GetSubstring(fileName, 0, fileName.Len() - 2);</span>
+		}
+
+<span style = "background-color:#fdd">		fileName.FindLastChar('.', lastFindCharIndex);
+		if (lastFindCharIndex == -1)</span>
+		{
+<span style = "background-color:#fdd">			fileName = FString::Printf(TEXT("%s.%s"), *fileName, *fileName);</span>
+		}
+
+
+
+<span style = "background-color:#fdd">		result = FString::Printf(TEXT("%s%s_C"), *folderPath, *fileName);
+	}</span>
+
+	return result;
+
+<span style = "background-color:#fdd">}</span>
+
+
+
+
+
+bool UHorizonWidgetFunctionLibrary::IsChildWidget(UUserWidget* InUserWidget, const TSharedRef&lt;SWidget&gt;&amp; InWidget)
+<span style = "background-color:#fdd">{
+	bool bResult = false;
+	if (InUserWidget &amp;&amp; InUserWidget-&gt;GetCachedWidget())</span>
+	{
+<span style = "background-color:#fdd">		TSharedPtr&lt;SWidget&gt; userWidgetPtr = InUserWidget-&gt;GetCachedWidget();
+		auto widgetPtr = InWidget-&gt;GetParentWidget();
+		while (widgetPtr.IsValid())</span>
+		{
+<span style = "background-color:#fdd">			if (widgetPtr-&gt;GetType() == userWidgetPtr-&gt;GetType())</span>
+			{
+<span style = "background-color:#fdd">				TSharedPtr&lt;SObjectWidget&gt; objectWidgetPtr = StaticCastSharedPtr&lt;SObjectWidget&gt;(widgetPtr);
+				if (objectWidgetPtr.IsValid() &amp;&amp; objectWidgetPtr-&gt;GetWidgetObject())</span>
+				{
+<span style = "background-color:#fdd">					if (objectWidgetPtr-&gt;GetWidgetObject()-&gt;GetName() == InUserWidget-&gt;GetName())</span>
+					{
+<span style = "background-color:#fdd">						UE_HORIZONUI_VERBOSE("%s : %s",</span>
+							*objectWidgetPtr-&gt;GetWidgetObject()-&gt;GetName(),
+							*InUserWidget-&gt;GetName());
+<span style = "background-color:#fdd">						bResult = true;
+						break;</span>
+					}
+				}
+<span style = "background-color:#fdd">			}</span>
+
+<span style = "background-color:#fdd">			widgetPtr = widgetPtr-&gt;GetParentWidget();</span>
+		}
+<span style = "background-color:#fdd">	}</span>
+
+	return bResult;
+<span style = "background-color:#fdd">}</span>
+
+bool UHorizonWidgetFunctionLibrary::ContainWidgetType(const TSharedRef&lt;SWidget&gt;&amp; InWidget, const TSharedRef&lt;SWidget&gt;&amp; InTargetWidgt, bool bIsSearchFromEnd /*= true*/)
+<span style = "background-color:#fdd">{
+	FWidgetPath widgetPath;
+	FSlateApplication::Get().GeneratePathToWidgetChecked(InWidget, widgetPath);</span>
+
+<span style = "background-color:#fdd">	return ContainWidgetType(widgetPath, InTargetWidgt-&gt;GetType(), bIsSearchFromEnd);
+}</span>
+
+bool UHorizonWidgetFunctionLibrary::ContainWidgetType(
+	const FWidgetPath&amp; InNewWidgetPath, 
+	const FName&amp; InWidgetTypeName, 
+	bool bIsSearchFromEnd)
+<span style = "background-color:#fdd">{
+	bool bResult = false;</span>
+
+<span style = "background-color:#fdd">	if (bIsSearchFromEnd)</span>
+	{
+<span style = "background-color:#fdd">		for (int32 widgetIndex = InNewWidgetPath.Widgets.Num() - 1; widgetIndex &gt;= 0 ; --widgetIndex)</span>
+		{
+<span style = "background-color:#fdd">			if (InNewWidgetPath.Widgets[widgetIndex].Widget-&gt;GetType() == InWidgetTypeName)</span>
+			{
+				bResult = true;
+				break;
+			}
+		}
+	}
+	else
+	{
+<span style = "background-color:#fdd">		for (int32 widgetIndex = 0; widgetIndex &lt; InNewWidgetPath.Widgets.Num(); ++widgetIndex)</span>
+		{
+<span style = "background-color:#fdd">			if (InNewWidgetPath.Widgets[widgetIndex].Widget-&gt;GetType() == InWidgetTypeName)</span>
+			{
+				bResult = true;
+				break;
+			}
+		}
+	}
+
+
+
+
+<span style = "background-color:#fdd">	return bResult;
+}</span>
+
+
+UWidget* UHorizonWidgetFunctionLibrary::GetWidgetFromNameRecursively(UUserWidget* pUserWidget, const FName&amp; InWidgetName)
+<span style = "background-color:#dfd">{
+	DECLARE_HORIZONUI_QUICK_SCOPE_CYCLE_COUNTER(UHorizonWidgetFunctionLibrary, GetWidgetFromNameRecursively)
+	UWidget* pResult = nullptr;
+	if (pUserWidget &amp;&amp; pUserWidget-&gt;WidgetTree)</span>
+	{
+<span style = "background-color:#dfd">		pUserWidget-&gt;WidgetTree-&gt;ForEachWidget(</span>
+			[&amp;](UWidget* InWidget)
+		{
+			if (InWidget-&gt;GetFName() == InWidgetName)
+			{
+				pResult = InWidget;
+			}
+
+			if (nullptr == pResult)
+			{
+				auto pChildUserWidget = Cast&lt;UUserWidget&gt;(InWidget);
+				if (pChildUserWidget)
+				{
+					pResult = GetWidgetFromNameRecursively(pChildUserWidget, InWidgetName);
+				}
+			}
+		});
+
+	}
+<span style = "background-color:#dfd">	return pResult;
+}</span>
+
+
+UWidget* UHorizonWidgetFunctionLibrary::SetWidgetVisibility(
+	UUserWidget* UserWidget,
+	FName WidgetName, ESlateVisibility SlateVisiblity)
+<span style = "background-color:#fdd">{
+	auto pWidget = GetWidgetFromNameRecursively(UserWidget, WidgetName);
+	if (pWidget)</span>
+	{
+<span style = "background-color:#fdd">		pWidget-&gt;SetVisibility(SlateVisiblity);</span>
+	}
+	else
+	{
+<span style = "background-color:#fdd">		if (UserWidget)</span>
+		{
+<span style = "background-color:#fdd">			ensureMsgf(false, TEXT("%s can't find Widget: %s"), *UserWidget-&gt;GetName(), *WidgetName.ToString());</span>
+		}
+	}
+
+	return pWidget;
+<span style = "background-color:#fdd">}</span>
+
+
+EHorizonUIInputMode UHorizonWidgetFunctionLibrary::GetInputMode(const APlayerController* InPC)
+<span style = "background-color:#fdd">{</span>
+
+<span style = "background-color:#fdd">	if (IsValid(InPC))</span>
+	{
+<span style = "background-color:#fdd">		UGameViewportClient* pGameViewportClient = InPC-&gt;GetWorld()-&gt;GetGameViewport();</span>
+		 
+<span style = "background-color:#fdd">		bool bIgnore = pGameViewportClient-&gt;IgnoreInput();
+		EMouseCaptureMode eCapt = pGameViewportClient-&gt;GetMouseCaptureMode();</span>
+
+<span style = "background-color:#fdd">		if (bIgnore == false &amp;&amp; eCapt == EMouseCaptureMode::CaptureDuringMouseDown)</span>
+		{
+			return EHorizonUIInputMode::GameAndUI;
+		}
+<span style = "background-color:#fdd">		else if (bIgnore == true &amp;&amp; eCapt == EMouseCaptureMode::NoCapture)</span>
+		{
+			return EHorizonUIInputMode::UIOnly;
+		}
+		else
+		{
+<span style = "background-color:#fdd">			return EHorizonUIInputMode::GameOnly;</span>
+		}
+	}
+
+<span style = "background-color:#fdd">	return EHorizonUIInputMode::Invalidated;</span>
+
+<span style = "background-color:#fdd">}</span>
+
+void UHorizonWidgetFunctionLibrary::SetInputMode(APlayerController* InPC, 
+			EHorizonUIInputMode InInputMode, UWidget* InWidgetToFocus /*= nullptr*/,
+			EMouseLockMode InMouseLockMode /*= EMouseLockMode::DoNotLock*/, bool bInHideCursorDuringCapture)
+<span style = "background-color:#fdd">{
+	if (InPC)</span>
+	{
+<span style = "background-color:#fdd">		switch (InInputMode)</span>
+		{
+		case EHorizonUIInputMode::Invalidated:
+			break;
+		case EHorizonUIInputMode::GameAndUI:
+		{
+<span style = "background-color:#fdd">			UWidgetBlueprintLibrary::SetInputMode_GameAndUIEx(InPC, InWidgetToFocus, </span>
+												InMouseLockMode, bInHideCursorDuringCapture);
+		}
+			break;
+		case EHorizonUIInputMode::UIOnly:
+		{
+<span style = "background-color:#fdd">			UWidgetBlueprintLibrary::SetInputMode_UIOnlyEx(InPC, InWidgetToFocus, InMouseLockMode);</span>
+		}
+		break;
+		case EHorizonUIInputMode::GameOnly:
+<span style = "background-color:#fdd">			UWidgetBlueprintLibrary::SetInputMode_GameOnly(InPC);</span>
+			break;
+		}
+
+	}
+<span style = "background-color:#fdd">}</span>
+
+
+int32 UHorizonWidgetFunctionLibrary::GetUserIndex(UWidget* InWidget)
+<span style = "background-color:#fdd">{</span>
+	int32 userIndex = -1;
+
+<span style = "background-color:#fdd">	if (InWidget)</span>
+	{
+<span style = "background-color:#fdd">		auto pOwningPlayer = InWidget-&gt;GetOwningPlayer();
+		if (pOwningPlayer)</span>
+		{
+<span style = "background-color:#fdd">			auto pLocalPlayer = pOwningPlayer-&gt;GetLocalPlayer();
+			if (pLocalPlayer)</span>
+			{
+<span style = "background-color:#fdd">				userIndex = FSlateApplication::Get().GetUserIndexForController(pLocalPlayer-&gt;GetControllerId());</span>
+			}
+		}
+	}
+<span style = "background-color:#fdd">	return userIndex;
+}</span>
+
+
+bool UHorizonWidgetFunctionLibrary::IsAlphabetic(int32 InCodePoint)
+<span style = "background-color:#fdd">{</span>
+	bool bResult = false;
+
+
+	static bool bInit = false;
+<span style = "background-color:#fdd">	static TArray&lt;FInt32Range, TInlineAllocator&lt;9&gt;&gt; blockRanges;
+	if (!bInit)</span>
+	{
+		bInit = true;
+		// TODO: add more Alphabetic UnicodeBlockRange here
+#if UE_VERSION_OLDER_THAN(5,7,0)
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::BasicLatin).Range);
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::Latin1Supplement).Range);
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::LatinExtendedA).Range);
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::LatinExtendedB).Range);
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::Cyrillic).Range);
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CyrillicSupplementary).Range);
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CyrillicExtendedA).Range);
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CyrillicExtendedB).Range);
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CyrillicExtendedC).Range);
+#else
+<span style = "background-color:#fdd">        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::BasicLatin).GetRange());
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::Latin1Supplement).GetRange());
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::LatinExtendedA).GetRange());
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::LatinExtendedB).GetRange());
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::Cyrillic).GetRange());
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CyrillicSupplementary).GetRange());
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CyrillicExtendedA).GetRange());
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CyrillicExtendedB).GetRange());
+        blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CyrillicExtendedC).GetRange());</span>
+#endif
+	}
+
+
+
+
+<span style = "background-color:#fdd">	for(auto&amp; it : blockRanges)</span>
+	{
+<span style = "background-color:#fdd">		if(it.Contains(InCodePoint))</span>
+		{
+			bResult = true;
+			break;
+		}
+	}
+
+<span style = "background-color:#fdd">	return bResult;
+}</span>
+
+bool UHorizonWidgetFunctionLibrary::IsIdeographic(int32 InCodePoint)
+<span style = "background-color:#fdd">{
+	return !IsAlphabetic(InCodePoint);
+}</span>
+
+
+
+//bool UHorizonWidgetFunctionLibrary::IsIdeographic(int32 InCodePoint)
+//{
+	//bool bResult = false;
+	//TArray&lt;FInt32Range, TInlineAllocator&lt;24&gt;&gt; blockRanges;
+	//// CJK
+	//{
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CJKCompatibility).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CJKCompatibilityForms).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CJKCompatibilityIdeographs).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CJKCompatibilityIdeographsSupplement).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CJKRadicalsSupplement).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CJKStrokes).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CJKSymbolsAndPunctuation).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CJKUnifiedIdeographs).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CJKUnifiedIdeographsExtensionA).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CJKUnifiedIdeographsExtensionB).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CJKUnifiedIdeographsExtensionC).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CJKUnifiedIdeographsExtensionD).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::CJKUnifiedIdeographsExtensionE).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::EnclosedCJKLettersAndMonths).Range);
+
+	//}
+	//// Japanese
+	//{
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::Hiragana).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::Katakana).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::KatakanaPhoneticExtensions).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::Kanbun).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::HalfwidthAndFullwidthForms).Range);
+	//}
+
+
+	//// Korean
+	//{
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::HangulJamo).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::HangulJamoExtendedA).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::HangulJamoExtendedB).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::HangulCompatibilityJamo).Range);
+	//	blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::HangulSyllables).Range);
+	//}
+	//
+	//blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::EmoticonsEmoji).Range);
+	//blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::MiscellaneousSymbolsAndPictographs).Range);
+	//blockRanges.Emplace(FUnicodeBlockRange::GetUnicodeBlockRange(EUnicodeBlockRange::OrnamentalDingbats).Range);
+//}</pre>
+        <hr />
+        <table width="100%">
+            <thead>
+                <tr>
+                    <th align="center">
+                        <small>Generated by</small>
+                        <a href="http[redacted-path]">
+                            <strong>OpenCppCoverage (Version: 0.9.9.0)</strong>
+                        </a>
+                    </th>
+                </tr>
+            </thead>
+        </table>
+    </body>
+</html>
