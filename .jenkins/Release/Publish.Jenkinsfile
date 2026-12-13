@@ -1,8 +1,99 @@
 // .jenkins/Release/Publish.Jenkinsfile — release publish entrypoint.
 // Consumes upstream artifacts, syncs public GitHub mirror, publishes NuGet,
 // and builds/publishes the public GitHub Pages site.
+// Non-UI consumers must supply an explicit generic release profile; a CNAME
+// override alone fails closed in the shared library (ReleaseProfileResolver).
 @Library('kano-jenkins-unreal-pipeline-library') _
 
 unrealReleaseDeployPipeline(
-  githubPagesCname: 'ue-horizondialogueplugin.kanohorizonia.com'
+  releaseProfile: [
+    name: 'generic',
+    projectName: 'HorizonDialogueDemo',
+    upstreamJob: 'HorizonPlugin/HorizonDialogueDemo/Build/Development',
+    ugsBuildJob: 'HorizonPlugin/HorizonDialogueDemo/Build/UGSBuild',
+    defaults: [
+      UPSTREAM_JOB_TYPE: 'Development',
+      MARKETPLACE_UPLOAD_ACTION: 'DRY_RUN',
+      GITHUB_RELEASE_ACTION: 'SKIP',
+      bUseSpecificUpstreamBuild: false,
+      UPSTREAM_BUILD_NUMBER: '',
+      NUGET_FEED_URL: 'https://api.nuget.org/v3/index.json',
+      NUGET_CREDENTIAL_ID: 'NUGET_ORG_API_KEY',
+      bDeployNuGetPackage: true,
+      bPublishGitHubPages: true,
+      bSyncToGitHub: true,
+      bCreateGitHubRelease: false,
+      bGitHubReleaseNotesOnly: true,
+      bStageMarketplacePluginPackage: true,
+      bUploadMarketplacePluginPackage: false,
+      bMarketplacePluginUploadDryRun: true,
+      bConfirmMarketplacePluginUpload: false,
+      MARKETPLACE_PLUGIN_NAME: 'HorizonDialoguePlugin',
+      MARKETPLACE_RCLONE_REMOTE: '',
+      MARKETPLACE_RCLONE_BASE_FOLDER: '',
+      MARKETPLACE_RCLONE_NODE_LABEL: '',
+      RELEASE_VERSION: '',
+      RELEASE_TAG: '',
+      EXPECTED_UNREAL_ENGINE_VERSION: '5.9.0',
+      RELEASE_NOTES_FILE: 'docs/releases/5.9.0.md',
+      GITHUB_RELEASE_REPOSITORY: 'dorgonman/HorizonDialogueDemo',
+      GITHUB_RELEASE_CREDENTIAL_ID: 'GITHUB_PAGES_TOKEN',
+      bReleaseDraft: true,
+      bReleasePrerelease: false,
+      bForceUpdateReleaseTag: false,
+      bReplaceExistingGitHubRelease: false,
+      PUBLIC_RELEASE_ASSET_SUFFIXES: '.tar,.tar.gz,.tgz,.zip,.nupkg,.msi,.pkg,.dmg',
+      GITHUB_SYNC_REPO_URL: 'https://github.com/dorgonman/HorizonDialogueDemo.git',
+      GITHUB_SYNC_CREDENTIAL_ID: 'GITHUB_PAGES_TOKEN',
+      GITHUB_PAGES_REPO_URL: 'https://github.com/dorgonman/HorizonDialogueDemo.git',
+      QUARTZ_REPO_URL: 'https://github.com/jackyzha0/quartz.git',
+      QUARTZ_VERSION: 'v4.4.0',
+      GITHUB_PAGES_BRANCH: 'gh-pages',
+      GITHUB_PAGES_CNAME: 'ue-horizondialogueplugin.kanohorizonia.com',
+      GITHUB_PAGES_SITE_DIR: '.',
+      GITHUB_PAGES_CREDENTIAL_ID: 'GITHUB_PAGES_TOKEN',
+    ],
+    site: [
+      reportDirName: 'automation-test-result',
+      resultStaticFolder: 'HorizonDialogueDemoTest',
+      title: 'HorizonDialogueDemo Technical Release',
+      heading: 'HorizonDialogueDemo Technical Release',
+      description: 'HorizonDialogue is a Blueprint-driven dialogue framework for Unreal Engine, bundling HorizonUI, HorizonTween, and HorizonFramework into one storytelling pipeline.',
+      packageUrl: 'https://www.nuget.org/packages/HorizonDialogueDemo/',
+      repoUrl: 'https://github.com/dorgonman/HorizonDialogueDemo',
+      engineVersion: '5.9',
+      featuresColumnHeading: 'What this demo validates',
+      packageLinkDescription: 'Public package feed for the demo release.',
+      features: [
+        [
+          area: 'Dialogue event catalog',
+          description: 'Widget, action, scene, and sound DialogueEvents: message text, talker name, choices, flipbook, wait/click actions, scene push/pop/change, and sound.',
+        ],
+        [
+          area: 'Automatic widget visibility',
+          description: 'Target widgets show when a DialogueEvent starts and hide when it finishes, with PreStart/Start/Finished callbacks on every event.',
+        ],
+        [
+          area: 'Auto-play and skip control',
+          description: 'Control the speed of automatic dialogue progression or skip DialogueEvents.',
+        ],
+        [
+          area: 'Dialogue history',
+          description: 'DialogueHistoryManager and DialogueHistoryTileView for reviewing past lines.',
+        ],
+        [
+          area: 'Bundled plugin family',
+          description: 'Includes HorizonUI, HorizonTween, and HorizonFramework features and code in one package.',
+        ],
+      ],
+      integrationCode: 'PublicDependencyModuleNames.AddRange(new string[] { "HorizonUI", "HorizonTween", "HorizonFramework", "HorizonDialogue" });',
+      integrationHint: 'Build a DialogueScene from DialogueEvents in Blueprint; see the README for the event catalog and a step-by-step user guide.',
+      reportPublicBaseUrl: 'https://ue-horizondialogueplugin.kanohorizonia.com',
+      quartzPageTitle: 'HorizonDialogueDemo Release',
+      quartzBaseUrl: 'dorgonman.github.io/HorizonDialogueDemo',
+      pagesCommitAuthorName: 'Kano Horizon CI',
+      pagesCommitAuthorEmail: 'ci@horizon-studio.net',
+      pagesCommitMessage: 'docs: publish HorizonDialogueDemo release reports',
+    ],
+  ]
 )

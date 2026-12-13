@@ -1,3 +1,9 @@
+## Get it on Fab
+
+[Horizon Dialogue (UI + Tween + Framework bundle) on Fab](https://www.fab.com/listings/54a27ce7-3e54-4526-bf18-e80e373ce667) — USD 49.99 (price checked 2026-12-13; see the Fab page for current pricing and licensing).
+
+Try before you buy: this demo project plus the free NuGet editor build ([nuget.org/packages/HorizonDialogueDemo](https://www.nuget.org/packages/HorizonDialogueDemo/)) let you run the packaged demo before purchase. See "How to Run Demo Project before purchase" below.
+
 marketplace: https://www.unrealengine.com/marketplace/en-US/product/horizondialogue-plugin
 
 [![Build Status](https://dev.azure.com/hsgame/UEHorizonPlugin/_apis/build/status/HorizonDialogue/HorizonDialogueDemo-Shipping-CI?repoName=HorizonDialogueDemo&branchName=main)](https://dev.azure.com/hsgame/UEHorizonPlugin/_build/latest?definitionId=32&repoName=HorizonDialogueDemo&branchName=main)
