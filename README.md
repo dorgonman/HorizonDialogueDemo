@@ -399,3 +399,15 @@ Discord: https://discord.gg/surfzAz
 *4.22.0  
 
         NEW: First Version including core features.  
+## Ark Observatory showcase scene
+
+The product-page screenshots come from a playable showcase scene in this demo:
+open `Content/Showcase/ObservationLog.umap` (`/Game/Showcase/ObservationLog`)
+in the editor and press Play, or launch the project with that map. Three
+scenarios are selected with the `-ArkView=` command-line argument:
+
+- `-ArkView=observation` — two-person observation dialogue
+- `-ArkView=choice` — branching choice
+- `-ArkView=log` — observation log / conversation history
+
+Example: `UnrealEditor.exe HorizonDialogueDemo.uproject /Game/Showcase/ObservationLog -game -ArkView=observation`
