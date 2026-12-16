@@ -26,7 +26,7 @@ How to Run Demo Project before purchase:(Only for Win64 editor build, no source 
 
 ----------------------------------------------
               HorizonDialoguePlugin
-                    5.9.0
+                    5.9.1
          http://dorgon.horizon-studio.net
           	dorgonman@hotmail.com
 ----------------------------------------------
@@ -146,6 +146,22 @@ Discord: https://discord.gg/surfzAz
 -----------------------
  Version History
 -----------------------  
+
+*5.9.1
+
+  Update to 5.9.1
+
+  Added safe incremental cue insertion for KDL import (HD-TSK-0016).
+
+  Added adoption of Blueprint-added dialogue groups and static-choice splits in KDL import (HD-TSK-0017).
+
+  See docs/releases/5.9.1.md for details.
+
+*5.9.0
+
+  Update to 5.9.0
+
+  See docs/releases/5.9.0.md for details.
 
 *5.8.0
 
