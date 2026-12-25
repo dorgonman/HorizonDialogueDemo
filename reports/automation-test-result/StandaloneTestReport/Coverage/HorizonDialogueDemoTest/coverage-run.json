@@ -1,15 +1,15 @@
 {
   "outputs": {
-    "cobertura.xml": "9f829ad7618c201b89aaa1e2c4d7b27b160575f9a47160d88d92eb7f66121b88",
-    "coverage-usability.txt": "417b68679193c15cf396aeb8a9a4bd982d3af4d9d3a4fe73c023ac181a73dbca",
-    "report-html/index.html": "c520059c703a7eb9960a69b8167c884bdb3261fc2eb1d1d0db7827bbd7986f68",
+    "cobertura.xml": "5f7c0b3b38a0ac38ad874313e33cb31384a098ab2c8d34729fe4a90b7c23dfc3",
+    "coverage-usability.txt": "750774f77e28eee84244e93a55755847a92e403587ac688385b9f5e3d12b562e",
+    "report-html/index.html": "b2f8f11bcb507db8a5f4ebb6f2872438804db9931daa7fcb5a8ffaf9fc6e824a",
     "summary.txt": "04867c3dd734f6e647c4e87b57d72cc267141e8ad2eb301ac0b460af51fc605f"
   },
   "product": "HorizonDialogueDemo",
   "reason": "expected-coverage-present",
-  "revision": "391:c6b99f3",
-  "run_id": "8517193f3b5748f693a59a01d8687bf3",
+  "revision": "394:f0912f8",
+  "run_id": "96f6ff93cf97480782bda4511427f142",
   "schema": "kanobuild.coverage-run.v1",
-  "started_ns": 1797572057582155000,
+  "started_ns": 1798094123871757100,
   "status": "usable"
 }
