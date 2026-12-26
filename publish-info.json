@@ -1,6 +1,8 @@
 {
-  "publishDisplayName": "[build-pages] deploy-HorizonDialogueDemo.5.9.1.394.nupkg-29",
-  "releaseVersion": "[build-pages] deploy-HorizonDialogueDemo.5.9.1.394.nupkg-29",
-  "publishedAtUtc": "2026-12-25 04:05:31 UTC",
-  "publishedAtIso8601": "2026-12-25T04:05:31Z"
+  "packageId": "HorizonDialogueDemo",
+  "packageVersion": "5.9.1.394",
+  "publishDisplayName": "[build-pages] deploy-HorizonDialogueDemo.5.9.1.394.nupkg-30",
+  "publishedAtIso8601": "2026-12-26T06:21:46Z",
+  "publishedAtUtc": "2026-12-26 06:21:46 UTC",
+  "releaseVersion": "[build-pages] deploy-HorizonDialogueDemo.5.9.1.394.nupkg-30"
 }
