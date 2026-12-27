@@ -2,7 +2,7 @@
 
 [Horizon Dialogue (UI + Tween + Framework bundle) on Fab](https://www.fab.com/listings/54a27ce7-3e54-4526-bf18-e80e373ce667) — USD 49.99 (price checked 2026-12-13; see the Fab page for current pricing and licensing).
 
-Try before you buy: this demo project plus the free NuGet editor build ([nuget.org/packages/HorizonDialogueDemo](https://www.nuget.org/packages/HorizonDialogueDemo/)) let you run the packaged demo before purchase. See "How to Run Demo Project before purchase" below.
+Try before you buy: this demo project plus the free NuGet editor build ([nuget.org/packages/HorizonDialogueDemo](https://www.nuget.org/packages/HorizonDialogueDemo/)) let you open the demo in the Editor. See [Run the Win64 demo](#run-the-win64-demo).
 
 marketplace: https://www.unrealengine.com/marketplace/en-US/product/horizondialogue-plugin
 
@@ -12,15 +12,42 @@ public feed: nuget.org
 
 [![nuget.org package in feed in ](https://img.shields.io/nuget/v/HorizonDialogueDemo.svg)](https://www.nuget.org/packages/HorizonDialogueDemo/)
 
-Note: 
+## Run the Win64 demo
 
-master branch may be unstable since it is in development, please switch to tags, for example: editor/4.25.0  
+Use the demo content and Win64 Editor binaries from the same release. This walkthrough
+uses the UE 5.9 demo and Horizon Dialogue 5.9.1. Skip installation if the demo already opens.
 
-----------------------------------------------  
-How to Run Demo Project before purchase:(Only for Win64 editor build, no source code)
 1. Install the NuGet CLI through your approved workstation setup. In Git Bash, run `bash install_game_package_from_nuget_org.sh <exact-package-version>` to stage the package without changing project binaries.
 2. Inspect `Intermediate/NuGetCache/HorizonDialogueDemo.<exact-package-version>`. Run `bash install_game_package_from_nuget_org.sh <exact-package-version> --apply` to copy only the validated Win64 binary roots.
-3. Open HorizonDialogueDemo.uproject.
+3. Open `HorizonDialogueDemo.uproject` in UE 5.9. Verify that **Horizon Dialogue** is enabled under **Edit > Plugins**.
+
+## Try both choices in Dialogue Content Preview
+
+Start in the open demo. You can leave the game stopped. No KFG installation is needed.
+
+1. Open **Window > Dialogue Content Preview**. In the Blueprint picker, search for
+   `BP_StaticChoice` and select the asset in `/Game/DialogueAuthoring/HD0014`.
+2. Press **Start**. The opening advances automatically. Wait for the two buttons.
+3. Select **Take the quiet path.** Look for **A response only.** followed by
+   **Both paths meet once.** The Inspector shows the selected route.
+4. Press **Restart from entry**, then choose **Take the bright path.** This time
+   look for **B response only.** and the same ending. Press **Stop** to release the preview.
+
+If the sample is missing, check for `Content/DialogueAuthoring/HD0014/BP_StaticChoice.uasset`
+in the demo. A plugin-only install does not include that project asset. Open the demo for
+this example or select your own supported scene. Opening the tab does not generate or
+save a sample. Development fixture commands are unnecessary.
+
+**Which tool should I use?**
+
+- **Dialogue Content Preview** runs supported native content with a neutral layout.
+  Restart to pick up edits. Plain MsgSimple expects **Wait Pending Event Action** and
+  **Is Dialogue Msg Text** to be off. Keep those flags if your gameplay needs them.
+- **Play In Editor (PIE)** runs the game. Use it for the gameplay tutorial below,
+  including original widgets, callbacks, sound and dynamic inputs.
+- **Window > Native KDL import** is optional. The Win64 import workflow needs the
+  approved offline KFG parser and its matching digest. It is separate from Blueprint playback.
+
 ----------------------------------------------
 
 
@@ -34,22 +61,18 @@ How to Run Demo Project before purchase:(Only for Win64 editor build, no source 
 
  The goal of this plugin is to provide a dialogue framework that can easily integrate story telling in your game using blueprint.
 
------------------------  
-System Requirements
------------------------  
+## Install the plugin in your own UE 5.9 project
 
-Supported UnrealEngine version: 4.22-5.9
+Use one installation of **HorizonDialoguePlugin**. If it is already installed for the
+engine, enable it in **Edit > Plugins** and restart when prompted. For a project-local
+install, put the complete bundle at
+`YourProject/Plugins/HorizonDialoguePlugin/HorizonDialoguePlugin.uplugin`.
+The bundle includes HorizonUI, HorizonTween and HorizonFramework. Leave their
+standalone plugins disabled to avoid duplicate modules.
 
-
-
------------------------
-Installation Guide
------------------------  
-
-Put HorizonUIPlugin, HorizonTweenPlugin and HorizonDialoguelugin into YOUR_PROJECT/Plugins folder, 
-and then add module to your project 
-YOUR_PROJECT.Build.cs:
-PublicDependencyModuleNames.AddRange(new string[] { "HorizonUI", "HorizonTween", "HorizonFramework", "HorizonDialogue"});
+Blueprint users can skip C++ setup. In a C++ project, add the runtime modules your
+code uses to the appropriate dependency list in your module's `.Build.cs`. The demo uses
+`HorizonDialogue`, `HorizonUI`, `HorizonTween` and `HorizonFramework`.
 
 -----------------------
 User Guide
