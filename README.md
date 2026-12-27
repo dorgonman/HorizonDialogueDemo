@@ -19,7 +19,7 @@ uses the UE 5.9 demo and Horizon Dialogue 5.9.1. Skip installation if the demo a
 
 1. Install the NuGet CLI through your approved workstation setup. In Git Bash, run `bash install_game_package_from_nuget_org.sh <exact-package-version>` to stage the package without changing project binaries.
 2. Inspect `Intermediate/NuGetCache/HorizonDialogueDemo.<exact-package-version>`. Run `bash install_game_package_from_nuget_org.sh <exact-package-version> --apply` to copy only the validated Win64 binary roots.
-3. Open `HorizonDialogueDemo.uproject` in UE 5.9. Verify that **Horizon Dialogue** is enabled under **Edit > Plugins**.
+3. Open `HorizonDialogueDemo.uproject` in UE 5.9. Verify that **HorizonDialoguePlugin** is enabled under **Edit > Plugins**.
 
 ## Try both choices in Dialogue Content Preview
 
