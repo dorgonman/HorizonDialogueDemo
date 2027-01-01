@@ -1,4 +1,4 @@
-Log started at 12/25/2026 1:33:27 PM (2026-12-25T05:33:27Z)
+Log started at 1/1/2027 3:56:34 PM (2027-01-01T07:56:34Z)
 Starting AutomationTool...
 Parsing command line: -NoP4 -NoSubmit RunUnreal -ScriptsForProject=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\HorizonDialogueDemo.uproject -project=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\HorizonDialogueDemo.uproject -platform=Win64 -configuration=Development -test=HorizonDialogueDemoTest -build=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildUpstreamInput\GauntletBuildRoot -AdditionalCommandLine="-ReportExportPath=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTestReports\HorizonDialogueDemoTest_Win64_Development_standalone-client0\AutomationReport -ReportURL=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTestReports\HorizonDialogueDemoTest_Win64_Development_standalone-client0\AutomationReport -nopause -UTF8Output -Deterministic -fps=60 -nohmd -p:UnrealEngineRoot=E:\EpicGames\Installed\UE_5.9 -RetainDeviceArtifacts -UDPMESSAGING_TRANSPORT_ENABLE=false -InjectionSandbox=../../../HorizonDialogueDemo;C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package" -ArtifactName=HorizonDialogueDemoTest_Win64_Development_standalone-client0 -TempDir=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTemp\HorizonDialogueDemoTest_Win64_Development_standalone-client0 -verbose -ExecCmds="Automation RunTests StartsWith:Plugin.UnitTests.HorizonDialogue+StartsWith:Plugin.SmokeTest.HorizonDialogue; Quit" -logdir=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTemp\HorizonDialogueDemoTest_Win64_Development_standalone-client0\Logs -ClientPlatform=Win64
 Found project file: E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\HorizonDialogueDemo.uproject
@@ -9,7 +9,7 @@ CWD=E:\EpicGames\Installed\UE_5.9
 UnrealEngine ver. 5.8.0.0
 Initializing script modules...
 Find 2 directories time: 0.00 s
-Find 25 projects time: 0.20 s
+Find 25 projects time: 0.21 s
 Loaded script module build record E:\EpicGames\Installed\UE_5.9\Engine\Intermediate\ScriptModules\Android.Automation.json
 Loaded script module build record E:\EpicGames\Installed\UE_5.9\Engine\Intermediate\ScriptModules\Apple.Automation.json
 Loaded script module build record E:\EpicGames\Installed\UE_5.9\Engine\Intermediate\ScriptModules\AutomatedPerfTesting.Automation.json
@@ -101,7 +101,14 @@ Loaded script module build record E:\EpicGames\Installed\UE_5.9\Engine\Intermedi
 Loaded script module build record E:\EpicGames\Installed\UE_5.9\Engine\Intermediate\ScriptModules\Win.Automation.json
 Loaded script module build record E:\EpicGames\Installed\UE_5.9\Engine\Intermediate\ScriptModules\XLocLocalization.Automation.json
 Loaded script module build record E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\ScriptModules\HorizonDialogueDemo.Automation.json
-Total script module initialization time: 0.42 s.
+[..\HorizonDialogueDemo\Build\Script\HorizonDialogueDemo.Automation\HorizonDialogueDemo.Automation.csproj] recorded target build time (12/27/2026 1:43:46 PM) does not match ..\..\..\..\Engine\Binaries\DotNET\AutomationTool\AutomationScripts\HorizonDialogueDemo.Automation.dll (1/1/2027 3:56:19 PM)
+Deleting invalid build record "E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\ScriptModules\HorizonDialogueDemo.Automation.json"
+Setup 1 projects time: 0.06 s
+Load 1 projects time: 0.48 s
+Generate 1 projects build records time: 0.05 s
+Validate 1 projects time: 0.02 s
+Wrote script module build record to E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\ScriptModules\HorizonDialogueDemo.Automation.json
+Total script module initialization time: 1.02 s.
 IsBuildMachine=False
 ShouldKillProcesses=True
 Setting up command environment.
@@ -111,9 +118,9 @@ GetEnvironmentVariable uebp_EngineSavedFolder=
 SetEnvVar uebp_EngineSavedFolder=[redacted-path]
 GetEnvironmentVariable uebp_EngineSavedFolder=[redacted-path]
 GetEnvironmentVariable uebp_CSVFile=
-GetEnvironmentVariable uebp_LogFolder=C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Intermediate\JenkinsReports\cov\s-d727a1fcebe140a3\uat-live
-DeleteDirectoryContents(C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Intermediate\JenkinsReports\cov\s-d727a1fcebe140a3\uat-live)
-GetEnvironmentVariable uebp_FinalLogFolder=C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Intermediate\JenkinsReports\cov\s-d727a1fcebe140a3\uat-live
+GetEnvironmentVariable uebp_LogFolder=C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Intermediate\JenkinsReports\cov\s-f690e51c8aef4b84\uat-live
+DeleteDirectoryContents(C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Intermediate\JenkinsReports\cov\s-f690e51c8aef4b84\uat-live)
+GetEnvironmentVariable uebp_FinalLogFolder=C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Intermediate\JenkinsReports\cov\s-f690e51c8aef4b84\uat-live
 SetEnvVar MallocNanoZone=0
 GetEnvironmentVariable uebp_UATChildInstance=0
 Found VisualStudio2026 installation: C:\Program Files\Microsoft Visual Studio\18\Community (Product=Microsoft.VisualStudio.Product.Community, Version=18.10.12224.181)
@@ -126,12 +133,12 @@ CmdExe=C:\WINDOWS\system32\cmd.exe
 EngineSavedFolder=[redacted-path]
 HasCapabilityToCompile=True
 LocalRoot=[redacted-path]
-LogFolder=C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Intermediate\JenkinsReports\cov\s-d727a1fcebe140a3\uat-live
+LogFolder=C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package\Intermediate\JenkinsReports\cov\s-f690e51c8aef4b84\uat-live
 MountExe=C:\WINDOWS\system32\mount.exe
 FrameworkMsbuildExe=C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe
 DotnetMsbuildExe=E:\EpicGames\Installed\UE_5.9\Engine\Binaries\ThirdParty\DotNet\10.0\win-x64\dotnet.exe
 RobocopyExe=C:\WINDOWS\system32\robocopy.exe
-TimestampAsString=2026-12-25_13.33.28
+TimestampAsString=2027-01-01_15.56.35
 AutomationToolDll=E:\EpicGames\Installed\UE_5.9\Engine\Binaries\DotNET\AutomationTool\AutomationTool.dll
 
 No project directory provided for project scope BuildConfiguration.xml resolution.
@@ -341,10 +348,10 @@ Launching Gauntlet.WindowsAppInstall on LocalDevice0
 Launching GauntletBuildRoot on LocalDevice0
 	 -ExecCmds="Automation RunTests StartsWith:Plugin.UnitTests.HorizonDialogue+StartsWith:Plugin.SmokeTest.HorizonDialogue; Quit"  -gauntlet  -windowed  -log  -unattended  -nosplash  -stdout  -FullStdOutLogOutput  -gauntlet.heartbeatperiod=30  -FORCELOGFLUSH  -ReportExportPath=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTestReports\HorizonDialogueDemoTest_Win64_Development_standalone-client0\AutomationReport  -ReportURL=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTestReports\HorizonDialogueDemoTest_Win64_Development_standalone-client0\AutomationReport  -nopause  -UTF8Output  -Deterministic  -fps=60  -nohmd  -p:UnrealEngineRoot=E:\EpicGames\Installed\UE_5.9  -RetainDeviceArtifacts  -UDPMESSAGING_TRANSPORT_ENABLE=false  -InjectionSandbox=../../../HorizonDialogueDemo;C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package  -DeviceTag=LocalDevice0  -userdir="E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTemp\HorizonDialogueDemoTest_Win64_Development_standalone-client0\DeviceCache\Win64\LocalDevice0\UserDir" -abslog="E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTemp\HorizonDialogueDemoTest_Win64_Development_standalone-client0\DeviceCache\Win64\LocalDevice0\UserDir\Saved\Logs\HorizonDialogueDemo_Client.log"
 Running: HorizonDialogueDemo.exe  -ExecCmds="Automation RunTests StartsWith:Plugin.UnitTests.HorizonDialogue+StartsWith:Plugin.SmokeTest.HorizonDialogue; Quit"  -gauntlet  -windowed  -log  -unattended  -nosplash  -stdout  -FullStdOutLogOutput  -gauntlet.heartbeatperiod=30  -FORCELOGFLUSH  -ReportExportPath=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTestReports\HorizonDialogueDemoTest_Win64_Development_standalone-client0\AutomationReport  -ReportURL=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTestReports\HorizonDialogueDemoTest_Win64_Development_standalone-client0\AutomationReport  -nopause  -UTF8Output  -Deterministic  -fps=60  -nohmd  -p:UnrealEngineRoot=E:\EpicGames\Installed\UE_5.9  -RetainDeviceArtifacts  -UDPMESSAGING_TRANSPORT_ENABLE=false  -InjectionSandbox=../../../HorizonDialogueDemo;C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package  -DeviceTag=LocalDevice0  -userdir="E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTemp\HorizonDialogueDemoTest_Win64_Development_standalone-client0\DeviceCache\Win64\LocalDevice0\UserDir" -abslog="E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTemp\HorizonDialogueDemoTest_Win64_Development_standalone-client0\DeviceCache\Win64\LocalDevice0\UserDir\Saved\Logs\HorizonDialogueDemo_Client.log"
-Launched test UnrealGame.HorizonDialogueDemoTest at 1:33:34
+Launched test UnrealGame.HorizonDialogueDemoTest at 3:56:41
 *
 ****************************************************************
-Finished Test: UnrealGame.HorizonDialogueDemoTest (Win64 Development Client) in 00:12
+Finished Test: UnrealGame.HorizonDialogueDemoTest (Win64 Development Client) in 00:15
 Saving artifacts to E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTemp\HorizonDialogueDemoTest_Win64_Development_standalone-client0\Logs\HorizonDialogueDemoTest_Win64_Development_standalone-client0
 Did not find child directory named "Screenshots" within E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTemp\HorizonDialogueDemoTest_Win64_Development_standalone-client0\DeviceCache\Win64\LocalDevice0\UserDir\Saved. Searching next level down.
 Did not find child directory named "Screenshots" one level below E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTemp\HorizonDialogueDemoTest_Win64_Development_standalone-client0\DeviceCache\Win64\LocalDevice0\UserDir\Saved. Searching recursively through all subdirectories.
@@ -358,7 +365,7 @@ UnrealGame.HorizonDialogueDemoTest (Win64 Development Client) result=Passed
 ****************************************************************
 *
 Test UnrealGame.HorizonDialogueDemoTest (Win64 Development Client) Passed
-Test Time: 00:19 (Waited:00:00, Setup:00:03)
+Test Time: 00:21 (Waited:00:00, Setup:00:03)
  --------------------------------------------------------------------------------
  # Test Summary: UnrealGame.HorizonDialogueDemoTest
  --------------------------------------------------------------------------------
@@ -367,6 +374,7 @@ Test Time: 00:19 (Waited:00:00, Setup:00:03)
  Client Role: Tests exited with error code 0 (ExitOk, ExitCode=0)
 
  * Main Context: Win64 Development Client
+ * Log Errors: 1
  * Log Warnings: 5
  * Result: Passed
 
@@ -380,6 +388,7 @@ Test Time: 00:19 (Waited:00:00, Setup:00:03)
  * CommandLine:  -ExecCmds="Automation RunTests StartsWith:Plugin.UnitTests.HorizonDialogue+StartsWith:Plugin.SmokeTest.HorizonDialogue; Quit"  -gauntlet  -windowed  -log  -unattended  -nosplash  -stdout  -FullStdOutLogOutput  -gauntlet.heartbeatperiod=30  -FORCELOGFLUSH  -ReportExportPath=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTestReports\HorizonDialogueDemoTest_Win64_Development_standalone-client0\AutomationReport  -ReportURL=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTestReports\HorizonDialogueDemoTest_Win64_Development_standalone-client0\AutomationReport  -nopause  -UTF8Output  -Deterministic  -fps=60  -nohmd  -p:UnrealEngineRoot=E:\EpicGames\Installed\UE_5.9  -RetainDeviceArtifacts  -UDPMESSAGING_TRANSPORT_ENABLE=false  -InjectionSandbox=../../../HorizonDialogueDemo;C:\_agent\jenkins_ws\HorizonPlugin\HorizonDialogueDemo\Package  -DeviceTag=LocalDevice0  -userdir="E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTemp\HorizonDialogueDemoTest_Win64_Development_standalone-client0\DeviceCache\Win64\LocalDevice0\UserDir" -abslog="E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTemp\HorizonDialogueDemoTest_Win64_Development_standalone-client0\DeviceCache\Win64\LocalDevice0\UserDir\Saved\Logs\HorizonDialogueDemo_Client.log"
  * Log: E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTemp\HorizonDialogueDemoTest_Win64_Development_standalone-client0\Logs\HorizonDialogueDemoTest_Win64_Development_standalone-client0\Client\ClientOutput.log
  * SavedDir: E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTemp\HorizonDialogueDemoTest_Win64_Development_standalone-client0\Logs\HorizonDialogueDemoTest_Win64_Development_standalone-client0\Client
+ * Log Errors: 1
  * Log Warnings: 5
 
  --------------------------------------------------------------------------------
@@ -415,5 +424,5 @@ Arguments used:
 	-ClientPlatform=Win64
   
 BUILD SUCCESSFUL
-AutomationTool executed for 0h 0m 26s
+AutomationTool executed for 0h 0m 29s
 AutomationTool exiting with ExitCode=0 (Success)

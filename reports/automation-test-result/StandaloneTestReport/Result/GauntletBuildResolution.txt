@@ -1,13 +1,14 @@
 gauntletBuildResolutionVersion=1
-timestamp=2026-12-25 13:33:17
+timestamp=2027-01-01 15:56:24
 hostMachine=PC-TiffanyHo
 requestedBuildArg=-build=local
 normalizedBuildArg=-build=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildUpstreamInput\GauntletBuildRoot
 normalizedBuildPath=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildUpstreamInput\GauntletBuildRoot
-selectedStandaloneBuildRoot=E:\EpicGames\Installed\UE_5.9/HorizonDialogueDemo/Intermediate/BuildArtifacts/BuildPackage/Win64/main/5.9.1.394/Development/Standalone
+selectedStandaloneBuildRoot=E:\EpicGames\Installed\UE_5.9/HorizonDialogueDemo/Intermediate/BuildArtifacts/BuildPackage/Win64/main/5.9.1.400/Development/Standalone
+selectedStandaloneIdentity={"branch":"main","configuration":"Development","engineBuildSha256":"602c34437af66dc551c2282ec8d42f071aff69484c030df437844e2bea5fdebb","engineCommit":null,"engineKind":"installed","engineVersion":"5.9.0","executableSha256":"81bb95e5793e8a0971c11b405234cf057061b0fad1d2d35504fdcdb51dd92e72","kind":"Standalone","platform":"Win64","project":"HorizonDialogueDemo","projectCommit":"e7806b885fb243f02c30696f3ca96e0dfbf8b574","revision":"400","schemaVersion":1,"version":"5.9.1.400"}
 adapterRoot=E:\EpicGames\Installed\UE_5.9/HorizonDialogueDemo/Intermediate/BuildUpstreamInput/GauntletBuildRoot
 adapterLink=E:\EpicGames\Installed\UE_5.9/HorizonDialogueDemo/Intermediate/BuildUpstreamInput/GauntletBuildRoot/Windows
-adapterResolvedTarget=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildArtifacts\BuildPackage\Win64\main\5.9.1.394\Development\Standalone
+adapterResolvedTarget=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildArtifacts\BuildPackage\Win64\main\5.9.1.400\Development\Standalone
 targetPlatform=Win64
 configuration=Development
 buildKind=Standalone
@@ -17,7 +18,7 @@ editorPlatform=<disabled>
 clientPlatform=Win64
 serverPlatform=<disabled>
 artifactName=HorizonDialogueDemoTest_Win64_Development_standalone-client0
-reportRoot=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildArtifacts\BuildPackage\Win64\main\5.9.1.394\Development\StandaloneTestReport
+reportRoot=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildArtifacts\BuildPackage\Win64\main\5.9.1.400\Development\StandaloneTestReport
 testResultReportDirectory=E:\EpicGames\Installed\UE_5.9\HorizonDialogueDemo\Intermediate\BuildGauntletTestReports\HorizonDialogueDemoTest_Win64_Development_standalone-client0\AutomationReport
 qaRawLogDirectory=/e/EpicGames/Installed/UE_5.9/HorizonDialogueDemo/Intermediate/BuildGauntletTemp/HorizonDialogueDemoTest_Win64_Development_standalone-client0/Logs
 notes=Device assignment/install target is resolved by Gauntlet runtime per platform and device pool.
